@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { Inter } from 'next/font/google';
+import { Source_Sans_3 } from 'next/font/google';
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/context/theme-provider';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const sourceSans3 = Source_Sans_3({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'UAQA Portal',
@@ -29,8 +34,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning={true}>
-      <body className={`font-sans antialiased ${inter.variable}`} suppressHydrationWarning={true}>
+    <html lang="en" className={sourceSans3.variable} suppressHydrationWarning={true}>
+      <body className={`font-sans antialiased ${sourceSans3.variable}`} suppressHydrationWarning={true}>
         <script
           dangerouslySetInnerHTML={{
             __html: `

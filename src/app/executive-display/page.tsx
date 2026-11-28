@@ -4542,7 +4542,7 @@ export default function ExecutiveDisplayPage() {
     <div
       ref={containerRef}
       className="h-screen w-screen text-white overflow-hidden flex flex-col select-none animate-gold-green-bg"
-      style={{ fontFamily: "'Inter', sans-serif" }}
+      style={{ fontFamily: 'var(--font-sans), sans-serif' }}
     >
       {/* 3D/4D Depth Filter & Gradient Definitions */}
       <Chart3DDefs idPrefix="execdisp3d" />
