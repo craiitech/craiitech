@@ -862,13 +862,17 @@ export default function ProfilePage() {
                   name="accessibility.dyslexicFont"
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-lg border p-4 shadow-sm bg-muted/5">
-                      <div className="space-y-0.5">
+                      <div className="space-y-1">
                         <FormLabel className="text-sm font-bold flex items-center gap-2">
-                          <Briefcase className="h-3.5 w-3.5 text-blue-500" /> Dyslexic-Friendly Layout
+                          <Briefcase className="h-3.5 w-3.5 text-blue-500" /> Hyperlegible / Dyslexic-Friendly Font
                         </FormLabel>
                         <FormDescription className="text-[10px]">
-                          Optimizes character spacing and line height for improved cognitive flow.
+                          Switches interface typography to Atkinson Hyperlegible Next with enhanced spacing for maximum
+                          character differentiation across all visual acuities.
                         </FormDescription>
+                        <span className="font-accessible inline-flex items-center rounded border bg-background px-2 py-0.5 text-[11px] text-foreground/80">
+                          Preview: Il1 O0 123 — Atkinson Hyperlegible Next
+                        </span>
                       </div>
                       <FormControl>
                         <Switch checked={field.value} onCheckedChange={field.onChange} disabled={!canEdit} />

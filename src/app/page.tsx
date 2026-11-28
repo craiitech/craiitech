@@ -90,7 +90,7 @@ const features = [
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="font-display relative min-h-screen flex flex-col">
       {/* Full-Page Fixed Background */}
       <div className="fixed inset-0 -z-10 h-full w-full">
         <Image src="/rsupage.png" alt="Romblon State University Background" fill priority className="object-cover" />

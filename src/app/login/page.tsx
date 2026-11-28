@@ -12,6 +12,7 @@ export default function LoginPage() {
       try {
         sessionStorage.removeItem('rsu_eoms_announcement_spoken_session');
         sessionStorage.removeItem('rsu_eoms_voice_prompt_answered_session');
+        sessionStorage.removeItem('rsu_eoms_submission_guide_prompt_seen_session');
       } catch {
         // Ignore sessionStorage access errors (e.g. in private browsing modes)
       }
@@ -19,7 +20,7 @@ export default function LoginPage() {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden p-4 lg:p-0">
+    <div className="font-display relative min-h-screen w-full flex items-center justify-center overflow-hidden p-4 lg:p-0">
       {/* Static Campus Background */}
       <div className="fixed inset-0 -z-10 h-full w-full bg-slate-950 overflow-hidden">
         <div

@@ -143,6 +143,7 @@ export default function LogoutPage() {
           sessionStorage.removeItem('rsu_eoms_voice_prompt_answered_session');
           sessionStorage.removeItem('rsu_eoms_digest_seen_session');
           sessionStorage.removeItem('rsu_eoms_pending_login_digest');
+          sessionStorage.removeItem('rsu_eoms_submission_guide_prompt_seen_session');
         } catch {
           /* ignore session storage errors on logout */
         }

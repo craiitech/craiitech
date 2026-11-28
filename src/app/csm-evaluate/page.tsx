@@ -343,7 +343,7 @@ function CsmEvaluateContent() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#0d2a18] bg-radial-gradient p-4 md:p-6 lg:p-8">
+    <div className="font-display min-h-screen w-full bg-[#0d2a18] bg-radial-gradient p-4 md:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-white/[0.04] backdrop-blur-md border border-[#D4AF37]/20 rounded-3xl p-6 text-center space-y-3">

@@ -72,7 +72,7 @@ export default function AuditLogPage() {
 
   // Final render for the admin with the loaded logs.
   return (
-    <div className="space-y-4">
+    <div className="font-data space-y-4">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Audit Log</h2>
         <p className="text-muted-foreground">A record of all user activities within the system.</p>
@@ -112,7 +112,9 @@ export default function AuditLogPage() {
               {filteredLogs.length > 0 ? (
                 filteredLogs.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell>{log.timestamp ? format(log.timestamp.toDate(), 'PPpp') : 'No date'}</TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {log.timestamp ? format(log.timestamp.toDate(), 'PPpp') : 'No date'}
+                    </TableCell>
                     <TableCell>
                       <div className="font-medium">{log.userName}</div>
                       <div className="text-xs text-muted-foreground">{log.userRole}</div>

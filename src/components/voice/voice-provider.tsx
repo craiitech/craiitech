@@ -34,11 +34,16 @@ const VoiceCtx = createContext<VoiceContextValue>({
 interface VoiceProviderProps {
   children: ReactNode;
   suppressPrompt?: boolean;
+  onPromptOpenChange?: (open: boolean) => void;
 }
 
-export function VoiceProvider({ children, suppressPrompt = false }: VoiceProviderProps) {
+export function VoiceProvider({ children, suppressPrompt = false, onPromptOpenChange }: VoiceProviderProps) {
   const [enabled, setEnabledState] = useState(false);
   const [isVoicePromptOpen, setIsVoicePromptOpen] = useState(false);
+
+  useEffect(() => {
+    onPromptOpenChange?.(isVoicePromptOpen);
+  }, [isVoicePromptOpen, onPromptOpenChange]);
   const { user, userProfile, isUserLoading } = useUser();
   const welcomed = useRef(false);
   const enabledRef = useRef(false);

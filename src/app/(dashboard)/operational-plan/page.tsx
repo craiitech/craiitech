@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { OperationalPlanWorkspace } from '@/components/operational-plan/operational-plan-workspace';
 import { EomsComplianceWizard } from '@/components/wizard/eoms-compliance-wizard';
@@ -16,8 +16,15 @@ import { Info, ArrowRight, ClipboardList, FileSpreadsheet, Target, School, Loade
 export default function OperationalPlanPage() {
   const { systemSettings, activeAssignment, isAdmin, isVp, isUserLoading } = useUser();
   const searchParams = useSearchParams();
-  const defaultTab = searchParams.get('tab') || 'grid';
+  const requestedTab = searchParams.get('tab');
+  const defaultTab = requestedTab || 'grid';
   const [activeTab, setActiveTab] = useState(defaultTab);
+
+  useEffect(() => {
+    if (requestedTab && ['grid', 'kpis', 'wizard', 'university-submissions'].includes(requestedTab)) {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
 
   const [wizardTarget, setWizardTarget] = useState<{
     step: 1 | 2 | 3 | 4 | 5 | 6;
@@ -65,7 +72,7 @@ export default function OperationalPlanPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="font-data space-y-6">
       {isLegacyMode && (
         <Alert className="border-amber-300 bg-amber-50/70 text-amber-900 dark:bg-amber-950/20 dark:text-amber-200">
           <Info className="h-4 w-4 text-amber-600" />

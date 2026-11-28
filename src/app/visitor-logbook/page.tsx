@@ -1209,7 +1209,7 @@ export default function VisitorLogbookPage() {
 
   return (
     <div
-      className="relative min-h-dvh lg:h-dvh w-full bg-[#0d2a18] bg-radial-gradient flex flex-col justify-between overflow-y-auto lg:overflow-hidden p-2 sm:p-3 md:p-4 lg:p-4 xl:p-6"
+      className="font-display relative min-h-dvh lg:h-dvh w-full bg-[#0d2a18] bg-radial-gradient flex flex-col justify-between overflow-y-auto lg:overflow-hidden p-2 sm:p-3 md:p-4 lg:p-4 xl:p-6"
       style={{ fontSize: 'clamp(11px, 0.85vw, 17px)' }}
     >
       {/* Subtle static background image */}

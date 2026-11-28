@@ -459,6 +459,7 @@ export function AuthForm({ initialTab }: AuthFormProps) {
 
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem('rsu_eoms_digest_seen_session');
+          sessionStorage.removeItem('rsu_eoms_submission_guide_prompt_seen_session');
           sessionStorage.setItem('rsu_eoms_pending_login_digest', 'true');
         }
 

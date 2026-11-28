@@ -38,6 +38,7 @@ import { Logo } from '@/components/logo';
 import { PageGuidance } from '@/components/dashboard/page-guidance';
 import { GuidedTour } from '@/components/dashboard/guided-tour';
 import { InstallPwaDialog } from '@/components/dashboard/install-pwa-dialog';
+import { EomsSubmissionGuideDialog } from '@/components/dashboard/eoms-submission-guide-dialog';
 import { SoftwareEvaluationGate } from '@/components/evaluation/software-evaluation-gate';
 import { useNetworkStatus } from '@/hooks/use-network-status';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -196,8 +197,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     isDoi,
   } = useUser();
   const [isNotificationDigestOpen, setIsNotificationDigestOpen] = useState(false);
+  const [isVoicePromptOpen, setIsVoicePromptOpen] = useState(false);
+  const [isSubmissionGuideOpen, setIsSubmissionGuideOpen] = useState(false);
   const [isEvalSkipped, setIsEvalSkipped] = useState(false);
   const hasTriggeredDigestRef = useRef(false);
+  const hasTriggeredSubmissionGuideRef = useRef(false);
   const { modalState, closeModalAlert, markAllAsRead } = useNotifications();
 
   // Defaulting guidance to false (hidden) as requested
@@ -929,6 +933,47 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [isUserLoading, userProfile, isEvalPending, notificationsList]);
 
+  // Show fullscreen EOMS digital submission guide once all post-login popups finish
+  useEffect(() => {
+    if (
+      isUserLoading ||
+      !userProfile ||
+      !userProfile.verified ||
+      isEvalPending ||
+      isVoicePromptOpen ||
+      isNotificationDigestOpen ||
+      modalState.isOpen ||
+      hasTriggeredSubmissionGuideRef.current
+    ) {
+      return;
+    }
+
+    if (typeof window === 'undefined') return;
+
+    const voiceAnswered = sessionStorage.getItem('rsu_eoms_voice_prompt_answered_session') === 'true';
+    const digestSeen = sessionStorage.getItem('rsu_eoms_digest_seen_session') === 'true';
+    const guideSeen = sessionStorage.getItem('rsu_eoms_submission_guide_prompt_seen_session') === 'true';
+
+    if (!voiceAnswered || !digestSeen || guideSeen) {
+      return;
+    }
+
+    hasTriggeredSubmissionGuideRef.current = true;
+    const timer = setTimeout(() => {
+      sessionStorage.setItem('rsu_eoms_submission_guide_prompt_seen_session', 'true');
+      setIsSubmissionGuideOpen(true);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [isUserLoading, userProfile, isEvalPending, isVoicePromptOpen, isNotificationDigestOpen, modalState.isOpen]);
+
+  const handleCloseSubmissionGuide = () => {
+    setIsSubmissionGuideOpen(false);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('rsu_eoms_submission_guide_prompt_seen_session', 'true');
+    }
+  };
+
   const notificationCount = subNotificationsCount;
 
   const displayName = userProfile ? `${userProfile.firstName} ${userProfile.lastName}` : user?.displayName;
@@ -988,6 +1033,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       document.documentElement.style.fontSize = `${scale * 100}%`;
     }
   }, [userProfile?.accessibility?.fontSize]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const a11y = userProfile?.accessibility;
+    root.classList.toggle('accessibility-high-contrast', Boolean(a11y?.highContrast));
+    root.classList.toggle('accessibility-dyslexic-font', Boolean(a11y?.dyslexicFont));
+    root.classList.toggle('accessibility-reduced-motion', Boolean(a11y?.reducedMotion));
+
+    return () => {
+      root.classList.remove(
+        'accessibility-high-contrast',
+        'accessibility-dyslexic-font',
+        'accessibility-reduced-motion',
+      );
+    };
+  }, [
+    userProfile?.accessibility?.highContrast,
+    userProfile?.accessibility?.dyslexicFont,
+    userProfile?.accessibility?.reducedMotion,
+  ]);
 
   const accessibilityClasses = useMemo(() => {
     if (!userProfile?.accessibility) return '';
@@ -1121,7 +1187,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </SidebarContent>
               </Sidebar>
               <SidebarInset className="overflow-hidden h-dvh max-h-dvh flex flex-col">
-                <VoiceProvider suppressPrompt={isEvalPending}>
+                <VoiceProvider suppressPrompt={isEvalPending} onPromptOpenChange={setIsVoicePromptOpen}>
                   <Header
                     notificationCount={notificationCount}
                     totalNotificationsCount={totalNotificationsCount}
@@ -1146,7 +1212,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </SidebarProvider>
           </div>
 
-          {!isEvalPending && <InstallPwaDialog />}
+          {!isEvalPending && !isSubmissionGuideOpen && <InstallPwaDialog />}
+          <EomsSubmissionGuideDialog
+            isOpen={isSubmissionGuideOpen}
+            onClose={handleCloseSubmissionGuide}
+            cycles={cycles}
+            unitName={allUnits?.find((u) => u.id === userProfile?.unitId)?.name}
+            onNavigate={(href) => router.push(href)}
+          />
           <NotificationDigestDialog
             isOpen={isNotificationDigestOpen}
             onOpenChange={setIsNotificationDigestOpen}

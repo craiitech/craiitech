@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 export default function RegisterPage() {
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden p-4 lg:p-0">
+    <div className="font-display relative min-h-screen w-full flex items-center justify-center overflow-hidden p-4 lg:p-0">
       {/* Static Background Layer */}
       <div className="fixed inset-0 -z-10 h-full w-full">
         <Image src="/rsulogo.png" alt="RSU Background" fill priority className="object-cover" />
