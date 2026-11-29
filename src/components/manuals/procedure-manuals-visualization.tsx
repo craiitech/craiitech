@@ -370,47 +370,47 @@ export function ProcedureManualsVisualization({
       {/* 3D Gradient Definitions for Recharts */}
       <Chart3DDefs idPrefix="pm3d" />
 
-      {/* INSTITUTIONAL HERO HEADER */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 md:p-8 text-white shadow-xl">
-        {/* Decorative background glows */}
-        <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-        <div className="absolute right-1/3 -bottom-20 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* INSTITUTIONAL HEADER */}
+      <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-3xl">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge className="bg-primary/90 text-white font-mono text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 border border-primary/40 shadow-sm">
+              <Badge variant="outline" className="font-mono text-xs font-medium bg-muted/40">
                 Romblon State University
               </Badge>
-              <Badge className="bg-emerald-500/20 text-emerald-300 font-mono text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 border border-emerald-500/30">
-                ISO 21001:2018 & ISO 9001:2015
+              <Badge
+                variant="outline"
+                className="font-mono text-xs font-medium border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+              >
+                ISO 21001:2018 &amp; ISO 9001:2015
               </Badge>
-              <Badge className="bg-amber-500/20 text-amber-300 font-mono text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 border border-amber-500/30">
+              <Badge
+                variant="outline"
+                className="font-mono text-xs font-medium border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+              >
                 Quality Assurance Office
               </Badge>
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white flex items-center gap-3">
-              <BookOpen className="h-7 w-7 text-primary" />
+            <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+              <BookOpen className="h-7 w-7 text-primary shrink-0" />
               University Procedure Manuals Visualization
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-normal">
-              Official institutional intelligence on the codification, health, and distribution of standard operating
-              procedures across all academic, administrative, and support units of the University.
+            <p className="text-xs md:text-sm text-muted-foreground leading-relaxed font-normal">
+              Institutional overview of the codification, health, and distribution of standard operating procedures
+              across all academic, administrative, and support units of the University.
             </p>
           </div>
 
           <div className="flex flex-col items-stretch sm:items-end gap-2.5 shrink-0">
-            <div className="flex flex-col items-start md:items-end justify-center bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-4 shadow-inner">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                Institutional QMS Status
-              </span>
+            <div className="flex flex-col items-start md:items-end justify-center bg-muted/30 border border-border rounded-lg p-4">
+              <span className="text-xs font-medium text-muted-foreground">Institutional QMS Status</span>
               <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-3xl font-black text-emerald-400">{metrics.coveragePct}%</span>
-                <span className="text-xs font-bold text-slate-300">Registered</span>
+                <span className="text-3xl font-data font-bold text-primary tabular-nums">{metrics.coveragePct}%</span>
+                <span className="text-xs font-medium text-muted-foreground">Registered</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">
+              <p className="text-xs text-muted-foreground mt-1 font-data tabular-nums">
                 {metrics.registeredCount} of {metrics.totalUnits} Units Codified
               </p>
             </div>
@@ -418,7 +418,7 @@ export function ProcedureManualsVisualization({
             <Button
               onClick={handlePrintMrStatus}
               disabled={_isLoading || universityRegistry.length === 0}
-              className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black uppercase text-[10px] tracking-widest h-9 px-4 shadow-lg gap-2 cursor-pointer"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9 px-4 gap-2 cursor-pointer"
               title="Print the Status of the Procedures Manual for Management Review Discussion"
             >
               <Printer className="h-4 w-4" />

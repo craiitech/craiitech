@@ -134,25 +134,24 @@ export function IslandCampusEquityTab({
       <Chart3DDefs />
 
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 text-white shadow-xl relative overflow-hidden">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+      <div className="p-6 rounded-xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <Badge className="bg-teal-400/20 text-teal-200 border-teal-300/30 text-[10px] font-black uppercase tracking-widest">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge variant="outline" className="text-xs font-medium bg-muted/40">
                 Decentralized Campus Equity
               </Badge>
-              <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-[10px] font-mono font-bold">
+              <Badge variant="outline" className="text-xs font-mono font-medium bg-muted/40">
                 {campuses.length} Island Campuses
               </Badge>
             </div>
-            <h2 className="text-2xl lg:text-3xl font-black uppercase tracking-tight text-white flex items-center gap-3">
-              <Building2 className="h-8 w-8 text-teal-400 shrink-0" />
+            <h2 className="font-display text-xl lg:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+              <Building2 className="h-6 w-6 text-primary shrink-0" />
               Multi-Island Campus Comparative Radar
             </h2>
-            <p className="text-xs text-teal-100/80 leading-relaxed font-medium">
-              Side-by-side performance intelligence across Romblon State University's Main and Satellite Island
-              Campuses. Empowers leadership to balance development, staffing, facility investments, and accreditation
-              support equitably.
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Side-by-side performance metrics across Romblon State University&apos;s Main and Satellite Island Campuses
+              to support balanced development, staffing, facility investments, and accreditation planning.
             </p>
           </div>
         </div>

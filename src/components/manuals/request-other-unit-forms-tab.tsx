@@ -354,28 +354,27 @@ export function RequestOtherUnitFormsTab({
   return (
     <div className="space-y-6">
       {/* Tab Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 shadow-xl border border-indigo-500/20 relative overflow-hidden">
-        <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-card text-card-foreground rounded-xl p-6 shadow-sm border border-border">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2 text-indigo-400">
+            <div className="flex items-center gap-2 text-primary">
               <Share2 className="h-4 w-4" />
-              <span className="text-[10px] font-black uppercase tracking-[0.25em]">
+              <span className="text-xs font-semibold uppercase tracking-wide">
                 Inter-Unit Controlled Forms Exchange
               </span>
             </div>
-            <h3 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white">
+            <h3 className="font-display text-xl md:text-2xl font-bold tracking-tight text-foreground">
               Request Other Unit Forms
             </h3>
-            <p className="text-xs text-indigo-200/80 leading-relaxed font-normal">
+            <p className="text-xs text-muted-foreground leading-relaxed font-normal">
               Directly view, request, and download official quality forms from verified university units. All forms are
               pre-authorized via each unit&apos;s registered Google Drive repository and transactions are instantly
               logged for mutual audit accountability.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="bg-indigo-500/20 text-indigo-200 border-indigo-500/30 font-mono text-[10px] uppercase px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Badge variant="outline" className="bg-muted/40 font-mono text-xs px-3 py-1">
               Active Unit: {myUnit?.name || 'Authorized Personnel'}
             </Badge>
           </div>
@@ -400,10 +399,7 @@ export function RequestOtherUnitFormsTab({
           </TabsList>
 
           {isAdmin && (
-            <Badge
-              variant="outline"
-              className="text-[9px] font-black uppercase border-indigo-200 text-indigo-700 bg-indigo-50/50 w-fit"
-            >
+            <Badge variant="outline" className="text-xs font-medium bg-muted/30 w-fit">
               Admin Oversight Mode: Viewing Cross-Unit Exchanges
             </Badge>
           )}

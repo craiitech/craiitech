@@ -904,26 +904,22 @@ export function UnifiedHomeDashboard({
 
       {/* TAB 10: KPIS & SCORECARDS */}
       <TabsContent value="kpis" className="space-y-6 animate-in fade-in duration-300">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-5 bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-900 text-white rounded-2xl shadow-md">
-          <div className="space-y-1">
-            <Badge className="bg-indigo-500/20 text-indigo-200 border-indigo-400/30 text-[9px] font-black uppercase">
-              Institutional & Unit Performance
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-5 bg-card border border-border rounded-xl shadow-sm">
+          <div className="space-y-1.5">
+            <Badge variant="outline" className="text-xs font-medium bg-muted/40">
+              Institutional &amp; Unit Performance
             </Badge>
-            <h2 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white flex items-center gap-2">
-              <Target className="h-6 w-6 text-indigo-400" />
-              Key Performance Indicators (KPIs) & Scorecards
+            <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+              <Target className="h-5 w-5 text-primary shrink-0" />
+              Key Performance Indicators (KPIs) &amp; Scorecards
             </h2>
-            <p className="text-xs text-indigo-200/80 max-w-2xl">
+            <p className="text-xs text-muted-foreground max-w-2xl">
               Continuous quality metrics, institutional targets, delivery unit performance, ISO compliance, and client
               satisfaction scorecards.
             </p>
           </div>
           <Link href="/kpi-dashboard">
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 text-xs font-bold bg-white/10 hover:bg-white/20 text-white border-white/20 gap-1.5 shadow-sm"
-            >
+            <Button size="sm" variant="outline" className="h-8 text-xs font-medium gap-1.5">
               <ExternalLink className="h-3.5 w-3.5" /> Open Dedicated KPI Studio
             </Button>
           </Link>

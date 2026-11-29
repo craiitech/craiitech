@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useWebLlm } from '@/context/web-llm-provider';
-import { Sparkles, Bot, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { FileText, RotateCcw, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface AiDiscussionBoxProps {
@@ -17,7 +18,7 @@ interface AiDiscussionBoxProps {
 export function AiDiscussionBox({
   topicPrompt,
   contextData,
-  title = 'Executive AI Discussion',
+  title = 'Executive Summary',
   className = '',
   autoGenerate = true,
 }: AiDiscussionBoxProps) {
@@ -41,25 +42,24 @@ export function AiDiscussionBox({
     if (autoGenerate) {
       handleGenerate();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topicPrompt, JSON.stringify(contextData)]);
 
   return (
-    <div
-      className={cn(
-        'rounded-xl border border-primary/20 bg-gradient-to-r from-primary/[0.04] via-primary/[0.02] to-transparent p-4 shadow-sm relative overflow-hidden',
-        className,
-      )}
-    >
+    <div className={cn('rounded-lg border border-border bg-muted/30 p-4 shadow-xs', className)}>
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2">
-          <div className="h-6 w-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Sparkles className="h-3.5 w-3.5" />
+          <div className="h-6 w-6 rounded-md bg-background border border-border text-primary flex items-center justify-center shrink-0">
+            <FileText className="h-3.5 w-3.5" />
           </div>
-          <span className="text-xs font-black uppercase tracking-wider text-primary">{title}</span>
+          <span className="text-xs font-semibold text-foreground">{title}</span>
           {isAiEnabled && status === 'ready' && (
-            <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              WebLLM Active
-            </span>
+            <Badge
+              variant="outline"
+              className="text-xs font-medium border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+            >
+              On-Device
+            </Badge>
           )}
         </div>
 
@@ -68,8 +68,8 @@ export function AiDiscussionBox({
           size="icon"
           onClick={handleGenerate}
           disabled={isGenerating}
-          className="h-6 w-6 text-muted-foreground hover:text-primary rounded-full"
-          title="Regenerate AI discussion"
+          className="h-7 w-7 text-muted-foreground hover:text-foreground rounded-md"
+          title="Regenerate summary"
         >
           <RotateCcw className={cn('h-3.5 w-3.5', isGenerating && 'animate-spin')} />
         </Button>
@@ -77,11 +77,11 @@ export function AiDiscussionBox({
 
       <p className="text-xs text-muted-foreground leading-relaxed font-normal">
         {isGenerating ? (
-          <span className="inline-flex items-center gap-2 text-primary animate-pulse font-medium">
-            <Bot className="h-3.5 w-3.5" /> Synthesizing executive discussion...
+          <span className="inline-flex items-center gap-2 text-primary font-medium">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Preparing summary...
           </span>
         ) : (
-          discussion || 'No discussion generated.'
+          discussion || 'No summary generated.'
         )}
       </p>
     </div>

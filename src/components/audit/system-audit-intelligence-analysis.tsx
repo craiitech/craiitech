@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import {
-  Sparkles,
+  FileText,
   Bot,
   RotateCcw,
   AlertTriangle,
@@ -767,45 +767,39 @@ export function SystemAuditIntelligenceAnalysis({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20 shadow-sm">
+              <div className="h-8 w-8 rounded-md bg-muted text-primary flex items-center justify-center shrink-0 border border-border">
                 <Network className="h-4 w-4" />
               </div>
-              <CardTitle className="text-base font-black uppercase tracking-tight text-foreground flex items-center gap-2">
+              <CardTitle className="font-display text-base font-semibold tracking-tight text-foreground flex items-center gap-2">
                 <span>System-Wide Audit Intelligence & Cross-Campus Analysis</span>
-                <Badge
-                  variant="outline"
-                  className="text-[9px] font-black uppercase border-indigo-300 text-indigo-600 bg-indigo-50 dark:bg-indigo-950 dark:text-indigo-300"
-                >
+                <Badge variant="outline" className="text-xs font-medium bg-background">
                   AY {selectedYear}
                 </Badge>
               </CardTitle>
             </div>
             <CardDescription className="text-xs text-muted-foreground">
-              Autonomous on-device Local AI synthesis analyzing cross-campus recurrent Non-Conformances (NCs), systemic
-              OFIs, satellite disparities, and ISO 19011 root cause directives across all RSU campuses.
+              On-device and rule-based synthesis analyzing cross-campus recurrent Non-Conformances (NCs), systemic OFIs,
+              satellite disparities, and ISO 19011 root cause directives across all RSU campuses.
             </CardDescription>
           </div>
 
           {/* Engine Badges & Controls */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {isLlmReady ? (
-              <Badge className="h-6 text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 gap-1.5 shadow-sm">
+              <Badge
+                variant="outline"
+                className="h-6 text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 gap-1.5"
+              >
                 <Cpu className="h-3 w-3" /> Local AI Active ({selectedModel.split('-')[0]})
               </Badge>
             ) : (
-              <Badge
-                variant="outline"
-                className="h-6 text-[9px] font-bold uppercase tracking-wider bg-background border-primary/20 text-primary gap-1"
-              >
-                <Bot className="h-3 w-3" /> Local Rule Engine
+              <Badge variant="outline" className="h-6 text-xs font-medium bg-background text-muted-foreground gap-1">
+                <Bot className="h-3 w-3" /> Standard Summary
               </Badge>
             )}
 
-            <Badge
-              variant="secondary"
-              className="h-6 text-[8px] font-bold uppercase tracking-wider text-muted-foreground"
-            >
-              100% On-Device • Private
+            <Badge variant="outline" className="h-6 text-xs font-medium text-muted-foreground bg-background">
+              100% On-Device · Private
             </Badge>
 
             <div className="flex items-center gap-1">
@@ -814,7 +808,7 @@ export function SystemAuditIntelligenceAnalysis({
                 size="sm"
                 onClick={handleGenerateSystemAudit}
                 disabled={isGenerating}
-                className="h-8 px-3 text-[10px] font-black uppercase tracking-widest bg-background border-primary/20 hover:bg-primary/5 text-primary gap-1.5 shadow-sm"
+                className="h-8 px-3 text-xs font-medium bg-background gap-1.5"
               >
                 <RotateCcw className={cn('h-3.5 w-3.5', isGenerating && 'animate-spin')} />
                 {isGenerating ? 'Synthesizing...' : 'Re-Analyze'}
@@ -826,9 +820,9 @@ export function SystemAuditIntelligenceAnalysis({
                     variant="outline"
                     size="sm"
                     onClick={handleCopy}
-                    className="h-8 px-3 text-[10px] font-black uppercase tracking-widest bg-background border-border hover:bg-muted text-muted-foreground gap-1.5 shadow-sm"
+                    className="h-8 px-3 text-xs font-medium bg-background gap-1.5"
                   >
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                     Copy
                   </Button>
 
@@ -836,7 +830,7 @@ export function SystemAuditIntelligenceAnalysis({
                     variant="outline"
                     size="sm"
                     onClick={handlePrint}
-                    className="h-8 px-3 text-[10px] font-black uppercase tracking-widest bg-background border-indigo-300 text-indigo-700 hover:bg-indigo-50 gap-1.5 shadow-sm"
+                    className="h-8 px-3 text-xs font-medium bg-background text-primary hover:bg-primary/5 gap-1.5"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Print Analysis
@@ -851,57 +845,47 @@ export function SystemAuditIntelligenceAnalysis({
       <CardContent className="p-6 space-y-6">
         {/* ─── 1. TOP SYSTEMIC KRI METRICS ─────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <Card className="p-3 bg-muted/20 border-border/60 text-center shadow-sm">
-            <p className="text-xl font-black text-foreground tabular-nums">{systemicAnalytics.totalFindings}</p>
-            <p className="text-[9px] font-bold uppercase text-muted-foreground mt-0.5">Total System Findings</p>
-          </Card>
-
-          <Card className="p-3 bg-destructive/10 border-destructive/30 text-center shadow-sm relative overflow-hidden">
-            <div className="absolute top-1 right-1">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive"></span>
-              </span>
-            </div>
-            <p className="text-xl font-black text-destructive tabular-nums">{systemicAnalytics.systemicNCs.length}</p>
-            <p className="text-[9px] font-black uppercase text-destructive tracking-tight mt-0.5">
-              Systemic NC Clusters
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Total System Findings</p>
+            <p className="text-2xl font-data font-bold text-foreground tabular-nums">
+              {systemicAnalytics.totalFindings}
             </p>
-          </Card>
+          </div>
 
-          <Card className="p-3 bg-amber-500/10 border-amber-300 dark:border-amber-900/40 text-center shadow-sm">
-            <p className="text-xl font-black text-amber-600 dark:text-amber-400 tabular-nums">
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Systemic NC Clusters</p>
+            <p className="text-2xl font-data font-bold text-destructive tabular-nums">
+              {systemicAnalytics.systemicNCs.length}
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Systemic OFI Clusters</p>
+            <p className="text-2xl font-data font-bold text-amber-700 dark:text-amber-400 tabular-nums">
               {systemicAnalytics.systemicOFIs.length}
             </p>
-            <p className="text-[9px] font-bold uppercase text-amber-700 dark:text-amber-400 mt-0.5">
-              Systemic OFI Clusters
-            </p>
-          </Card>
+          </div>
 
-          <Card className="p-3 bg-indigo-500/10 border-indigo-300 dark:border-indigo-900/40 text-center shadow-sm">
-            <p className="text-xl font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Campuses Audited</p>
+            <p className="text-2xl font-data font-bold text-primary tabular-nums">
               {systemicAnalytics.affectedCampusesCount}
             </p>
-            <p className="text-[9px] font-bold uppercase text-indigo-700 dark:text-indigo-400 mt-0.5">
-              Campuses Audited
-            </p>
-          </Card>
+          </div>
 
-          <Card className="p-3 bg-emerald-500/10 border-emerald-300 dark:border-emerald-900/40 text-center shadow-sm col-span-2 sm:col-span-1">
-            <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1 col-span-2 sm:col-span-1">
+            <p className="text-xs font-medium text-muted-foreground">Compliances Logged</p>
+            <p className="text-2xl font-data font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
               {systemicAnalytics.totalCompliance}
             </p>
-            <p className="text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400 mt-0.5">
-              Compliances Logged
-            </p>
-          </Card>
+          </div>
         </div>
 
         {/* ─── 2. SYSTEMIC CROSS-CAMPUS FINDINGS EXPLORER ─────────────── */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
             <div className="flex items-center gap-2">
-              <GitMerge className="h-4 w-4 text-indigo-600" />
+              <GitMerge className="h-4 w-4 text-primary" />
               <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
                 Recurrent Cross-Campus Findings Clusters (Same NC / OFI across Satellites)
               </h3>
@@ -926,7 +910,7 @@ export function SystemAuditIntelligenceAnalysis({
                   className={cn(
                     'px-2.5 py-0.5 text-[9px] font-black uppercase rounded transition-colors',
                     activeTab === 'all-systemic'
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -1179,15 +1163,13 @@ export function SystemAuditIntelligenceAnalysis({
         <div className="space-y-3 pt-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-indigo-600" />
-              <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-                Autonomous Local AI System-Wide Audit Synthesis (ISO 19011:2018 & ISO 21001:2018)
+              <FileText className="h-4 w-4 text-primary" />
+              <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-foreground">
+                System-Wide Audit Synthesis (ISO 19011:2018 &amp; ISO 21001:2018)
               </h3>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] font-bold uppercase text-muted-foreground mr-1">
-                Multi-Site Intelligence Engine
-              </span>
+              <span className="text-xs text-muted-foreground mr-1">Multi-Site Summary</span>
               <div className="flex items-center border rounded-md p-0.5 bg-background">
                 <Button
                   variant={viewMode === 'formatted' ? 'default' : 'ghost'}
@@ -1403,7 +1385,7 @@ export function SystemAuditIntelligenceAnalysis({
                   {/* 4. Main vs Satellite Disparity Matrix */}
                   <div className="space-y-3 pt-2">
                     <div className="flex items-center gap-2 border-b border-border/60 pb-1.5">
-                      <div className="h-5 w-5 rounded bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+                      <div className="h-5 w-5 rounded bg-muted text-primary flex items-center justify-center">
                         <Globe2 className="h-3.5 w-3.5" />
                       </div>
                       <h4 className="text-xs font-black uppercase tracking-wider text-foreground">
@@ -1439,8 +1421,8 @@ export function SystemAuditIntelligenceAnalysis({
                     )}
 
                     {parsedReport.disparityAnalysisText && (
-                      <div className="p-3 rounded-lg bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/40 text-xs text-slate-700 dark:text-slate-300 leading-relaxed italic flex items-start gap-2.5">
-                        <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                      <div className="p-3 rounded-lg bg-muted/30 border border-border text-xs text-muted-foreground leading-relaxed flex items-start gap-2.5">
+                        <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                         <span>{parsedReport.disparityAnalysisText}</span>
                       </div>
                     )}

@@ -421,42 +421,44 @@ export function ExecutiveRiskIntelligence({ risks, allUnits, campuses, selectedY
         <Chart3DDefs idPrefix="execrisk3d" />
 
         {/* Header */}
-        <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 p-6 text-white shadow-xl">
+        <div className="rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Crosshair className="h-5 w-5 text-amber-400" />
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
-                  ERM Executive Intelligence
+                <Crosshair className="h-4 w-4 text-primary" />
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  ERM Executive Summary
                 </p>
               </div>
-              <h3 className="text-2xl font-black uppercase tracking-tight">Enterprise Risk Summary</h3>
-              <p className="text-sm text-slate-400 font-medium mt-1">
+              <h3 className="font-display text-2xl font-bold tracking-tight text-foreground">
+                Enterprise Risk Summary
+              </h3>
+              <p className="text-sm text-muted-foreground mt-1">
                 {risksOnly.length} risks across {campusProfile.length} campuses · {selectedYear}
               </p>
             </div>
-            <div className="text-center">
+            <div className="text-left md:text-right bg-muted/30 border border-border rounded-lg px-4 py-3">
               <div
                 className={cn(
-                  'text-5xl font-black tabular-nums',
+                  'text-4xl font-data font-bold tabular-nums',
                   executiveScore.score >= 75
-                    ? 'text-emerald-400'
+                    ? 'text-emerald-700 dark:text-emerald-400'
                     : executiveScore.score >= 50
-                      ? 'text-amber-400'
-                      : 'text-red-400',
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-destructive',
                 )}
               >
                 {executiveScore.score}
-                <span className="text-2xl">%</span>
+                <span className="text-xl">%</span>
               </div>
-              <p className="text-[9px] text-slate-500 font-bold mt-1 uppercase tracking-wider">
+              <p className="text-xs font-medium mt-1">
                 <span
                   className={
                     executiveScore.score >= 75
-                      ? 'text-emerald-400'
+                      ? 'text-emerald-700 dark:text-emerald-400'
                       : executiveScore.score >= 50
-                        ? 'text-amber-400'
-                        : 'text-red-400'
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-destructive'
                   }
                 >
                   {executiveScore.score >= 75

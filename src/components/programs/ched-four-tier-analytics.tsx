@@ -2435,24 +2435,24 @@ export function ChedFourTierAnalytics({
       {/* ========================================================
           BOTTOM EXECUTIVE BANNER (EXACTLY AS USER REQUESTED)
          ======================================================== */}
-      <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-5 md:p-6 shadow-md border border-slate-700/60 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="rounded-xl bg-card text-card-foreground p-5 md:p-6 shadow-sm border border-border flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-full bg-white/10 flex items-center justify-center shrink-0 border border-white/20 shadow-inner">
-            <Lightbulb className="h-6 w-6 text-amber-300 animate-pulse" />
+          <div className="h-11 w-11 rounded-lg bg-muted border border-border flex items-center justify-center shrink-0">
+            <Lightbulb className="h-5 w-5 text-amber-600 dark:text-amber-400" />
           </div>
           <div>
-            <h4 className="text-sm md:text-base font-bold text-white tracking-wide">
+            <h4 className="font-display text-sm md:text-base font-semibold text-foreground">
               Using the right analytics helps institutions understand the past, prepare for the future, and make better
               decisions.
             </h4>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Romblon State University · Quality Assurance & CHED Program Monitoring Decision Support System
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Romblon State University · Quality Assurance &amp; CHED Program Monitoring Decision Support System
             </p>
           </div>
         </div>
 
-        <div className="h-10 w-10 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary-foreground shrink-0 hidden md:flex">
-          <TrendingUp className="h-5 w-5 text-sky-400" />
+        <div className="h-10 w-10 rounded-lg bg-muted border border-border flex items-center justify-center text-primary shrink-0 hidden md:flex">
+          <TrendingUp className="h-5 w-5" />
         </div>
       </div>
 

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
-  Sparkles,
+  FileText,
   Bot,
   RotateCcw,
   ShieldAlert,
@@ -536,10 +536,10 @@ export function AiRiskIntelligenceCard({
             </div>
             <CardDescription className="text-xs text-muted-foreground">
               {analysisScope === 'unit'
-                ? `Autonomous on-device Local AI risk synthesis isolating actionable mitigation steps for ${currentTargetUnitName} (ISO 21001:2018 EOMS).`
+                ? `On-device risk synthesis isolating actionable mitigation steps for ${currentTargetUnitName} (ISO 21001:2018 EOMS).`
                 : analysisScope === 'supervisory'
-                  ? `Autonomous on-device Local AI risk synthesis isolating cross-departmental bottlenecks and supervisory directives for ${currentTargetCampusName}.`
-                  : 'Autonomous on-device Local AI risk synthesis isolating critical vulnerabilities for University Top Management (ISO 21001:2018 EOMS).'}
+                  ? `On-device risk synthesis isolating cross-departmental bottlenecks and supervisory directives for ${currentTargetCampusName}.`
+                  : 'On-device risk synthesis isolating critical vulnerabilities for University Top Management (ISO 21001:2018 EOMS).'}
             </CardDescription>
           </div>
 
@@ -644,9 +644,8 @@ export function AiRiskIntelligenceCard({
       <CardContent className="p-6 space-y-6">
         {/* ─── 1. TOP KEY RISK INDICATOR (KRI) METRICS ────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <Card className="p-3 bg-muted/20 border-border/60 text-center shadow-sm">
-            <p className="text-xl font-black text-foreground tabular-nums">{riskAnalytics.totalRisks}</p>
-            <p className="text-[9px] font-bold uppercase text-muted-foreground mt-0.5">
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">
               {analysisScope === 'unit'
                 ? 'Unit Risks'
                 : analysisScope === 'supervisory'
@@ -654,45 +653,36 @@ export function AiRiskIntelligenceCard({
                   : 'Total Risks'}{' '}
               (AY {selectedYear})
             </p>
-          </Card>
+            <p className="text-2xl font-data font-bold text-foreground tabular-nums">{riskAnalytics.totalRisks}</p>
+          </div>
 
-          <Card className="p-3 bg-destructive/10 border-destructive/30 text-center shadow-sm relative overflow-hidden">
-            <div className="absolute top-1 right-1">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive"></span>
-              </span>
-            </div>
-            <p className="text-xl font-black text-destructive tabular-nums">{riskAnalytics.topAttentionItems.length}</p>
-            <p className="text-[9px] font-black uppercase text-destructive tracking-tight mt-0.5">
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">
               {analysisScope === 'unit' ? 'Action Required' : 'Priority Attention'}
             </p>
-          </Card>
+            <p className="text-2xl font-data font-bold text-destructive tabular-nums">
+              {riskAnalytics.topAttentionItems.length}
+            </p>
+          </div>
 
-          <Card className="p-3 bg-amber-500/10 border-amber-300 dark:border-amber-900/40 text-center shadow-sm">
-            <p className="text-xl font-black text-amber-600 dark:text-amber-400 tabular-nums">
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Overdue Mitigations</p>
+            <p className="text-2xl font-data font-bold text-amber-700 dark:text-amber-400 tabular-nums">
               {riskAnalytics.overdueCount}
             </p>
-            <p className="text-[9px] font-bold uppercase text-amber-700 dark:text-amber-400 mt-0.5">
-              Overdue Mitigations
-            </p>
-          </Card>
+          </div>
 
-          <Card className="p-3 bg-emerald-500/10 border-emerald-300 dark:border-emerald-900/40 text-center shadow-sm">
-            <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">Closure Resolution</p>
+            <p className="text-2xl font-data font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
               {riskAnalytics.resolutionRate}%
             </p>
-            <p className="text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400 mt-0.5">
-              Closure Resolution
-            </p>
-          </Card>
+          </div>
 
-          <Card className="p-3 bg-blue-500/10 border-blue-300 dark:border-blue-900/40 text-center shadow-sm col-span-2 sm:col-span-1">
-            <p className="text-xl font-black text-blue-600 dark:text-blue-400 tabular-nums">
-              {riskAnalytics.totalOpportunities}
-            </p>
-            <p className="text-[9px] font-bold uppercase text-blue-700 dark:text-blue-400 mt-0.5">Innovations / Opps</p>
-          </Card>
+          <div className="rounded-lg border border-border bg-background p-3.5 space-y-1 col-span-2 sm:col-span-1">
+            <p className="text-xs font-medium text-muted-foreground">Innovations / Opps</p>
+            <p className="text-2xl font-data font-bold text-primary tabular-nums">{riskAnalytics.totalOpportunities}</p>
+          </div>
         </div>
 
         {/* ─── 2. TOP MANAGEMENT / SUPERVISORY ATTENTION REQUIRED MATRIX ──────────── */}
@@ -781,7 +771,7 @@ export function AiRiskIntelligenceCard({
                             {(risk.isEscalated || risk.escalationTrigger) && (
                               <Badge
                                 variant="outline"
-                                className="h-5 text-[8px] font-black uppercase px-1.5 border-purple-300 text-purple-700 bg-purple-50 dark:bg-purple-950"
+                                className="h-5 text-[8px] font-black uppercase px-1.5 border-amber-500/40 text-amber-800 bg-amber-500/10 dark:text-amber-300"
                               >
                                 ESCALATED
                               </Badge>
@@ -863,8 +853,8 @@ export function AiRiskIntelligenceCard({
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between gap-2 border-b pb-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
+              <FileText className="h-4 w-4 text-primary" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
                 {analysisScope === 'unit'
                   ? `Unit Risk Mitigation & Operational Action Plan (${currentTargetUnitName})`
                   : analysisScope === 'supervisory'
@@ -872,9 +862,7 @@ export function AiRiskIntelligenceCard({
                     : 'Institutional Risk Synthesis & Strategic Directives'}
               </h3>
             </div>
-            <span className="text-[9px] font-bold uppercase text-muted-foreground">
-              Generated On-Device with Local AI
-            </span>
+            <span className="text-xs text-muted-foreground">On-Device Summary</span>
           </div>
 
           <div className="p-4 rounded-xl border bg-muted/10 space-y-3 relative">
@@ -1017,7 +1005,7 @@ function getSectionIcon(title: string) {
     t.includes('BOTTLENECK') ||
     t.includes('RESOURCE')
   ) {
-    return <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />;
+    return <Users className="h-4 w-4 text-primary shrink-0" />;
   }
   if (t.includes('DIRECTIVES') || t.includes('ACTION') || t.includes('MITIGATION') || t.includes('INTERVENTION')) {
     return <Gavel className="h-4 w-4 text-primary shrink-0" />;
@@ -1175,24 +1163,17 @@ function RiskIntelligenceRenderer({ text, selectedYear }: { text: string; select
     <div className="space-y-6">
       {/* ─── Hero Scope Banner ─── */}
       {heroTitle && (
-        <div className="p-3.5 rounded-xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-9 w-9 rounded-xl bg-primary/20 flex items-center justify-center text-primary shrink-0 shadow-inner">
+        <div className="p-4 rounded-lg bg-muted/30 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 w-9 rounded-md bg-background border border-border flex items-center justify-center text-primary shrink-0">
               <Compass className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h4 className="text-xs sm:text-sm font-black uppercase tracking-tight text-slate-900 dark:text-slate-100 truncate">
-                {heroTitle}
-              </h4>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-primary/80">
-                ISO 21001:2018 Quality Management System Intelligence
-              </p>
+              <h4 className="font-display text-sm font-semibold text-foreground truncate">{heroTitle}</h4>
+              <p className="text-xs text-muted-foreground">ISO 21001:2018 Quality Management System Summary</p>
             </div>
           </div>
-          <Badge
-            variant="outline"
-            className="w-fit text-[9px] font-black uppercase border-primary/30 text-primary bg-primary/5 px-2.5 py-0.5 shadow-sm"
-          >
+          <Badge variant="outline" className="w-fit text-xs font-medium bg-background">
             Academic Year {selectedYear}
           </Badge>
         </div>

@@ -41,7 +41,6 @@ import {
   LogOut,
   Lock,
   ChevronRight,
-  Sparkles,
   Play,
   Pause,
   RotateCcw,
@@ -349,12 +348,12 @@ Be professional, factual, and strictly adhere to the data provided. Do not use g
   }, [dataKey, isReady, generateExecutiveBriefing, domain]);
 
   return (
-    <div className="rounded-xl border border-yellow-500/30 bg-gradient-to-br from-yellow-950/40 to-green-950/60 backdrop-blur-md p-3 shadow-lg flex flex-col justify-between shrink-0">
+    <div className="rounded-xl border border-white/15 bg-green-950/90 p-3 shadow-sm flex flex-col justify-between shrink-0">
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-yellow-400 animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-[0.15em] text-yellow-300">
-            Executive AI Intelligence &middot; {title}
+          <FileText className="h-3.5 w-3.5 text-yellow-300 shrink-0" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-yellow-300">
+            Executive Summary &middot; {title}
           </span>
         </div>
         {isGenerating && (

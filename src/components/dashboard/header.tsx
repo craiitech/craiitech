@@ -22,8 +22,7 @@ import {
   VolumeX,
   Calendar,
   GraduationCap,
-  Sparkles,
-  Bot,
+  Cpu,
   Tv,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -284,22 +283,14 @@ export function Header({
                     onClick={toggleAi}
                     title={isAiEnabled ? `WebLLM AI Active (${webLlmStatus})` : 'Enable WebLLM AI (Admin)'}
                   >
-                    <Sparkles className="h-5 w-5" />
+                    <Cpu className="h-5 w-5" />
                     {isAiEnabled && (
-                      <span className="absolute top-1 right-1 flex h-2 w-2">
-                        <span
-                          className={cn(
-                            'animate-ping absolute inline-flex h-full w-full rounded-full opacity-75',
-                            webLlmStatus === 'ready' ? 'bg-emerald-400' : 'bg-amber-400',
-                          )}
-                        />
-                        <span
-                          className={cn(
-                            'relative inline-flex rounded-full h-2 w-2',
-                            webLlmStatus === 'ready' ? 'bg-emerald-500' : 'bg-amber-500',
-                          )}
-                        />
-                      </span>
+                      <span
+                        className={cn(
+                          'absolute top-1.5 right-1.5 inline-flex rounded-full h-2 w-2',
+                          webLlmStatus === 'ready' ? 'bg-emerald-500' : 'bg-amber-500',
+                        )}
+                      />
                     )}
                   </Button>
                 </TooltipTrigger>

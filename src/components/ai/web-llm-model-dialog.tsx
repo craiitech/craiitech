@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Cpu, HardDrive, ShieldCheck, CheckCircle2, Download } from 'lucide-react';
+import { Cpu, HardDrive, CheckCircle2, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function WebLlmModelDialog() {
@@ -32,11 +32,11 @@ export function WebLlmModelDialog() {
 
   return (
     <Dialog open={isModelSelectorOpen} onOpenChange={(open) => !open && closeModelSelector()}>
-      <DialogContent className="max-w-lg rounded-2xl border-primary/20 bg-background/95 backdrop-blur-xl shadow-2xl p-6">
+      <DialogContent className="max-w-lg rounded-xl border border-border bg-card shadow-lg p-6">
         <DialogHeader className="space-y-2">
           <div className="flex items-center gap-2 text-primary">
-            <Sparkles className="h-5 w-5 animate-pulse" />
-            <DialogTitle className="text-base font-black uppercase tracking-tight text-foreground">
+            <Cpu className="h-5 w-5" />
+            <DialogTitle className="font-display text-base font-semibold tracking-tight text-foreground">
               Select Local WebLLM Engine (Admin)
             </DialogTitle>
           </div>
@@ -54,28 +54,29 @@ export function WebLlmModelDialog() {
                 key={model.id}
                 onClick={() => setChosenModelId(model.id)}
                 className={cn(
-                  'p-4 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-3',
-                  isSelected ? 'border-primary bg-primary/10 shadow-sm' : 'border-border hover:bg-muted/50',
+                  'p-4 rounded-lg border cursor-pointer transition-colors flex items-start justify-between gap-3',
+                  isSelected ? 'border-primary bg-primary/5' : 'border-border bg-background hover:bg-muted/40',
                 )}
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black uppercase text-foreground leading-tight truncate">
-                      {model.name}
-                    </span>
+                    <span className="text-xs font-semibold text-foreground leading-tight truncate">{model.name}</span>
                     {model.isRecommended && (
-                      <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[8px] font-black uppercase tracking-widest px-1.5 py-0">
+                      <Badge
+                        variant="outline"
+                        className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-medium px-2 py-0"
+                      >
                         Recommended
                       </Badge>
                     )}
                   </div>
-                  <p className="text-[10px] text-muted-foreground leading-tight">{model.description}</p>
-                  <div className="flex items-center gap-3 pt-1 text-[9px] font-bold text-muted-foreground/80 uppercase tracking-wider">
+                  <p className="text-xs text-muted-foreground leading-snug">{model.description}</p>
+                  <div className="flex items-center gap-3 pt-1 text-xs font-medium text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <HardDrive className="h-3 w-3 text-primary" /> {model.size}
+                      <HardDrive className="h-3.5 w-3.5 text-primary" /> {model.size}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Cpu className="h-3 w-3 text-indigo-500" /> WebGPU Local
+                      <Cpu className="h-3.5 w-3.5 text-muted-foreground" /> WebGPU Local
                     </span>
                   </div>
                 </div>
@@ -83,7 +84,7 @@ export function WebLlmModelDialog() {
                 <div className="shrink-0 pt-1">
                   <div
                     className={cn(
-                      'h-5 w-5 rounded-full border flex items-center justify-center transition-all',
+                      'h-5 w-5 rounded-full border flex items-center justify-center transition-colors',
                       isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/30',
                     )}
                   >
@@ -95,19 +96,19 @@ export function WebLlmModelDialog() {
           })}
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0 pt-2 border-t">
+        <DialogFooter className="gap-2 sm:gap-0 pt-3 border-t border-border">
           <Button
             variant="ghost"
             onClick={closeModelSelector}
             disabled={isDownloading}
-            className="text-xs font-bold uppercase tracking-wider rounded-xl h-10"
+            className="text-xs font-medium rounded-md h-9"
           >
             Cancel
           </Button>
           <Button
             onClick={handleConfirm}
             disabled={isDownloading}
-            className="text-xs font-black uppercase tracking-wider rounded-xl h-10 shadow-md gap-2"
+            className="text-xs font-semibold rounded-md h-9 gap-2"
           >
             <Download className="h-4 w-4" />
             {isDownloading ? 'Downloading & Caching...' : 'Download & Activate WebLLM'}

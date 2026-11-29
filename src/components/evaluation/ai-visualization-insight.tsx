@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useWebLlm } from '@/context/web-llm-provider';
-import { Sparkles, Bot, RotateCcw, Loader2, Copy, Check, MessageSquareQuote } from 'lucide-react';
+import { RotateCcw, Loader2, Copy, Check, MessageSquareQuote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,7 @@ interface AiVisualizationInsightProps {
 }
 
 export function AiVisualizationInsight({
-  title = 'AI Insight',
+  title = 'Result Summary',
   prompt,
   contextData,
   className = '',
@@ -62,25 +62,23 @@ export function AiVisualizationInsight({
   const isReady = isAiEnabled && status === 'ready';
 
   return (
-    <div
-      className={cn(
-        'rounded-lg border border-primary/20 bg-gradient-to-r from-primary/[0.05] via-primary/[0.02] to-transparent p-3 shadow-sm',
-        className,
-      )}
-    >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+    <div className={cn('rounded-lg border border-border bg-muted/30 p-3.5 shadow-xs', className)}>
+      <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="h-5 w-5 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <MessageSquareQuote className="h-3 w-3" />
+          <div className="h-6 w-6 rounded-md bg-background border border-border text-primary flex items-center justify-center shrink-0">
+            <MessageSquareQuote className="h-3.5 w-3.5" />
           </div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-primary truncate">{title}</span>
+          <span className="text-xs font-semibold text-foreground truncate">{title}</span>
           {isReady ? (
-            <Badge className="h-4 text-[8px] font-bold uppercase border-none px-1.5 bg-emerald-500/10 text-emerald-600">
-              <Sparkles className="h-2 w-2 mr-0.5" /> AI
+            <Badge
+              variant="outline"
+              className="text-xs font-medium px-2 py-0 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+            >
+              On-Device
             </Badge>
           ) : (
-            <Badge variant="outline" className="h-4 text-[8px] font-bold uppercase px-1.5">
-              Template
+            <Badge variant="outline" className="text-xs font-medium px-2 py-0 bg-background text-muted-foreground">
+              Standard
             </Badge>
           )}
         </div>
@@ -89,39 +87,39 @@ export function AiVisualizationInsight({
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-muted-foreground hover:text-primary rounded-full"
-              title="Copy insight"
+              className="h-7 w-7 text-muted-foreground hover:text-foreground rounded-md"
+              title="Copy summary"
               onClick={handleCopy}
             >
-              {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
             </Button>
           )}
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6 text-muted-foreground hover:text-primary rounded-full"
-            title="Discuss result"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground rounded-md"
+            title="Regenerate summary"
             onClick={handleGenerate}
             disabled={isGenerating}
           >
             {isGenerating ? (
-              <Loader2 className="h-3 w-3 animate-spin text-primary" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
             ) : (
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="h-3.5 w-3.5" />
             )}
           </Button>
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+      <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">
         {isGenerating ? (
-          <span className="inline-flex items-center gap-2 text-primary animate-pulse font-medium">
-            <Bot className="h-3.5 w-3.5" /> Analyzing results...
+          <span className="inline-flex items-center gap-2 text-primary font-medium">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Analyzing results...
           </span>
         ) : discussion ? (
           discussion
         ) : (
-          'Click the refresh icon to generate an AI discussion of this result.'
+          'Click the refresh icon to prepare a summary of this result.'
         )}
       </p>
     </div>
