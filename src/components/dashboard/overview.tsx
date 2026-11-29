@@ -1,7 +1,18 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell, LabelList, CartesianGrid } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Cell,
+  LabelList,
+  CartesianGrid,
+  ReferenceLine,
+} from 'recharts';
 import { format, subMonths } from 'date-fns';
 import type { Submission } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -68,28 +79,33 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
     return () => clearInterval(interval);
   }, [isPlaying, fullMonthlyData.length]);
 
+  const { totalLogged, monthlyAverageNum, monthlyAverage, peakMonth } = useMemo(() => {
+    const total = fullMonthlyData.reduce((acc, curr) => acc + curr.total, 0);
+    const avgNum = fullMonthlyData.length > 0 ? total / fullMonthlyData.length : 0;
+    const avg = avgNum.toFixed(1);
+    const peak = fullMonthlyData.reduce(
+      (best, curr) => (curr.total > best.total ? curr : best),
+      fullMonthlyData[0] || { fullDate: '—', name: '—', total: 0 },
+    );
+    return { totalLogged: total, monthlyAverageNum: avgNum, monthlyAverage: avg, peakMonth: peak };
+  }, [fullMonthlyData]);
+
   const displayData = useMemo(() => {
     if (timelineIndex === null) {
       return fullMonthlyData.map((d) => ({
         ...d,
         isFocused: true,
+        isPeak: peakMonth.total > 0 && d.fullDate === peakMonth.fullDate,
+        isAboveAvg: d.total >= monthlyAverageNum && d.total > 0,
       }));
     }
     return fullMonthlyData.map((d, i) => ({
       ...d,
       isFocused: i === timelineIndex,
+      isPeak: peakMonth.total > 0 && d.fullDate === peakMonth.fullDate,
+      isAboveAvg: d.total >= monthlyAverageNum && d.total > 0,
     }));
-  }, [fullMonthlyData, timelineIndex]);
-
-  const { totalLogged, monthlyAverage, peakMonth } = useMemo(() => {
-    const total = fullMonthlyData.reduce((acc, curr) => acc + curr.total, 0);
-    const avg = fullMonthlyData.length > 0 ? (total / fullMonthlyData.length).toFixed(1) : '0.0';
-    const peak = fullMonthlyData.reduce(
-      (best, curr) => (curr.total > best.total ? curr : best),
-      fullMonthlyData[0] || { fullDate: '—', total: 0 },
-    );
-    return { totalLogged: total, monthlyAverage: avg, peakMonth: peak };
-  }, [fullMonthlyData]);
+  }, [fullMonthlyData, timelineIndex, peakMonth.fullDate, peakMonth.total, monthlyAverageNum]);
 
   if (isLoading) {
     return <Skeleton className="h-[360px] w-full rounded-lg" />;
@@ -106,17 +122,34 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="flex items-baseline gap-2.5">
-          <span className="text-xs font-medium text-muted-foreground">12-Month Submission Trend</span>
-          <span className="font-data text-sm font-semibold tabular-nums text-foreground">
-            {timelineIndex === null
-              ? `${totalLogged.toLocaleString()} total`
-              : `${fullMonthlyData[timelineIndex]?.fullDate}: ${fullMonthlyData[timelineIndex]?.total}`}
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-border">
+        <div className="flex flex-wrap items-center gap-6">
+          <div>
+            <span className="text-xs text-muted-foreground block">12-Month Total</span>
+            <span className="font-display text-lg font-bold tabular-nums text-foreground">
+              {totalLogged.toLocaleString()}
+            </span>
+          </div>
+          <div className="h-7 w-px bg-border hidden sm:block" />
+          <div>
+            <span className="text-xs text-muted-foreground block">Monthly Average</span>
+            <span className="font-data text-base font-semibold tabular-nums text-foreground">{monthlyAverage}</span>
+          </div>
+          <div className="h-7 w-px bg-border hidden sm:block" />
+          <div>
+            <span className="text-xs text-muted-foreground block">Peak Month</span>
+            <span className="font-data text-base font-semibold tabular-nums text-primary">
+              {peakMonth.name} ({peakMonth.total})
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
+          {timelineIndex !== null && (
+            <span className="text-xs font-data font-medium text-foreground bg-muted px-2.5 py-1 rounded-md border border-border">
+              {fullMonthlyData[timelineIndex]?.fullDate}: {fullMonthlyData[timelineIndex]?.total}
+            </span>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -148,7 +181,7 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
 
       <ChartContainer config={chartConfig} className="min-h-[280px] w-full">
         <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={displayData} margin={{ top: 24, right: 12, left: -20, bottom: 4 }}>
+          <BarChart data={displayData} margin={{ top: 24, right: 16, left: -16, bottom: 4 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.22} />
             <XAxis
               dataKey="name"
@@ -176,25 +209,62 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
                 boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)',
               }}
             />
+            {monthlyAverageNum > 0 && (
+              <ReferenceLine
+                y={monthlyAverageNum}
+                stroke="hsl(var(--muted-foreground))"
+                strokeDasharray="4 4"
+                strokeOpacity={0.65}
+                label={{
+                  value: `Avg ${monthlyAverage}`,
+                  position: 'insideTopRight',
+                  fill: 'hsl(var(--muted-foreground))',
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              />
+            )}
             <Bar dataKey="total" radius={[4, 4, 0, 0]} maxBarSize={42}>
               <LabelList content={<RenderBar3DLabel />} />
-              {displayData.map((entry, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={entry.isFocused ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))'}
-                  opacity={entry.isFocused ? 1 : 0.25}
-                />
-              ))}
+              {displayData.map((entry, index) => {
+                let fill = 'hsl(var(--muted-foreground))';
+                let opacity = 0.42;
+
+                if (timelineIndex !== null) {
+                  fill = entry.isFocused ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))';
+                  opacity = entry.isFocused ? 1 : 0.25;
+                } else if (entry.isPeak) {
+                  fill = 'hsl(var(--primary))';
+                  opacity = 1;
+                } else if (entry.isAboveAvg) {
+                  fill = 'hsl(var(--chart-2))';
+                  opacity = 0.9;
+                }
+
+                return <Cell key={`cell-${index}`} fill={fill} opacity={opacity} />;
+              })}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </ChartContainer>
 
-      <div className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-data tabular-nums">
-        <span>Total logged: {totalLogged.toLocaleString()}</span>
-        <span>Monthly average: {monthlyAverage}</span>
-        <span>
-          Peak month: {peakMonth.fullDate} ({peakMonth.total})
+      <div className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-xs bg-primary inline-block" />
+            Peak month
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-xs inline-block" style={{ backgroundColor: 'hsl(var(--chart-2))' }} />
+            Above average
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-xs bg-muted-foreground/45 inline-block" />
+            Below average
+          </span>
+        </div>
+        <span className="font-data tabular-nums">
+          Peak: {peakMonth.fullDate} ({peakMonth.total})
         </span>
       </div>
     </div>

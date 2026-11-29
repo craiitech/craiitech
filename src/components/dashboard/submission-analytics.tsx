@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import type { Submission, Unit, User as AppUser } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
   PieChart,
   Pie,
@@ -13,8 +14,8 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Legend,
   LabelList,
+  ReferenceLine,
 } from 'recharts';
 import { Skeleton } from '../ui/skeleton';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -41,12 +42,6 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: '#c2414b',
 };
 
-const STATUS_GRADIENTS: Record<string, string> = {
-  approved: 'url(#sub3d-grad-emerald)',
-  submitted: 'url(#sub3d-grad-indigo)',
-  rejected: 'url(#sub3d-grad-rose)',
-};
-
 const REPORT_TYPE_COLORS: Record<string, string> = {
   'Operational Plan': '#3b5b8c',
   'Quality Objectives Monitoring': '#3a7ca5',
@@ -54,6 +49,12 @@ const REPORT_TYPE_COLORS: Record<string, string> = {
   'Risk and Opportunity Action Plan': '#5c6784',
   'Needs and Expectation of Interested Parties': '#2a827d',
   'SWOT Analysis': '#1B6535',
+};
+
+const EFFICIENCY_COLORS: Record<string, string> = {
+  'Rev 00 (Initial)': '#1B6535',
+  'Rev 01 (Corrected)': '#c99316',
+  'Rev 02+ (Complex)': '#c2414b',
 };
 
 export function SubmissionAnalytics({
@@ -87,11 +88,14 @@ export function SubmissionAnalytics({
       {} as Record<string, number>,
     );
 
-    return Object.entries(statusCounts).map(([name, value]) => ({
-      name,
-      value,
-      statusId: name.toLowerCase().replace('awaiting approval', 'submitted'),
-    }));
+    return Object.entries(statusCounts)
+      .map(([name, value]) => ({
+        name,
+        value,
+        statusId: name.toLowerCase().replace('awaiting approval', 'submitted'),
+        share: yearSubmissions.length > 0 ? Math.round((value / yearSubmissions.length) * 100) : 0,
+      }))
+      .sort((a, b) => b.value - a.value);
   }, [yearSubmissions]);
 
   const submissionsByHierarchyData = useMemo(() => {
@@ -107,7 +111,9 @@ export function SubmissionAnalytics({
         },
         {} as Record<string, number>,
       );
-      return Object.entries(campusCounts).map(([name, total]) => ({ name, total }));
+      return Object.entries(campusCounts)
+        .map(([name, total]) => ({ name, total }))
+        .sort((a, b) => b.total - a.total);
     } else if (allUnits && userProfile?.campusId) {
       const campusUnits = allUnits.filter((u) => u.campusIds?.includes(userProfile.campusId));
       const unitMap = new Map(campusUnits.map((u) => [u.id, u.name]));
@@ -121,10 +127,20 @@ export function SubmissionAnalytics({
         },
         {} as Record<string, number>,
       );
-      return Object.entries(unitCounts).map(([name, total]) => ({ name, total }));
+      return Object.entries(unitCounts)
+        .map(([name, total]) => ({ name, total }))
+        .sort((a, b) => b.total - a.total);
     }
     return [];
   }, [yearSubmissions, allCampuses, allUnits, isAdmin, userProfile]);
+
+  const avgHierarchyVolume = useMemo(() => {
+    if (submissionsByHierarchyData.length === 0) return 0;
+    const sum = submissionsByHierarchyData.reduce((acc, d) => acc + d.total, 0);
+    return Math.round(sum / submissionsByHierarchyData.length);
+  }, [submissionsByHierarchyData]);
+
+  const topContributor = submissionsByHierarchyData[0];
 
   const submissionsByReportTypeData = useMemo(() => {
     if (!yearSubmissions) return [];
@@ -142,6 +158,14 @@ export function SubmissionAnalytics({
       total: reportTypeCounts[type] || 0,
     }));
   }, [yearSubmissions]);
+
+  const topReportType = useMemo(() => {
+    if (submissionsByReportTypeData.length === 0) return null;
+    return submissionsByReportTypeData.reduce(
+      (best, curr) => (curr.total > best.total ? curr : best),
+      submissionsByReportTypeData[0],
+    );
+  }, [submissionsByReportTypeData]);
 
   const efficiencyData = useMemo(() => {
     if (!yearSubmissions) return [];
@@ -161,17 +185,27 @@ export function SubmissionAnalytics({
     return Object.entries(revisionCounts).map(([name, count]) => ({ name, count }));
   }, [yearSubmissions]);
 
-  // NEW: Accuracy Score (% of Approved Revisions that are Rev 00)
-  const accuracyScoreData = useMemo(() => {
+  const initialSubmissionShare = useMemo(() => {
+    const rev0Count = efficiencyData[0]?.count ?? 0;
+    return yearSubmissions.length > 0 ? Math.round((rev0Count / yearSubmissions.length) * 100) : 0;
+  }, [efficiencyData, yearSubmissions.length]);
+
+  // First-Time-Right accuracy (% of approved submissions completed on Rev 00)
+  const { accuracyScoreData, firstTimeRightPct, approvedCount } = useMemo(() => {
     const approved = yearSubmissions.filter((s) => s.statusId === 'approved');
-    if (approved.length === 0) return [];
+    if (approved.length === 0) return { accuracyScoreData: [], firstTimeRightPct: 0, approvedCount: 0 };
     const firstTimeRight = approved.filter((s) => s.revision === 0).length;
     const correctionsNeeded = approved.length - firstTimeRight;
+    const pct = Math.round((firstTimeRight / approved.length) * 100);
 
-    return [
-      { name: 'First-Time-Right', value: firstTimeRight, fill: 'hsl(142 71% 45%)' },
-      { name: 'Corrected Success', value: correctionsNeeded, fill: 'hsl(var(--chart-2))' },
-    ];
+    return {
+      accuracyScoreData: [
+        { name: 'First-Time-Right', value: firstTimeRight, color: '#1B6535' },
+        { name: 'Corrected Success', value: correctionsNeeded, color: '#3a7ca5' },
+      ],
+      firstTimeRightPct: pct,
+      approvedCount: approved.length,
+    };
   }, [yearSubmissions]);
 
   if (isLoading || isLoadingCampuses) {
@@ -197,98 +231,168 @@ export function SubmissionAnalytics({
 
   return (
     <div className="space-y-6">
-      {/* 3D SVG GRADIENTS & DEPTH FILTERS */}
       <Chart3DDefs idPrefix="sub3d" />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Card 1: Lifecycle Status */}
         <Card className="flex flex-col">
-          <CardHeader className="border-b border-border py-4">
+          <CardHeader className="border-b border-border bg-muted/20 py-4">
             <CardTitle>Lifecycle Status</CardTitle>
             <CardDescription>Workflow distribution for AY {selectedYear}.</CardDescription>
           </CardHeader>
-          <CardContent className="pt-6 flex-1 flex items-center justify-center">
-            <ChartContainer config={{}} className="h-[240px] w-full">
-              <ResponsiveContainer>
-                <PieChart>
-                  <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
-                  <Pie
-                    data={submissionStatusData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={55}
-                    outerRadius={85}
-                    paddingAngle={4}
-                    label={RenderPie3DLabel}
-                    labelLine={false}
-                  >
-                    {submissionStatusData.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={STATUS_COLORS[entry.statusId] || STATUS_GRADIENTS[entry.statusId] || '#94a3b8'}
-                      />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+          <CardContent className="pt-5 flex-1 flex flex-col justify-between gap-4">
+            <div className="relative flex items-center justify-center">
+              <ChartContainer config={{}} className="h-[205px] w-full">
+                <ResponsiveContainer>
+                  <PieChart>
+                    <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
+                    <Pie
+                      data={submissionStatusData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={52}
+                      outerRadius={80}
+                      paddingAngle={3}
+                      label={RenderPie3DLabel}
+                      labelLine={false}
+                    >
+                      {submissionStatusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.statusId] || '#94a3b8'} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+                  {yearSubmissions.length}
+                </span>
+                <span className="text-[11px] font-medium text-muted-foreground">Total</span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5 border-t border-border pt-3">
+              {submissionStatusData.map((item) => (
+                <div key={item.name} className="flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-2 text-muted-foreground">
+                    <span
+                      className="h-2.5 w-2.5 rounded-xs shrink-0"
+                      style={{ backgroundColor: STATUS_COLORS[item.statusId] || '#94a3b8' }}
+                    />
+                    <span className="text-foreground font-medium">{item.name}</span>
+                  </span>
+                  <span className="font-data tabular-nums font-semibold text-foreground">
+                    {item.value} <span className="text-muted-foreground font-normal">({item.share}%)</span>
+                  </span>
+                </div>
+              ))}
+            </div>
           </CardContent>
           <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
             Total logged in AY {selectedYear}: {yearSubmissions.length.toLocaleString()}
           </CardFooter>
         </Card>
 
-        {/* First-Time-Right Verification Score */}
+        {/* Card 2: First-Time-Right Verification Score */}
         <Card className="flex flex-col">
-          <CardHeader className="border-b border-border py-4">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              <CardTitle>First-Time-Right Accuracy</CardTitle>
+          <CardHeader className="border-b border-border bg-muted/20 py-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                <CardTitle>First-Time-Right Accuracy</CardTitle>
+              </div>
+              {approvedCount > 0 && (
+                <Badge variant="outline" className="font-data text-xs font-semibold tabular-nums bg-background">
+                  {firstTimeRightPct}% Rev 00
+                </Badge>
+              )}
             </div>
             <CardDescription>Approved submissions completed with zero revisions.</CardDescription>
           </CardHeader>
-          <CardContent className="pt-6 flex-1 flex items-center justify-center">
-            <ChartContainer config={{}} className="h-[240px] w-full">
-              <ResponsiveContainer>
-                <PieChart>
-                  <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
-                  <Pie
-                    data={accuracyScoreData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={44}
-                    outerRadius={76}
-                    dataKey="value"
-                    label={RenderPie3DLabel}
-                    labelLine={false}
-                  >
-                    {accuracyScoreData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.name === 'First-Time-Right' ? '#1B6535' : '#3a7ca5'} />
-                    ))}
-                  </Pie>
-                  <Legend verticalAlign="bottom" height={32} wrapperStyle={{ fontSize: '11px', fontWeight: 500 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+          <CardContent className="pt-5 flex-1 flex flex-col justify-between gap-4">
+            {accuracyScoreData.length > 0 ? (
+              <>
+                <div className="relative flex items-center justify-center">
+                  <ChartContainer config={{}} className="h-[205px] w-full">
+                    <ResponsiveContainer>
+                      <PieChart>
+                        <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
+                        <Pie
+                          data={accuracyScoreData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={52}
+                          outerRadius={80}
+                          paddingAngle={3}
+                          dataKey="value"
+                          label={RenderPie3DLabel}
+                          labelLine={false}
+                        >
+                          {accuracyScoreData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.color} />
+                          ))}
+                        </Pie>
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </ChartContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-display text-2xl font-bold tabular-nums text-primary">
+                      {firstTimeRightPct}%
+                    </span>
+                    <span className="text-[11px] font-medium text-muted-foreground">Zero Rework</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 border-t border-border pt-3">
+                  {accuracyScoreData.map((entry) => {
+                    const pct = approvedCount > 0 ? Math.round((entry.value / approvedCount) * 100) : 0;
+                    return (
+                      <div key={entry.name} className="flex items-center justify-between text-xs">
+                        <span className="inline-flex items-center gap-2">
+                          <span className="h-2.5 w-2.5 rounded-xs shrink-0" style={{ backgroundColor: entry.color }} />
+                          <span className="text-foreground font-medium">{entry.name}</span>
+                        </span>
+                        <span className="font-data tabular-nums font-semibold text-foreground">
+                          {entry.value} <span className="text-muted-foreground font-normal">({pct}%)</span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="flex-1 flex items-center justify-center text-xs text-muted-foreground">
+                No approved submissions recorded for AY {selectedYear}.
+              </div>
+            )}
           </CardContent>
           <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
-            First-submission approvals vs. corrected revisions.
+            {approvedCount} approved submissions evaluated.
           </CardFooter>
         </Card>
 
+        {/* Card 3: Contribution Volume */}
         <Card className="flex flex-col">
-          <CardHeader className="border-b border-border py-4">
-            <CardTitle>Contribution Volume</CardTitle>
-            <CardDescription>Submissions grouped by campus or unit.</CardDescription>
+          <CardHeader className="border-b border-border bg-muted/20 py-4">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle>Contribution Volume</CardTitle>
+              {avgHierarchyVolume > 0 && (
+                <Badge variant="outline" className="font-data text-xs font-medium tabular-nums bg-background">
+                  Avg {avgHierarchyVolume}
+                </Badge>
+              )}
+            </div>
+            <CardDescription>Submissions ranked by campus or unit.</CardDescription>
           </CardHeader>
-          <CardContent className="pt-6 flex-1">
-            <ChartContainer config={{}} className="h-[240px] w-full">
+          <CardContent className="pt-5 flex-1">
+            <ChartContainer config={{}} className="h-[255px] w-full">
               <ResponsiveContainer>
                 <BarChart
                   data={submissionsByHierarchyData}
                   layout="vertical"
-                  margin={{ top: 5, right: 36, left: 10, bottom: 5 }}
+                  margin={{ top: 8, right: 36, left: 10, bottom: 5 }}
                 >
                   <XAxis type="number" hide />
                   <YAxis
@@ -300,30 +404,49 @@ export function SubmissionAnalytics({
                     tickLine={false}
                   />
                   <RechartsTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="total" fill="#3b5b8c" radius={[0, 4, 4, 0]}>
+                  {avgHierarchyVolume > 0 && (
+                    <ReferenceLine
+                      x={avgHierarchyVolume}
+                      stroke="hsl(var(--muted-foreground))"
+                      strokeDasharray="4 4"
+                      strokeOpacity={0.6}
+                    />
+                  )}
+                  <Bar dataKey="total" radius={[0, 4, 4, 0]}>
                     <LabelList content={<RenderBar3DLabel />} />
+                    {submissionsByHierarchyData.map((_, index) => (
+                      <Cell key={`vol-${index}`} fill={index === 0 ? '#1B6535' : '#3b5b8c'} />
+                    ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
           <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
-            Across {submissionsByHierarchyData.length} organizational units/campuses.
+            {topContributor
+              ? `Highest volume: ${topContributor.name} (${topContributor.total})`
+              : `Across ${submissionsByHierarchyData.length} organizational units/campuses.`}
           </CardFooter>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Card 4: Institutional Review Efficiency */}
         <Card className="flex flex-col">
-          <CardHeader className="border-b border-border py-4">
-            <div className="flex items-center gap-2">
-              <Timer className="h-4 w-4 text-primary" />
-              <CardTitle>Institutional Review Efficiency</CardTitle>
+          <CardHeader className="border-b border-border bg-muted/20 py-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Timer className="h-4 w-4 text-primary" />
+                <CardTitle>Institutional Review Efficiency</CardTitle>
+              </div>
+              <Badge variant="outline" className="font-data text-xs font-medium tabular-nums bg-background">
+                {initialSubmissionShare}% First-Pass
+              </Badge>
             </div>
             <CardDescription>Initial approvals compared with corrected revision cycles.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6 flex-1">
-            <ChartContainer config={{}} className="h-[290px] w-full">
+            <ChartContainer config={{}} className="h-[280px] w-full">
               <ResponsiveContainer>
                 <BarChart data={efficiencyData} margin={{ top: 24, right: 24, left: 4, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.22} />
@@ -340,25 +463,30 @@ export function SubmissionAnalytics({
                     tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
                   />
                   <RechartsTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="count" fill="#3a7ca5" radius={[4, 4, 0, 0]} barSize={40}>
+                  <Bar dataKey="count" radius={[4, 4, 0, 0]} barSize={44}>
                     <LabelList content={<RenderBar3DLabel />} />
+                    {efficiencyData.map((entry, index) => (
+                      <Cell key={`eff-${index}`} fill={EFFICIENCY_COLORS[entry.name] || '#3a7ca5'} />
+                    ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
-            Counts grouped by revision index (Rev 00, Rev 01, Rev 02+).
+          <CardFooter className="border-t border-border py-3 px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-data tabular-nums">
+            <span>{initialSubmissionShare}% cleared on Rev 00</span>
+            <span>Grouped by revision index (Rev 00, 01, 02+)</span>
           </CardFooter>
         </Card>
 
+        {/* Card 5: Distribution by Document Type */}
         <Card className="flex flex-col">
-          <CardHeader className="border-b border-border py-4">
+          <CardHeader className="border-b border-border bg-muted/20 py-4">
             <CardTitle>Distribution by Document Type</CardTitle>
             <CardDescription>Aggregate count across all cycles in AY {selectedYear}.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6 flex-1">
-            <ChartContainer config={{}} className="h-[290px] w-full">
+            <ChartContainer config={{}} className="h-[280px] w-full">
               <ResponsiveContainer>
                 <BarChart
                   data={submissionsByReportTypeData}
@@ -386,8 +514,13 @@ export function SubmissionAnalytics({
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
-            Covers all {submissionsByReportTypeData.length} statutory EOMS document types.
+          <CardFooter className="border-t border-border py-3 px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-data tabular-nums">
+            <span>Covers {submissionsByReportTypeData.length} statutory EOMS document types</span>
+            {topReportType && topReportType.total > 0 && (
+              <span>
+                Most frequent: {topReportType.name} ({topReportType.total})
+              </span>
+            )}
           </CardFooter>
         </Card>
       </div>

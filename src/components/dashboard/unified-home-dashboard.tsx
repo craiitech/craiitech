@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -609,166 +609,368 @@ export function UnifiedHomeDashboard({
 
       {/* TAB 1: OVERVIEW */}
       <TabsContent value="overview" className="space-y-6 animate-in fade-in duration-300">
-        {/* Archipelagic University Institutional Statements */}
-        <section aria-label="University vision, mission, and quality policy">
-          <div className="mb-4 text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">Our Institutional Identity</p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+        {/* Archipelagic University Institutional Charter */}
+        <Card className="overflow-hidden border border-border bg-card shadow-sm">
+          <div className="bg-primary/[0.04] border-b border-border px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground">
               Bridging Islands, Building Futures.
             </h2>
+            <span className="font-mono text-xs text-muted-foreground">
+              Romblon State University · AY {selectedYear}
+            </span>
           </div>
-          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
-            <Card className="rounded-xl border border-border bg-card text-center shadow-sm">
-              <CardHeader className="pb-2 pt-6">
-                <CardTitle className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Target className="h-4 w-4 text-primary shrink-0" />
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+            <div className="p-6 space-y-2.5 text-left">
+              <div className="flex items-center gap-2.5">
+                <span className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <Target className="h-4 w-4" />
+                </span>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Archipelagic University Vision
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-6 pb-6">
-                {isLoadingStatements ? (
-                  <div className="space-y-3 py-2">
-                    <div className="h-5 w-full animate-pulse rounded bg-muted" />
-                    <div className="h-5 w-5/6 animate-pulse rounded bg-muted" />
-                    <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-                  </div>
-                ) : (
-                  <p className="text-base sm:text-lg font-medium leading-relaxed text-foreground">
-                    {archipelagicStatements?.vision?.trim() || 'No vision statement has been set yet.'}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
+                </h3>
+              </div>
+              {isLoadingStatements ? (
+                <div className="space-y-2.5 py-1">
+                  <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                </div>
+              ) : (
+                <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
+                  {archipelagicStatements?.vision?.trim() || 'No vision statement has been set yet.'}
+                </p>
+              )}
+            </div>
 
-            <Card className="rounded-xl border border-border bg-card text-center shadow-sm">
-              <CardHeader className="pb-2 pt-6">
-                <CardTitle className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Compass className="h-4 w-4 text-primary shrink-0" />
+            <div className="p-6 space-y-2.5 text-left">
+              <div className="flex items-center gap-2.5">
+                <span className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <Compass className="h-4 w-4" />
+                </span>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Archipelagic University Mission
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-6 pb-6">
-                {isLoadingStatements ? (
-                  <div className="space-y-3 py-2">
-                    <div className="h-5 w-full animate-pulse rounded bg-muted" />
-                    <div className="h-5 w-5/6 animate-pulse rounded bg-muted" />
-                    <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-                  </div>
-                ) : (
-                  <p className="text-base sm:text-lg font-medium leading-relaxed text-foreground">
-                    {archipelagicStatements?.mission?.trim() || 'No mission statement has been set yet.'}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
+                </h3>
+              </div>
+              {isLoadingStatements ? (
+                <div className="space-y-2.5 py-1">
+                  <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                </div>
+              ) : (
+                <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
+                  {archipelagicStatements?.mission?.trim() || 'No mission statement has been set yet.'}
+                </p>
+              )}
+            </div>
 
-            <Card className="rounded-xl border border-border bg-card text-center shadow-sm">
-              <CardHeader className="pb-2 pt-6">
-                <CardTitle className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+            <div className="p-6 space-y-2.5 text-left">
+              <div className="flex items-center gap-2.5">
+                <span className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Archipelagic University Quality Policy
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-6 pb-6">
-                {isLoadingStatements ? (
-                  <div className="space-y-3 py-2">
-                    <div className="h-5 w-full animate-pulse rounded bg-muted" />
-                    <div className="h-5 w-5/6 animate-pulse rounded bg-muted" />
-                    <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-                  </div>
-                ) : (
-                  <p className="text-base sm:text-lg font-medium leading-relaxed text-foreground">
-                    {archipelagicStatements?.qualityPolicy?.trim() || 'No quality policy statement has been set yet.'}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
+                </h3>
+              </div>
+              {isLoadingStatements ? (
+                <div className="space-y-2.5 py-1">
+                  <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                </div>
+              ) : (
+                <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
+                  {archipelagicStatements?.qualityPolicy?.trim() || 'No quality policy statement has been set yet.'}
+                </p>
+              )}
+            </div>
           </div>
-        </section>
+        </Card>
 
-        {/* Executive Highlight Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <Card className="p-3.5 border-border bg-card shadow-sm">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider block">
-              Active Programs
-            </span>
-            <span className="text-xl font-bold text-foreground">{executivePulse.totalPrograms}</span>
-            <span className="text-[11px] text-muted-foreground block">Across 8 Campuses</span>
-          </Card>
+        {/* Interactive Executive Pulse Scorecards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('ched-monitoring')}
+            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs font-medium text-muted-foreground">Active Programs</span>
+              <Badge variant="outline" className="text-[11px] font-medium px-2 py-0 bg-muted/40">
+                Catalog
+              </Badge>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+                {executivePulse.totalPrograms}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </div>
+            <span className="text-xs text-muted-foreground">Across {campuses.length || 8} Campuses</span>
+          </button>
 
-          <Card className="p-3.5 border-border bg-card shadow-sm">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider block">
-              COPC Compliance
-            </span>
-            <span className="text-xl font-bold text-foreground">{executivePulse.copcRate}%</span>
-            <span className="text-[11px] text-muted-foreground block">{executivePulse.copcCount} Awarded</span>
-          </Card>
+          <button
+            type="button"
+            onClick={() => setActiveTab('ched-monitoring')}
+            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs font-medium text-muted-foreground">COPC Compliance</span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  executivePulse.copcRate >= 80
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : executivePulse.copcRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {executivePulse.copcRate >= 80 ? 'On Track' : executivePulse.copcRate >= 50 ? 'Monitor' : 'Action'}
+              </Badge>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+                {executivePulse.copcRate}%
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </div>
+            <div className="space-y-1.5 w-full">
+              <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-all',
+                    executivePulse.copcRate >= 80
+                      ? 'bg-primary'
+                      : executivePulse.copcRate >= 50
+                        ? 'bg-amber-600'
+                        : 'bg-destructive',
+                  )}
+                  style={{ width: `${Math.min(100, executivePulse.copcRate)}%` }}
+                />
+                <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
+              </div>
+              <span className="text-xs text-muted-foreground font-data tabular-nums block">
+                {executivePulse.copcCount} of {executivePulse.totalPrograms} certified
+              </span>
+            </div>
+          </button>
 
-          <Card className="p-3.5 border-border bg-card shadow-sm">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider block">
-              AACCUP Accredited
-            </span>
-            <span className="text-xl font-bold text-foreground">{executivePulse.accreditedRate}%</span>
-            <span className="text-[11px] text-muted-foreground block">
-              {executivePulse.accreditedCount}/{executivePulse.accreditableProgramCount} eligible programs
-            </span>
-          </Card>
+          <button
+            type="button"
+            onClick={() => setActiveTab('aaccup')}
+            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs font-medium text-muted-foreground">AACCUP Accredited</span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  executivePulse.accreditedRate >= 80
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : executivePulse.accreditedRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {executivePulse.accreditedRate >= 80
+                  ? 'On Track'
+                  : executivePulse.accreditedRate >= 50
+                    ? 'Monitor'
+                    : 'Action'}
+              </Badge>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+                {executivePulse.accreditedRate}%
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </div>
+            <div className="space-y-1.5 w-full">
+              <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-all',
+                    executivePulse.accreditedRate >= 80
+                      ? 'bg-primary'
+                      : executivePulse.accreditedRate >= 50
+                        ? 'bg-amber-600'
+                        : 'bg-destructive',
+                  )}
+                  style={{ width: `${Math.min(100, executivePulse.accreditedRate)}%` }}
+                />
+                <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
+              </div>
+              <span className="text-xs text-muted-foreground font-data tabular-nums block">
+                {executivePulse.accreditedCount} of {executivePulse.accreditableProgramCount} eligible
+              </span>
+            </div>
+          </button>
 
-          <Card className="p-3.5 border-border bg-card shadow-sm">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider block">
-              SUC Levelling
-            </span>
-            <span className="text-xl font-bold text-foreground">{executivePulse.sucLevel}</span>
-            <span className="text-[11px] text-muted-foreground block">
-              {executivePulse.sucScore.toFixed(1)} / 100 Pts
-            </span>
-          </Card>
+          <button
+            type="button"
+            onClick={() => setActiveTab('suc-levelling')}
+            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs font-medium text-muted-foreground">SUC Levelling</span>
+              <Badge
+                variant="outline"
+                className="text-[11px] font-data font-medium px-2 py-0 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+              >
+                {executivePulse.sucScore.toFixed(1)} pts
+              </Badge>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+                {executivePulse.sucLevel}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </div>
+            <div className="space-y-1.5 w-full">
+              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-amber-600 dark:bg-amber-500 transition-all"
+                  style={{ width: `${Math.min(100, Math.max(0, executivePulse.sucScore))}%` }}
+                />
+              </div>
+              <span className="text-xs text-muted-foreground block">DBM-CHED classification</span>
+            </div>
+          </button>
 
-          <Card className="p-3.5 border-border bg-card shadow-sm">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider block">
-              CAR Resolution
-            </span>
-            <span className="text-xl font-bold text-foreground">{executivePulse.carResolutionRate}%</span>
-            <span className="text-[11px] text-muted-foreground block">
-              {executivePulse.closedCars}/{executivePulse.totalCars} Closed
-            </span>
-          </Card>
+          <button
+            type="button"
+            onClick={() => setActiveTab('eoms')}
+            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs font-medium text-muted-foreground">CAR Resolution</span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  executivePulse.carResolutionRate >= 80
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : executivePulse.carResolutionRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {executivePulse.carResolutionRate >= 80
+                  ? 'On Track'
+                  : executivePulse.carResolutionRate >= 50
+                    ? 'Monitor'
+                    : 'Action'}
+              </Badge>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
+                {executivePulse.carResolutionRate}%
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </div>
+            <div className="space-y-1.5 w-full">
+              <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                <div
+                  className={cn(
+                    'h-full rounded-full transition-all',
+                    executivePulse.carResolutionRate >= 80
+                      ? 'bg-primary'
+                      : executivePulse.carResolutionRate >= 50
+                        ? 'bg-amber-600'
+                        : 'bg-destructive',
+                  )}
+                  style={{ width: `${Math.min(100, executivePulse.carResolutionRate)}%` }}
+                />
+                <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
+              </div>
+              <span className="text-xs text-muted-foreground font-data tabular-nums block">
+                {executivePulse.closedCars} of {executivePulse.totalCars} closed
+              </span>
+            </div>
+          </button>
 
-          <Card className="p-3.5 border-border bg-card shadow-sm">
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider block">
-              Data Gaps &amp; Warnings
+          <button
+            type="button"
+            onClick={() => setActiveTab('ched-monitoring')}
+            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="flex items-center justify-between gap-2 w-full">
+              <span className="text-xs font-medium text-muted-foreground">CHED Warnings</span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  executivePulse.warningCount === 0
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {executivePulse.warningCount === 0 ? 'Clear' : 'Needs Review'}
+              </Badge>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span
+                className={cn(
+                  'font-display text-2xl font-bold tabular-nums',
+                  executivePulse.warningCount === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive',
+                )}
+              >
+                {executivePulse.warningCount}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {executivePulse.warningCount === 0 ? 'All enrollment logs clear' : 'Programs flagged for review'}
             </span>
-            <span className="text-xl font-bold text-foreground">{executivePulse.warningCount}</span>
-            <span className="text-[11px] text-muted-foreground block">CHED Student Warnings</span>
-          </Card>
+          </button>
         </div>
 
         {/* Institutional Crosswalk Banner */}
-        <Card className="border-slate-800 shadow-sm bg-slate-900 text-white p-5 rounded-xl">
+        <Card className="border-border bg-card shadow-sm p-5 rounded-xl">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <Badge className="bg-indigo-500/20 text-indigo-300 border-indigo-400/30 text-[9px] font-black uppercase">
-                Institutional Alignment Matrix
-              </Badge>
-              <h3 className="text-base font-black uppercase tracking-tight text-white">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="outline" className="text-xs font-medium bg-muted/40">
+                  Institutional Alignment Matrix
+                </Badge>
+                <span className="text-xs text-muted-foreground">Linked governance frameworks</span>
+              </div>
+              <h3 className="font-display text-base font-semibold tracking-tight text-foreground">
                 Cross-Framework Institutional Decision-Making
               </h3>
-              <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-                Every metric in the RSU EOMS feeds directly into national regulatory frameworks:
-                <strong className="text-amber-300"> SUC Levelling</strong> (DBM-CHED),
-                <strong className="text-emerald-300"> CHED COPC & Student Monitoring</strong>,
-                <strong className="text-blue-300"> EOMS ISO 21001:2025</strong>,
-                <strong className="text-purple-300"> CHED ISA</strong>, and
-                <strong className="text-rose-300"> AACCUP Accreditation</strong>.
+              <p className="text-xs text-muted-foreground max-w-3xl leading-relaxed">
+                Every metric in the RSU EOMS feeds directly into national regulatory and quality assurance standards:
               </p>
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {[
+                  { label: 'SUC Levelling (DBM-CHED)', tab: 'suc-levelling' },
+                  { label: 'CHED COPC & Monitoring', tab: 'ched-monitoring' },
+                  { label: 'EOMS ISO 21001:2025', tab: 'eoms' },
+                  { label: 'CHED ISA', tab: 'ched-isa' },
+                  { label: 'AACCUP Accreditation', tab: 'aaccup' },
+                ].map((fw) => (
+                  <button
+                    key={fw.tab}
+                    type="button"
+                    onClick={() => setActiveTab(fw.tab)}
+                    className="rounded-md border border-border bg-muted/40 hover:bg-primary/10 hover:border-primary/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors"
+                  >
+                    {fw.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <Button
                 onClick={() => setActiveTab('suc-levelling')}
                 size="sm"
-                className="bg-amber-600 hover:bg-amber-700 text-white font-black uppercase text-[10px] tracking-wider"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs h-9 px-4"
               >
-                Explore SUC Levelling <ArrowRight className="h-3 w-3 ml-1" />
+                Explore SUC Levelling <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
               </Button>
             </div>
           </div>
@@ -828,17 +1030,17 @@ export function UnifiedHomeDashboard({
 
       {/* TAB 5: EOMS (ISO 21001:2025) */}
       <TabsContent value="eoms" className="space-y-6 animate-in fade-in duration-300">
-        <Card className="border-slate-800 bg-slate-900 text-white p-6 rounded-xl shadow-sm">
+        <Card className="border-border bg-card text-card-foreground p-6 rounded-xl shadow-sm">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div className="space-y-1">
-              <Badge className="bg-blue-400/20 text-blue-200 border-blue-300/30 text-[9px] font-black uppercase">
+            <div className="space-y-1.5">
+              <Badge variant="outline" className="bg-muted/40 text-xs font-medium">
                 International Standard
               </Badge>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-white flex items-center gap-2">
-                <ShieldCheck className="h-7 w-7 text-blue-400" />
+              <h2 className="font-display text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+                <ShieldCheck className="h-6 w-6 text-primary shrink-0" />
                 EOMS (ISO 21001:2025) Quality Management System
               </h2>
-              <p className="text-xs text-blue-100/80 max-w-2xl">
+              <p className="text-xs text-muted-foreground max-w-2xl">
                 Plan-Do-Check-Act (PDCA) governance, Internal Quality Audit (IQA) performance, and Corrective Action
                 Requests (CAR) aging.
               </p>

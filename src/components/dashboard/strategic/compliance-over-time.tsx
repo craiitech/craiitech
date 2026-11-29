@@ -1,12 +1,24 @@
 'use client';
 
 import { useMemo } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList } from 'recharts';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  LabelList,
+  ReferenceLine,
+} from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import type { Submission, Cycle, Unit } from '@/lib/types';
 import { TOTAL_REQUIRED_SUBMISSIONS_PER_UNIT } from '@/lib/constants';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { Activity } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Activity, TrendingUp, TrendingDown } from 'lucide-react';
 
 interface ComplianceOverTimeProps {
   allSubmissions: Submission[] | null;
@@ -40,7 +52,7 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
 
       return {
         year,
-        'Completion Rate': parseFloat(completionRate.toFixed(2)),
+        'Completion Rate': parseFloat(completionRate.toFixed(1)),
       };
     });
 
@@ -49,24 +61,54 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
 
   const latestPoint = chartData[chartData.length - 1];
   const previousPoint = chartData.length >= 2 ? chartData[chartData.length - 2] : null;
-  const deltaPoints =
-    latestPoint && previousPoint
-      ? (latestPoint['Completion Rate'] - previousPoint['Completion Rate']).toFixed(1)
-      : null;
+  const deltaNum =
+    latestPoint && previousPoint ? latestPoint['Completion Rate'] - previousPoint['Completion Rate'] : null;
+  const deltaPoints = deltaNum !== null ? deltaNum.toFixed(1) : null;
 
   return (
     <Card>
-      <CardHeader className="border-b border-border py-4">
-        <CardTitle>Compliance Over Time</CardTitle>
-        <CardDescription>
-          Year-over-year submission completion rate across {allUnits?.length ?? 0} university units.
-        </CardDescription>
+      <CardHeader className="border-b border-border bg-muted/20 py-4 px-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <CardTitle>Compliance Over Time</CardTitle>
+            <CardDescription>
+              Year-over-year submission completion rate across {allUnits?.length ?? 0} university units.
+            </CardDescription>
+          </div>
+          {latestPoint && (
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="font-data text-xs font-semibold tabular-nums bg-background px-2.5">
+                {latestPoint.year}: {latestPoint['Completion Rate']}%
+              </Badge>
+              {deltaPoints !== null && previousPoint && deltaNum !== null && (
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'font-data text-xs font-medium tabular-nums gap-1 px-2.5',
+                    deltaNum >= 0
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                  )}
+                >
+                  {deltaNum >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                  {deltaNum >= 0 ? `+${deltaPoints}` : deltaPoints} pts
+                </Badge>
+              )}
+            </div>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="pt-6">
         {chartData.length > 0 ? (
           <ChartContainer config={{}} className="h-[290px] w-full">
             <ResponsiveContainer>
-              <LineChart data={chartData} margin={{ top: 24, right: 24, left: -8, bottom: 4 }}>
+              <AreaChart data={chartData} margin={{ top: 24, right: 24, left: -8, bottom: 4 }}>
+                <defs>
+                  <linearGradient id="complianceTrendFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.22} />
                 <XAxis
                   dataKey="year"
@@ -82,12 +124,26 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
                   tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
                 />
                 <Tooltip content={<ChartTooltipContent />} />
-                <Line
+                <ReferenceLine
+                  y={80}
+                  stroke="hsl(var(--primary))"
+                  strokeDasharray="4 4"
+                  strokeOpacity={0.55}
+                  label={{
+                    value: '80% Target',
+                    position: 'insideTopRight',
+                    fill: 'hsl(var(--primary))',
+                    fontSize: 11,
+                    fontWeight: 600,
+                  }}
+                />
+                <Area
                   type="monotone"
                   dataKey="Completion Rate"
                   stroke="hsl(var(--primary))"
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: 'hsl(var(--primary))', stroke: 'hsl(var(--card))', strokeWidth: 2 }}
+                  fill="url(#complianceTrendFill)"
+                  dot={{ r: 4.5, fill: 'hsl(var(--primary))', stroke: 'hsl(var(--card))', strokeWidth: 2 }}
                   activeDot={{ r: 6, fill: 'hsl(var(--primary))' }}
                 >
                   <LabelList
@@ -102,8 +158,8 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
                     }}
                     formatter={(v: number) => `${v}%`}
                   />
-                </Line>
-              </LineChart>
+                </Area>
+              </AreaChart>
             </ResponsiveContainer>
           </ChartContainer>
         ) : (
@@ -120,7 +176,7 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
           </span>
           {deltaPoints !== null && previousPoint && (
             <span>
-              Change vs {previousPoint.year}: {Number(deltaPoints) >= 0 ? `+${deltaPoints}` : deltaPoints} pts
+              Year-over-year vs {previousPoint.year}: {Number(deltaPoints) >= 0 ? `+${deltaPoints}` : deltaPoints} pts
             </span>
           )}
         </CardFooter>

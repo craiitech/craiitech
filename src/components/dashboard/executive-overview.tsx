@@ -40,7 +40,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn, isCycleActive, isProgramInUnit, UNIT_CODES } from '@/lib/utils';
 import { TOTAL_REPORTS_PER_CYCLE } from '@/lib/constants';
 import { AiExecutiveBriefing } from '@/components/ai/ai-executive-briefing';
-import { CardAnalyticsStrip } from '@/components/ui/card-analytics-strip';
 import { isAaccupAccredited } from '@/lib/aaccup-coverage';
 
 interface ExecutiveOverviewProps {
@@ -578,6 +577,18 @@ export function ExecutiveOverview({
     return complianceStandings;
   }, [complianceStandings, currentStartIndex, scope]);
 
+  const { avgStandingRate, topStanding, lowestStanding } = useMemo(() => {
+    if (complianceStandings.length === 0) {
+      return { avgStandingRate: 0, topStanding: null, lowestStanding: null };
+    }
+    const sum = complianceStandings.reduce((acc, s) => acc + s.rate, 0);
+    return {
+      avgStandingRate: Math.round(sum / complianceStandings.length),
+      topStanding: complianceStandings[0],
+      lowestStanding: complianceStandings[complianceStandings.length - 1],
+    };
+  }, [complianceStandings]);
+
   // Dynamic rule-based insights and recommendations (without using AI)
   const insights = useMemo(() => {
     const analysis: string[] = [];
@@ -1093,22 +1104,22 @@ export function ExecutiveOverview({
         {/* EQI SCORECARD */}
         <Card
           className={cn(
-            'border-primary/20 bg-white shadow-lg overflow-hidden flex flex-col justify-between',
+            'overflow-hidden flex flex-col justify-between',
             scope === 'unit' ? 'lg:col-span-7' : 'lg:col-span-4',
           )}
         >
-          <CardHeader className="bg-primary/5 pb-4 border-b">
-            <div className="flex items-center justify-between">
+          <CardHeader className="bg-primary/[0.04] py-4 px-6 border-b border-border">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <CardTitle className="text-sm font-black uppercase tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                <CardTitle className="font-display text-base font-semibold tracking-tight text-foreground flex items-center gap-2">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
                   {scope === 'unit'
                     ? 'Unit EOMS Quality Score'
                     : scope === 'campus'
                       ? 'Campus EOMS Health Score'
                       : 'EOMS Executive Health Score'}
                 </CardTitle>
-                <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-0.5">
+                <CardDescription className="text-xs text-muted-foreground mt-0.5">
                   {scope === 'unit'
                     ? 'Departmental Quality Performance Index'
                     : scope === 'campus'
@@ -1116,37 +1127,58 @@ export function ExecutiveOverview({
                       : 'University-Wide Quality Performance Index'}
                 </CardDescription>
               </div>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[9px] font-black uppercase px-2.5 py-1 border rounded-full shadow-xs',
-                  statusDetails.color,
-                )}
-              >
+              <Badge variant="outline" className={cn('text-xs font-medium px-2.5 py-0.5 border', statusDetails.color)}>
                 {statusDetails.text}
               </Badge>
             </div>
           </CardHeader>
 
-          <CardContent className="pt-6 pb-6 flex flex-col sm:flex-row items-center gap-8">
-            {/* SVG Radial Progress */}
-            <div className="relative flex items-center justify-center shrink-0 w-[180px] h-[180px]">
-              <svg className="w-full h-full transform -rotate-95" viewBox="0 0 100 100">
-                {/* Background Ring */}
-                <circle cx="50" cy="50" r="40" stroke="hsl(var(--primary) / 0.1)" strokeWidth="8" fill="transparent" />
-                {/* Progress Ring */}
+          <CardContent className="p-6 flex flex-col sm:flex-row items-center gap-7">
+            {/* SVG Radial Progress with Target Notch */}
+            <div className="relative flex items-center justify-center shrink-0 w-[192px] h-[192px]">
+              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="hsl(var(--muted))" strokeWidth="8" fill="transparent" />
+                {[0, 25, 50, 75].map((tick) => {
+                  const angle = (tick / 100) * 2 * Math.PI;
+                  const x1 = 50 + 34.5 * Math.cos(angle);
+                  const y1 = 50 + 34.5 * Math.sin(angle);
+                  const x2 = 50 + 45.5 * Math.cos(angle);
+                  const y2 = 50 + 45.5 * Math.sin(angle);
+                  return (
+                    <line key={tick} x1={x1} y1={y1} x2={x2} y2={y2} stroke="hsl(var(--border))" strokeWidth="1" />
+                  );
+                })}
+                {/* 80% institutional target notch */}
+                {(() => {
+                  const angle = 0.8 * 2 * Math.PI;
+                  const x1 = 50 + 33 * Math.cos(angle);
+                  const y1 = 50 + 33 * Math.sin(angle);
+                  const x2 = 50 + 47 * Math.cos(angle);
+                  const y2 = 50 + 47 * Math.sin(angle);
+                  return (
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke="hsl(var(--foreground))"
+                      strokeOpacity="0.45"
+                      strokeWidth="1.5"
+                    />
+                  );
+                })()}
                 <circle
                   cx="50"
                   cy="50"
                   r="40"
                   stroke={
                     eomsQualityScore >= 80
-                      ? '#10b981'
+                      ? '#1B6535'
                       : eomsQualityScore >= 60
-                        ? '#3b82f6'
+                        ? '#3b5b8c'
                         : eomsQualityScore >= 40
-                          ? '#f59e0b'
-                          : '#ef4444'
+                          ? '#c99316'
+                          : '#c2414b'
                   }
                   strokeWidth="8"
                   strokeDasharray={`${2 * Math.PI * 40}`}
@@ -1155,123 +1187,149 @@ export function ExecutiveOverview({
                   fill="transparent"
                 />
               </svg>
-              {/* Center Text */}
-              <div className="absolute flex flex-col items-center justify-center">
-                <span className="text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+              <div className="absolute flex flex-col items-center justify-center text-center">
+                <span className="font-display text-4xl font-bold text-foreground tracking-tight tabular-nums">
                   {eomsQualityScore}%
                 </span>
-                <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mt-1">
-                  EOMS Index
-                </span>
+                <span className="text-[11px] font-medium text-muted-foreground mt-0.5">of 100 · Target 80%</span>
               </div>
             </div>
 
-            {/* Sub-Indicators progress list */}
-            <div className="w-full space-y-3">
-              <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Metrics Breakdown</h4>
+            {/* Narrative verdict + Sub-Indicators progress list */}
+            <div className="w-full space-y-4">
+              <div className="rounded-lg bg-muted/40 border border-border px-3.5 py-2.5">
+                <p className="text-xs leading-relaxed text-foreground font-medium">{insights.explanation}</p>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
                 {activeMetrics.map((metric, idx) => (
-                  <div key={idx} className="space-y-1">
-                    <div className="flex justify-between text-[10px] font-bold">
-                      <span className="text-slate-600 dark:text-slate-400 truncate max-w-[120px]">{metric.name}</span>
-                      <span className="text-slate-900 dark:text-slate-100 font-extrabold">{metric.value}%</span>
+                  <div key={idx} className="space-y-1.5">
+                    <div className="flex justify-between items-baseline text-xs">
+                      <span className="text-muted-foreground font-medium truncate max-w-[140px]">{metric.name}</span>
+                      <span className="font-data text-foreground font-semibold tabular-nums">{metric.value}%</span>
                     </div>
-                    <Progress value={metric.value} className={cn('h-1.5', metric.color)} />
+                    <div className="relative">
+                      <Progress value={metric.value} className={cn('h-2', metric.color)} />
+                      <span
+                        className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           </CardContent>
 
-          {/* INSIGHTS & ACTION PLAN */}
-          <div className="border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 p-6 space-y-4">
-            <div>
-              <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">EOMS Quality Insights</h4>
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
-                {insights.explanation}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <h5 className="text-[9px] font-black uppercase text-slate-400 tracking-wider">
-                Required Actions to Improve Score
-              </h5>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 list-none">
-                {insights.recommendations.map((rec, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2 text-[10px] font-bold text-slate-600 dark:text-slate-400"
-                  >
-                    <span className="text-amber-500 font-extrabold select-none mt-0.5">•</span>
-                    <span>{rec}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {/* REQUIRED ACTIONS */}
+          <div className="border-t border-border bg-muted/25 px-6 py-4 space-y-2.5">
+            <h5 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Prioritized Actions</h5>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 list-none">
+              {insights.recommendations.map((rec, idx) => (
+                <li key={idx} className="flex items-start gap-2.5 text-xs text-foreground/90 leading-relaxed">
+                  <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-border bg-background font-data text-[10px] font-semibold tabular-nums text-primary">
+                    {idx + 1}
+                  </span>
+                  <span>{rec}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <CardFooter className="bg-muted/5 border-t py-3 px-6 flex items-start gap-2.5">
-            <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-              This composite EOMS health score synthesizes documentation submission compliance, audit resolution
-              velocity, risk containment efficacy, and faculty accreditation maturity into an aggregate performance
-              index benchmarking institutional governance standards under ISO 21001:2025.
-            </p>
+          <CardFooter className="bg-muted/10 border-t border-border py-3 px-6 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
+              Composite index under ISO 21001:2018 &amp; CHED QA benchmarks
+            </span>
+            <span className="font-data tabular-nums hidden sm:inline">AY {selectedYear}</span>
           </CardFooter>
         </Card>
 
         {/* STANDINGS COMPARISON */}
         {scope !== 'unit' && (
-          <Card className="lg:col-span-3 border-primary/20 bg-white shadow-lg flex flex-col justify-between">
-            <CardHeader className="bg-primary/5 pb-4 border-b">
-              <CardTitle className="text-sm font-black uppercase tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Building className="h-5 w-5 text-indigo-600" />
-                {scope === 'campus' ? 'Department Standings' : 'Campus Standings'}
-              </CardTitle>
-              <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mt-0.5">
-                {scope === 'campus'
-                  ? `Comparative submission rates per unit/dept`
-                  : `Comparative submission rates per site`}
-              </CardDescription>
+          <Card className="lg:col-span-3 flex flex-col justify-between">
+            <CardHeader className="bg-primary/[0.04] py-4 px-6 border-b border-border">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <CardTitle className="font-display text-base font-semibold tracking-tight text-foreground flex items-center gap-2">
+                    <Building className="h-4 w-4 text-primary shrink-0" />
+                    {scope === 'campus' ? 'Department Standings' : 'Campus Standings'}
+                  </CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground mt-0.5">
+                    {scope === 'campus'
+                      ? 'Comparative submission rates per unit/dept'
+                      : 'Comparative submission rates per site'}
+                  </CardDescription>
+                </div>
+                {complianceStandings.length > 0 && (
+                  <Badge
+                    variant="outline"
+                    className="font-data text-xs font-medium tabular-nums bg-background shrink-0"
+                  >
+                    Avg {avgStandingRate}%
+                  </Badge>
+                )}
+              </div>
             </CardHeader>
 
-            <CardContent className="pt-6 pb-4 space-y-4 flex-1 overflow-y-auto">
-              {visibleStandings.map((cRate, idx) => (
-                <div key={idx} className="space-y-1.5">
-                  <div className="flex justify-between items-center text-[10px] font-bold">
-                    <span className="text-slate-800 dark:text-slate-200 uppercase truncate max-w-[170px]">
-                      {cRate.name}
-                    </span>
-                    <span className="text-slate-900 dark:text-slate-100 font-black">
-                      {cRate.rate}%{' '}
-                      <span className="text-slate-400 font-medium font-mono text-[9px]">
-                        ({cRate.approved}/{cRate.expected})
+            <CardContent className="p-6 pb-4 space-y-3.5 flex-1 overflow-y-auto">
+              {visibleStandings.map((cRate, idx) => {
+                const rank = currentStartIndex + idx + 1;
+                const isTopThree = rank <= 3 && cRate.rate > 0;
+                return (
+                  <div key={idx} className="space-y-1.5">
+                    <div className="flex justify-between items-center gap-2 text-xs">
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={cn(
+                            'inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-sm border font-data text-[11px] font-semibold tabular-nums',
+                            isTopThree
+                              ? 'border-primary/30 bg-primary/10 text-primary'
+                              : 'border-border bg-muted/40 text-muted-foreground',
+                          )}
+                        >
+                          #{rank}
+                        </span>
+                        <span className="text-foreground font-medium truncate max-w-[165px]">{cRate.name}</span>
                       </span>
-                    </span>
-                  </div>
-                  <div className="relative w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div
-                      className={cn(
-                        'h-full rounded-full transition-all duration-500',
-                        cRate.rate >= 80
-                          ? 'bg-emerald-500'
-                          : cRate.rate >= 60
-                            ? 'bg-blue-500'
-                            : cRate.rate >= 40
-                              ? 'bg-amber-500'
-                              : 'bg-rose-500',
+                      <span className="font-data text-foreground font-semibold tabular-nums shrink-0">
+                        {cRate.rate}%{' '}
+                        <span className="text-muted-foreground font-normal text-[11px]">
+                          ({cRate.approved}/{cRate.expected})
+                        </span>
+                      </span>
+                    </div>
+                    <div className="relative w-full h-2.5 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className={cn(
+                          'h-full rounded-full transition-all duration-300',
+                          cRate.rate >= 80
+                            ? 'bg-primary'
+                            : cRate.rate >= 60
+                              ? 'bg-[#3b5b8c]'
+                              : cRate.rate >= 40
+                                ? 'bg-amber-600'
+                                : 'bg-destructive',
+                        )}
+                        style={{ width: `${cRate.rate}%` }}
+                      />
+                      {avgStandingRate > 0 && (
+                        <span
+                          className="absolute top-0 bottom-0 w-0.5 bg-foreground/35 pointer-events-none"
+                          style={{ left: `${avgStandingRate}%` }}
+                          title={`Average: ${avgStandingRate}%`}
+                        />
                       )}
-                      style={{ width: `${cRate.rate}%` }}
-                    />
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {scope === 'campus' && complianceStandings.length > 10 && (
-                <div className="space-y-2 pt-4 border-t border-slate-100 dark:border-slate-700">
-                  <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                <div className="space-y-2 pt-3 border-t border-border">
+                  <div className="flex justify-between items-center text-xs font-medium text-muted-foreground">
                     <span>Move Slider to Scroll</span>
-                    <span className="font-extrabold">
+                    <span className="font-data tabular-nums text-foreground">
                       {currentStartIndex + 1}-{currentStartIndex + visibleStandings.length} of{' '}
                       {complianceStandings.length}
                     </span>
@@ -1287,75 +1345,78 @@ export function ExecutiveOverview({
               )}
 
               {visibleStandings.length === 0 && (
-                <div className="py-12 text-center opacity-40 text-[10px] font-bold uppercase text-slate-500">
-                  No datasets recorded
-                </div>
+                <div className="py-12 text-center text-xs text-muted-foreground">No datasets recorded</div>
               )}
             </CardContent>
 
-            <CardFooter className="bg-muted/5 border-t py-3 px-6 flex items-start gap-2.5">
-              <TrendingUp className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-                Comparative standing distributions quantify verified submission completion rates against required
-                statutory deliverables per operational unit, surfacing top-performing sectors and spotlighting
-                operational delays requiring targeted administrative intervention.
-              </p>
+            <CardFooter className="bg-muted/10 border-t border-border py-3 px-6 flex items-center gap-2 text-xs text-muted-foreground font-data tabular-nums">
+              <TrendingUp className="h-3.5 w-3.5 text-primary shrink-0" />
+              {topStanding && lowestStanding && complianceStandings.length > 1 ? (
+                <span className="truncate">
+                  Leading: <strong className="text-foreground">{topStanding.name}</strong> ({topStanding.rate}%) ·
+                  Lowest: <strong className="text-foreground">{lowestStanding.name}</strong> ({lowestStanding.rate}%)
+                </span>
+              ) : topStanding ? (
+                <span>
+                  {topStanding.name}: {topStanding.rate}% ({topStanding.approved}/{topStanding.expected})
+                </span>
+              ) : (
+                <span>Comparative verified submission completion across units.</span>
+              )}
             </CardFooter>
           </Card>
         )}
       </div>
 
       {/* SECTION 1.5: Strengths & Weaknesses / Areas for Improvement Card */}
-      <Card className="shadow-lg border-primary/10 overflow-hidden bg-background">
-        <CardHeader className="bg-muted/30 border-b py-4">
-          <div className="flex items-center justify-between">
+      <Card className="overflow-hidden bg-card">
+        <CardHeader className="bg-muted/25 border-b border-border py-4 px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-1">
-              <CardTitle className="text-sm font-black uppercase tracking-tight flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-primary" />
-                Strengths & Weaknesses / For Improvement
+              <CardTitle className="font-display text-base font-semibold tracking-tight flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-primary" />
+                Strengths &amp; Areas for Improvement
               </CardTitle>
-              <CardDescription className="text-[10px] font-bold uppercase tracking-widest">
-                Dynamic institutional quality posture based on current academic year compliance metrics
+              <CardDescription className="text-xs text-muted-foreground">
+                Institutional quality posture derived from current academic year compliance records
               </CardDescription>
             </div>
-            <Badge variant="outline" className="h-6 px-3 bg-white font-black text-[10px] uppercase">
-              {scope === 'university'
-                ? 'UNIVERSITY-WIDE EVALUATION'
-                : scope === 'campus'
-                  ? 'CAMPUS-WIDE EVALUATION'
-                  : 'UNIT EVALUATION'}
+            <Badge variant="outline" className="px-2.5 py-0.5 bg-background font-medium text-xs">
+              {scope === 'university' ? 'University-Wide' : scope === 'campus' ? 'Campus-Wide' : 'Unit Evaluation'}
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x border-b">
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
             {/* STRENGTHS */}
             <div className="flex flex-col">
-              <div className="bg-emerald-50/50 px-6 py-3 border-b flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 animate-pulse" />
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
+              <div className="bg-emerald-500/[0.06] px-6 py-3 border-b border-border flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   Institutional Strengths
                 </span>
+                <Badge
+                  variant="outline"
+                  className="text-xs font-data font-medium bg-background border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
+                >
+                  {swotAnalysis.strengths.length} Identified
+                </Badge>
               </div>
               <div className="p-6 space-y-4 flex-1">
                 {swotAnalysis.strengths.map((item, idx) => {
                   const Icon = item.icon;
                   return (
-                    <div key={idx} className="space-y-1 group">
+                    <div key={idx} className="space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Icon className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                          <span className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-tight group-hover:text-emerald-600 transition-colors">
-                            {item.title}
-                          </span>
+                          <Icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span className="text-sm font-semibold text-foreground">{item.title}</span>
                         </div>
-                        <Badge className="bg-emerald-100 text-emerald-700 border-none h-4 px-1.5 text-[8px] font-black">
+                        <Badge variant="outline" className="font-mono text-[11px] bg-muted/40 shrink-0">
                           {item.tag}
                         </Badge>
                       </div>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed font-semibold italic">
-                        "{item.desc}"
-                      </p>
+                      <p className="text-xs text-muted-foreground leading-relaxed pl-6">{item.desc}</p>
                     </div>
                   );
                 })}
@@ -1364,38 +1425,40 @@ export function ExecutiveOverview({
 
             {/* WEAKNESSES / AREAS FOR IMPROVEMENT */}
             <div className="flex flex-col">
-              <div className="bg-rose-50/50 px-6 py-3 border-b flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-rose-600 animate-pulse" />
-                <span className="text-[11px] font-black uppercase tracking-wider text-rose-700">
+              <div className="bg-rose-500/[0.06] px-6 py-3 border-b border-border flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 text-xs font-semibold text-rose-800 dark:text-rose-300">
+                  <ShieldAlert className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                   Weaknesses / Areas for Improvement
                 </span>
+                <Badge
+                  variant="outline"
+                  className="text-xs font-data font-medium bg-background border-rose-500/30 text-rose-700 dark:text-rose-400"
+                >
+                  {swotAnalysis.weaknesses.length} Focus Areas
+                </Badge>
               </div>
               <div className="p-6 space-y-4 flex-1">
                 {swotAnalysis.weaknesses.map((item, idx) => {
                   const Icon = item.icon;
                   return (
-                    <div key={idx} className="space-y-1 group">
+                    <div key={idx} className="space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Icon className="h-3.5 w-3.5 text-rose-600 shrink-0" />
-                          <span className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-tight group-hover:text-rose-600 transition-colors">
-                            {item.title}
-                          </span>
+                          <Icon className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                          <span className="text-sm font-semibold text-foreground">{item.title}</span>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           {item.priority === 'High' && (
-                            <Badge variant="destructive" className="h-4 px-1 text-[7px] font-black uppercase">
+                            <Badge variant="destructive" className="text-[11px] font-medium px-2 py-0">
                               Critical
                             </Badge>
                           )}
-                          <Badge className="bg-rose-100 text-rose-700 border-none h-4 px-1.5 text-[8px] font-black">
+                          <Badge variant="outline" className="font-mono text-[11px] bg-muted/40">
                             {item.tag}
                           </Badge>
                         </div>
                       </div>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed font-semibold italic">
-                        "{item.desc}"
-                      </p>
+                      <p className="text-xs text-muted-foreground leading-relaxed pl-6">{item.desc}</p>
                     </div>
                   );
                 })}
@@ -1405,132 +1468,169 @@ export function ExecutiveOverview({
         </CardContent>
       </Card>
 
-      {/* SECTION 2: 5 EOMS Pillars cards grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      {/* SECTION 2: 5 EOMS Pillar Scorecards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* PILLAR 1: INTERNAL AUDITS */}
-        <Card className="border-primary/10 bg-white/50 dark:bg-slate-800/50 backdrop-blur-xs shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex justify-between items-start">
-              <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Internal Audit</span>
-              <Calendar className="h-4 w-4 text-indigo-500" />
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="p-5 pb-3 space-y-3">
+            <div className="flex justify-between items-center gap-2">
+              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-primary flex items-center justify-center shrink-0">
+                <Calendar className="h-4 w-4" />
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  iqaProgressRate >= 80
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : iqaProgressRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {iqaProgressRate >= 80 ? 'Grade A' : iqaProgressRate >= 50 ? 'Grade B' : 'Grade C'}
+              </Badge>
             </div>
-            <CardTitle className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 mt-2">
-              IQA Schedule
-            </CardTitle>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Internal Audit</p>
+              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">IQA Schedule</CardTitle>
+            </div>
           </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-2">
-            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              {yearSchedules.length} <span className="text-[10px] text-muted-foreground font-bold">Planned</span>
-            </div>
-            <div className="flex justify-between items-center text-[9px] text-slate-500 font-bold uppercase">
-              <span>Completed</span>
-              <span className="text-slate-900 dark:text-slate-100 font-extrabold">
-                {completedAudits.length} ({iqaProgressRate}%)
+          <CardContent className="p-5 pt-0 space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{iqaProgressRate}%</span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums">
+                {completedAudits.length}/{yearSchedules.length} done
               </span>
             </div>
-            <Progress value={iqaProgressRate} className="h-1 bg-slate-100 dark:bg-slate-700" />
-            <CardAnalyticsStrip
-              number={yearSchedules.length}
-              index={(iqaProgressRate / 100).toFixed(2)}
-              percentage={iqaProgressRate}
-              rating={
-                iqaProgressRate >= 80
-                  ? 'Grade A (Optimal)'
-                  : iqaProgressRate >= 50
-                    ? 'Grade B (Fair)'
-                    : 'Grade C (Lagging)'
-              }
-              ratio={`${completedAudits.length}:${yearSchedules.length || 1}`}
-              ranking="1"
-              variant="mini-grid"
-            />
+            <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all',
+                  iqaProgressRate >= 80 ? 'bg-primary' : iqaProgressRate >= 50 ? 'bg-amber-600' : 'bg-destructive',
+                )}
+                style={{ width: `${Math.min(100, iqaProgressRate)}%` }}
+              />
+              <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
+            </div>
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+              {yearSchedules.length - completedAudits.length === 0
+                ? 'All scheduled audits completed.'
+                : `${yearSchedules.length - completedAudits.length} scheduled audits remaining.`}
+            </p>
           </CardContent>
         </Card>
 
         {/* PILLAR 2: CORRECTIVE ACTIONS */}
-        <Card className="border-primary/10 bg-white/50 backdrop-blur-xs shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex justify-between items-start">
-              <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">CAR Oversight</span>
-              <ListChecks className="h-4 w-4 text-rose-500" />
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="p-5 pb-3 space-y-3">
+            <div className="flex justify-between items-center gap-2">
+              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <ListChecks className="h-4 w-4" />
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  carResolutionRate >= 80
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : carResolutionRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {carResolutionRate >= 80 ? 'Grade A' : carResolutionRate >= 50 ? 'Grade B' : 'Grade C'}
+              </Badge>
             </div>
-            <CardTitle className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 mt-2">
-              Corrective Actions
-            </CardTitle>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">CAR Oversight</p>
+              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
+                Corrective Actions
+              </CardTitle>
+            </div>
           </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-2">
-            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              {yearCars.length} <span className="text-[10px] text-muted-foreground font-bold">Issued</span>
-            </div>
-            <div className="flex justify-between items-center text-[9px] text-slate-500 font-bold uppercase">
-              <span>Closed</span>
-              <span className="text-slate-900 dark:text-slate-100 font-extrabold">
-                {closedCars.length} ({carResolutionRate}%)
+          <CardContent className="p-5 pt-0 space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{carResolutionRate}%</span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums">
+                {closedCars.length}/{yearCars.length} closed
               </span>
             </div>
-            <Progress value={carResolutionRate} className="h-1 bg-rose-50" />
-            <CardAnalyticsStrip
-              number={yearCars.length}
-              index={(carResolutionRate / 100).toFixed(2)}
-              percentage={carResolutionRate}
-              rating={
-                carResolutionRate >= 80
-                  ? 'Grade A (Optimal)'
-                  : carResolutionRate >= 50
-                    ? 'Grade B (Fair)'
-                    : 'Grade C (Lagging)'
-              }
-              ratio={`${closedCars.length}:${yearCars.length || 1}`}
-              ranking="2"
-              variant="mini-grid"
-            />
+            <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all',
+                  carResolutionRate >= 80 ? 'bg-primary' : carResolutionRate >= 50 ? 'bg-amber-600' : 'bg-destructive',
+                )}
+                style={{ width: `${Math.min(100, carResolutionRate)}%` }}
+              />
+              <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
+            </div>
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+              {yearCars.length - closedCars.length === 0
+                ? 'Zero open CARs remaining.'
+                : `${yearCars.length - closedCars.length} open CARs pending closure.`}
+            </p>
           </CardContent>
         </Card>
 
         {/* PILLAR 3: ACCREDITATION */}
-        <Card className="border-primary/10 bg-white/50 dark:bg-slate-800/50 backdrop-blur-xs shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex justify-between items-start">
-              <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Accreditation</span>
-              <Award className="h-4 w-4 text-teal-500" />
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="p-5 pb-3 space-y-3">
+            <div className="flex justify-between items-center gap-2">
+              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
+                <Award className="h-4 w-4" />
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  accreditationRate >= 75
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : accreditationRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {accreditationRate >= 75 ? 'Grade A' : accreditationRate >= 50 ? 'Grade B' : 'Grade C'}
+              </Badge>
             </div>
-            <CardTitle className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 mt-2">
-              Program Performance
-            </CardTitle>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Accreditation</p>
+              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
+                Program Performance
+              </CardTitle>
+            </div>
           </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-2">
-            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              {accreditationRate}% <span className="text-[10px] text-muted-foreground font-bold">Score</span>
+          <CardContent className="p-5 pt-0 space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{accreditationRate}%</span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums">
+                Gap {accreditationResolutionRate}%
+              </span>
             </div>
-            <div className="flex justify-between items-center text-[9px] text-slate-500 font-bold uppercase">
-              <span>Level Achievement</span>
-              <span className="text-slate-900 dark:text-slate-100 font-extrabold">{accreditationLevelRate}%</span>
+            <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all',
+                  accreditationRate >= 75 ? 'bg-primary' : accreditationRate >= 50 ? 'bg-amber-600' : 'bg-destructive',
+                )}
+                style={{ width: `${Math.min(100, accreditationRate)}%` }}
+              />
+              <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
             </div>
-            <Progress value={accreditationRate} className="h-1 bg-teal-50" />
-            <CardAnalyticsStrip
-              number={`${accreditationRate}%`}
-              index={(accreditationRate / 100).toFixed(2)}
-              percentage={accreditationRate}
-              rating={
-                accreditationRate >= 75
-                  ? 'Grade A (Accredited)'
-                  : accreditationRate >= 50
-                    ? 'Grade B (Candidate)'
-                    : 'Grade C (Action Req)'
-              }
-              ratio={`${accreditationLevelRate}:${accreditationResolutionRate}`}
-              ranking="3"
-              variant="mini-grid"
-            />
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+              Level achievement {accreditationLevelRate}% · Gap closure {accreditationResolutionRate}%
+            </p>
             {accreditationByLevel.undergrad.length > 0 && (
-              <div className="pt-1.5 border-t border-slate-100 dark:border-slate-700">
-                <p className="text-[8px] font-black uppercase text-slate-400 tracking-wider mb-1">Undergrad / TVET</p>
+              <div className="pt-2 border-t border-border">
+                <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Undergrad / TVET</p>
                 <div className="flex flex-wrap gap-1">
                   {accreditationByLevel.undergrad.map((item) => (
                     <Badge
                       key={item.level}
                       variant="outline"
-                      className="text-[7px] font-black px-1.5 py-0 rounded-full bg-white"
+                      className="text-[11px] font-medium px-1.5 py-0 bg-muted/30"
                     >
                       {item.level}: {item.count}
                     </Badge>
@@ -1539,14 +1639,14 @@ export function ExecutiveOverview({
               </div>
             )}
             {accreditationByLevel.graduate.length > 0 && (
-              <div className="pt-1.5 border-t border-slate-100 dark:border-slate-700">
-                <p className="text-[8px] font-black uppercase text-slate-400 tracking-wider mb-1">Graduate</p>
+              <div className="pt-2 border-t border-border">
+                <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Graduate</p>
                 <div className="flex flex-wrap gap-1">
                   {accreditationByLevel.graduate.map((item) => (
                     <Badge
                       key={item.level}
                       variant="outline"
-                      className="text-[7px] font-black px-1.5 py-0 rounded-full bg-white"
+                      className="text-[11px] font-medium px-1.5 py-0 bg-muted/30"
                     >
                       {item.level}: {item.count}
                     </Badge>
@@ -1558,130 +1658,159 @@ export function ExecutiveOverview({
         </Card>
 
         {/* PILLAR 4: RISKS */}
-        <Card className="border-primary/10 bg-white/50 backdrop-blur-xs shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex justify-between items-start">
-              <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Risks & Opps</span>
-              <TriangleAlert className="h-4 w-4 text-amber-500" />
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="p-5 pb-3 space-y-3">
+            <div className="flex justify-between items-center gap-2">
+              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <TriangleAlert className="h-4 w-4" />
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  riskControlRate >= 80
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : riskControlRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {riskControlRate >= 80 ? 'Grade A' : riskControlRate >= 50 ? 'Grade B' : 'Grade C'}
+              </Badge>
             </div>
-            <CardTitle className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 mt-2">
-              Risk Registers
-            </CardTitle>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Risks &amp; Opps</p>
+              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
+                Risk Registers
+              </CardTitle>
+            </div>
           </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-2">
-            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              {yearRisks.length} <span className="text-[10px] text-muted-foreground font-bold">Identified</span>
-            </div>
-            <div className="flex justify-between items-center text-[9px] text-slate-500 font-bold uppercase">
-              <span>Mitigated</span>
-              <span className="text-slate-900 dark:text-slate-100 font-extrabold">
-                {mitigatedRisks.length} ({riskControlRate}%)
+          <CardContent className="p-5 pt-0 space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{riskControlRate}%</span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums">
+                {mitigatedRisks.length}/{yearRisks.length} treated
               </span>
             </div>
-            <Progress value={riskControlRate} className="h-1 bg-amber-50" />
-            <CardAnalyticsStrip
-              number={yearRisks.length}
-              index={(riskControlRate / 100).toFixed(2)}
-              percentage={riskControlRate}
-              rating={
-                riskControlRate >= 80
-                  ? 'Grade A (Controlled)'
-                  : riskControlRate >= 50
-                    ? 'Grade B (Moderate)'
-                    : 'Grade C (Critical)'
-              }
-              ratio={`${mitigatedRisks.length}:${yearRisks.length || 1}`}
-              ranking="4"
-              variant="mini-grid"
-            />
+            <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all',
+                  riskControlRate >= 80 ? 'bg-primary' : riskControlRate >= 50 ? 'bg-amber-600' : 'bg-destructive',
+                )}
+                style={{ width: `${Math.min(100, riskControlRate)}%` }}
+              />
+              <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
+            </div>
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+              {yearRisks.length - mitigatedRisks.length === 0
+                ? 'All identified risks mitigated.'
+                : `${yearRisks.length - mitigatedRisks.length} risks awaiting mitigation.`}
+            </p>
           </CardContent>
         </Card>
 
         {/* PILLAR 5: CHED PROGRAMS */}
-        <Card className="border-primary/10 bg-white/50 backdrop-blur-xs shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex justify-between items-start">
-              <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Academic Quality</span>
-              <GraduationCap className="h-4 w-4 text-blue-500" />
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="p-5 pb-3 space-y-3">
+            <div className="flex justify-between items-center gap-2">
+              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <GraduationCap className="h-4 w-4" />
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  'text-[11px] font-medium px-2 py-0',
+                  copcComplianceRate >= 80
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                    : copcComplianceRate >= 50
+                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+                )}
+              >
+                {copcComplianceRate >= 80 ? 'Grade A' : copcComplianceRate >= 50 ? 'Grade B' : 'Grade C'}
+              </Badge>
             </div>
-            <CardTitle className="text-xs font-black uppercase text-slate-900 dark:text-slate-100 mt-2">
-              CHED Compliance
-            </CardTitle>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">Academic Quality</p>
+              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
+                CHED Compliance
+              </CardTitle>
+            </div>
           </CardHeader>
-          <CardContent className="p-4 pt-1 space-y-2">
-            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              {totalProgramsCount} <span className="text-[10px] text-muted-foreground font-bold">Programs</span>
-            </div>
-            <div className="flex justify-between items-center text-[9px] text-slate-500 font-bold uppercase">
-              <span>With COPC</span>
-              <span className="text-slate-900 dark:text-slate-100 font-extrabold">
-                {copcCompliant.length} ({copcComplianceRate}%)
+          <CardContent className="p-5 pt-0 space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+                {copcComplianceRate}%
+              </span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums">
+                {copcCompliant.length}/{totalProgramsCount} COPC
               </span>
             </div>
-            <Progress value={copcComplianceRate} className="h-1 bg-blue-50" />
-            <CardAnalyticsStrip
-              number={totalProgramsCount}
-              index={(copcComplianceRate / 100).toFixed(2)}
-              percentage={copcComplianceRate}
-              rating={
-                copcComplianceRate >= 80
-                  ? 'Grade A (Compliant)'
-                  : copcComplianceRate >= 50
-                    ? 'Grade B (In Progress)'
-                    : 'Grade C (Non-Compliant)'
-              }
-              ratio={`${copcCompliant.length}:${totalProgramsCount || 1}`}
-              ranking="5"
-              variant="mini-grid"
-            />
+            <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all',
+                  copcComplianceRate >= 80
+                    ? 'bg-primary'
+                    : copcComplianceRate >= 50
+                      ? 'bg-amber-600'
+                      : 'bg-destructive',
+                )}
+                style={{ width: `${Math.min(100, copcComplianceRate)}%` }}
+              />
+              <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
+            </div>
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+              {totalProgramsCount - copcCompliant.length === 0
+                ? '100% of programs hold COPC.'
+                : `${totalProgramsCount - copcCompliant.length} programs without COPC.`}
+            </p>
           </CardContent>
         </Card>
       </div>
 
       {/* SECTION 3: Priority alerts (Bottlenecks) */}
       {bottlenecks.length > 0 && (
-        <Card className="border-rose-200/50 bg-rose-50/5 shadow-sm">
-          <CardHeader className="py-3 bg-rose-500/5 border-b border-rose-200/30">
-            <CardTitle className="text-xs font-black uppercase text-rose-800 tracking-wider flex items-center gap-2">
-              <Flame className="h-4 w-4 text-rose-600 animate-pulse" />
-              Critical EOMS Bottlenecks - Attention Required
+        <Card className="border-rose-200/70 dark:border-rose-900/50 bg-card shadow-sm">
+          <CardHeader className="py-3.5 px-6 bg-rose-500/[0.06] border-b border-border">
+            <CardTitle className="font-display text-sm font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2">
+              <Flame className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+              Critical EOMS Bottlenecks · Attention Required
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CardContent className="p-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {bottlenecks.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <div
-                    key={idx}
-                    className="flex gap-3 items-start p-3 bg-white border border-rose-100 rounded-xl shadow-xs"
-                  >
+                  <div key={idx} className="flex gap-3 items-start p-3.5 bg-background border border-border rounded-lg">
                     <div
                       className={cn(
-                        'p-2 rounded-lg shrink-0',
-                        item.severity === 'high' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700',
+                        'p-2 rounded-md shrink-0',
+                        item.severity === 'high'
+                          ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400'
+                          : 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
                       )}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black uppercase tracking-tight text-slate-800 dark:text-slate-200">
-                          {item.title}
-                        </span>
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-foreground">{item.title}</span>
                         <Badge
                           variant="outline"
                           className={cn(
-                            'text-[7px] font-black uppercase h-4 px-1.5',
+                            'text-[11px] font-medium px-2 py-0 uppercase',
                             item.severity === 'high'
-                              ? 'border-rose-200 text-rose-700 bg-rose-50'
-                              : 'border-amber-200 text-amber-700 bg-amber-50',
+                              ? 'border-rose-500/30 text-rose-700 dark:text-rose-400 bg-rose-500/10'
+                              : 'border-amber-500/30 text-amber-800 dark:text-amber-300 bg-amber-500/10',
                           )}
                         >
                           {item.severity}
                         </Badge>
                       </div>
-                      <p className="text-[10px] font-medium text-slate-500 leading-normal">{item.subtitle}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{item.subtitle}</p>
                     </div>
                   </div>
                 );
