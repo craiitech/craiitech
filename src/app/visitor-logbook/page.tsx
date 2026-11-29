@@ -1285,7 +1285,7 @@ export default function VisitorLogbookPage() {
             }`}
           >
             <div
-              className={`h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500 animate-bounce'}`}
+              className={`h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500 animate-pulse'}`}
             />
             <span className="text-[9px] font-black uppercase tracking-widest">
               {isOnline ? 'Online' : 'Offline (Saves Locally)'}
@@ -2436,7 +2436,7 @@ export default function VisitorLogbookPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
           <div className="bg-white border border-[#D4AF37]/30 shadow-2xl rounded-3xl p-8 max-w-lg w-full text-center space-y-6 animate-in zoom-in-95 duration-300">
             <div className="mx-auto relative flex items-center justify-center h-20 w-20 rounded-full bg-emerald-50 border border-emerald-100">
-              <CheckCircle2 className="h-10 w-10 text-emerald-600 animate-bounce" />
+              <CheckCircle2 className="h-10 w-10 text-emerald-600" />
             </div>
 
             {csmSubmitted ? (

@@ -46,8 +46,29 @@ const fontVariables = [
 ].join(' ');
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://uaqa.rsu.edu.ph'),
   title: 'UAQA Portal',
   description: 'Unified Archipelagic Quality Assurance Portal',
+  openGraph: {
+    title: 'UAQA Portal',
+    description: 'Unified Archipelagic Quality Assurance Portal for Romblon State University',
+    type: 'website',
+    siteName: 'UAQA Portal',
+    images: [
+      {
+        url: '/rsulogo.png',
+        width: 512,
+        height: 512,
+        alt: 'Romblon State University UAQA Portal',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'UAQA Portal',
+    description: 'Unified Archipelagic Quality Assurance Portal for Romblon State University',
+    images: ['/rsulogo.png'],
+  },
   icons: {
     icon: '/rsu-pwa-192.png',
     shortcut: '/rsu-pwa-192.png',

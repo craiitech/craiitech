@@ -799,7 +799,7 @@ export function UnitKpiTracker() {
               <Clock className="h-4 w-4 text-indigo-600" />
             </CardDescription>
             <div className="flex items-baseline gap-2 mt-1">
-              <div className="text-3xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400">
+              <div className="text-3xl font-extrabold font-mono text-primary dark:text-emerald-400">
                 {stats.inProgress}
               </div>
               <span className="text-xs text-muted-foreground font-medium">ongoing deliverables</span>

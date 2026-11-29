@@ -53,3 +53,7 @@ firestore-debug.log
 
 # Android local SDK path (machine-specific)
 /android/local.properties
+
+# Impeccable local runtime cache and developer overrides
+.impeccable/hook.cache.json
+.impeccable/config.local.json

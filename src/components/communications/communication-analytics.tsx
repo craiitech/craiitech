@@ -517,9 +517,9 @@ export function CommunicationAnalytics({ communications, units = [], campuses = 
 
       {/* 4D TEMPORAL FLOW TIMELINE CONTROLLER */}
       {allMonthsList.length > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-gradient-to-r from-indigo-900/15 via-purple-900/15 to-indigo-900/15 border border-indigo-200 dark:border-indigo-800/60 rounded-2xl shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-primary/5 border border-primary/20 rounded-2xl shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-indigo-600 animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
             <span className="text-[10px] font-black uppercase tracking-wider text-indigo-900 dark:text-indigo-200">
               4D Temporal Flow Dimension:
             </span>

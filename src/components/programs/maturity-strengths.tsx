@@ -169,9 +169,8 @@ export function MaturityStrengths({
         {analysis.strengths.map((strength, index) => (
           <Card
             key={index}
-            className="shadow-lg border-emerald-100 hover:border-emerald-300 transition-all group relative overflow-hidden flex flex-col"
+            className="shadow-lg border-emerald-200 dark:border-emerald-800/60 hover:border-emerald-400 transition-all group relative overflow-hidden flex flex-col"
           >
-            <div className="absolute top-0 left-0 w-1.5 h-full bg-emerald-500 opacity-20 group-hover:opacity-100 transition-all" />
             <CardHeader className="pb-4">
               <div className="flex items-start justify-between">
                 <div className="space-y-1">

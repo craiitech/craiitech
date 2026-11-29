@@ -487,7 +487,7 @@ export function SucLevellingDashboardTab({
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-black text-purple-700">{actualKraScores.kra3}</span>
+              <span className="text-2xl font-black text-primary dark:text-emerald-400">{actualKraScores.kra3}</span>
               <span className="text-[10px] font-bold text-slate-400">/ 20.0 pts</span>
             </div>
             <Progress value={(actualKraScores.kra3 / 20) * 100} className="h-2 bg-purple-100" />

@@ -1,0 +1,22 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["src/app/unit-activity-scanner/page.tsx"],
+        "createdAt": "2026-11-29T02:37:36.265Z",
+        "reason": "Agent: functional 4-corner QR camera viewfinder reticle brackets (lines 1913-1922), not a card accent stripe"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["src/app/scan/page.tsx"],
+        "createdAt": "2026-11-29T02:37:36.291Z",
+        "reason": "Agent: functional 4-corner QR camera viewfinder reticle brackets (lines 267-270), not a card accent stripe"
+      }
+    ]
+  }
+}

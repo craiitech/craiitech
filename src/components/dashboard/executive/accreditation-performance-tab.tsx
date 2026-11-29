@@ -229,7 +229,9 @@ export function AccreditationPerformanceTab({
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <p className="text-2xl font-black text-purple-700">{stats.levels['New Offering'] || 0}</p>
+            <p className="text-2xl font-black text-slate-900 dark:text-slate-100">
+              {stats.levels['New Offering'] || 0}
+            </p>
             <p className="text-[9px] text-slate-400 font-medium mt-0.5">Excluded from accreditation rate</p>
           </CardContent>
         </Card>

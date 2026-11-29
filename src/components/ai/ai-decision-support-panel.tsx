@@ -971,7 +971,7 @@ export function AiDecisionSupportPanel({ contextData, className = '' }: AiDecisi
         <div className="p-4 min-h-[140px] font-mono text-[12px] leading-relaxed">
           {isGenerating ? (
             <span className="inline-flex items-center gap-2 animate-pulse font-medium" style={{ color: D.cyan }}>
-              <Bot className="h-4 w-4 animate-bounce" />
+              <Bot className="h-4 w-4" />
               Synthesizing 7-stage decision support memorandum from live telemetry...
               <span className="eqi-caret">▊</span>
             </span>

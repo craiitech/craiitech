@@ -1597,7 +1597,7 @@ function UnitActivityScannerTerminal() {
                   <div className="shrink-0">
                     {scanResult.status === 'success' ? (
                       <div
-                        className="h-24 w-24 rounded-2xl flex items-center justify-center text-emerald-300 animate-bounce"
+                        className="h-24 w-24 rounded-2xl flex items-center justify-center text-emerald-300"
                         style={{
                           background: 'rgba(52,211,153,0.15)',
                           border: '1px solid rgba(52,211,153,0.4)',
@@ -2274,7 +2274,7 @@ function UnitActivityScannerTerminal() {
       {!isFullscreen && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-md p-6 text-center space-y-6 animate-in fade-in duration-300">
           <div className="relative flex items-center justify-center h-20 w-20 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] animate-pulse">
-            <Maximize2 className="h-10 w-10 animate-bounce" />
+            <Maximize2 className="h-10 w-10" />
           </div>
           <div className="space-y-2 max-w-md">
             <h3 className="text-2xl font-black uppercase tracking-tight text-white">Scanner Terminal Halted</h3>

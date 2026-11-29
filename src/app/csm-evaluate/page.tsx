@@ -323,7 +323,7 @@ function CsmEvaluateContent() {
       <div className="min-h-screen w-full bg-[#0d2a18] flex items-center justify-center p-4">
         <div className="bg-white border border-[#D4AF37]/30 shadow-2xl rounded-3xl p-8 max-w-lg w-full text-center space-y-6 animate-in zoom-in-95 duration-300">
           <div className="mx-auto relative flex items-center justify-center h-20 w-20 rounded-full bg-emerald-50 border border-emerald-100">
-            <CheckCircle2 className="h-10 w-10 text-emerald-600 animate-bounce" />
+            <CheckCircle2 className="h-10 w-10 text-emerald-600" />
           </div>
           <div className="space-y-2">
             <h3 className="text-3xl font-black uppercase tracking-tight text-[#1B6535]">

@@ -253,7 +253,7 @@ export default function UserManualPage() {
         <Accordion type="multiple" className="w-full space-y-6">
           {manualSections.map((roleSection, idx) => (
             <div key={roleSection.role} className="space-y-4">
-              <div className="flex items-center gap-3 mb-2 mt-8 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border-l-4 border-primary shadow-sm">
+              <div className="flex items-center gap-3 mb-2 mt-8 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-primary/25 shadow-sm">
                 <div className="h-8 w-8 rounded-lg bg-white border flex items-center justify-center shadow-inner">
                   {roleSection.icon}
                 </div>

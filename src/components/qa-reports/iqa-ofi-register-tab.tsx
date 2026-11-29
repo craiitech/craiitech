@@ -310,7 +310,7 @@ export function IqaOfiRegisterTab({ campuses }: IqaOfiRegisterTabProps) {
       <html><head><title>IQA OFI Register</title>
       <style>
         @page { size: landscape; margin: 0.5in; }
-        body { font-family: Arial, sans-serif; color: #111827; font-size: 10pt; }
+        body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; color: #111827; font-size: 10pt; }
         header { text-align: center; margin-bottom: 14px; }
         h1 { font-size: 15pt; margin: 0; text-transform: uppercase; }
         h2 { font-size: 12pt; margin: 5px 0; text-transform: uppercase; }

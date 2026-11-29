@@ -357,7 +357,7 @@ export function CampusProcedureAuditTab({
           <title>Campus Procedure Audit - ${effectiveCampusName}</title>
           <style>
             @page { size: letter landscape; margin: 0.5in; }
-            body { font-family: Arial, sans-serif; color: #0f172a; font-size: 11px; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; color: #0f172a; font-size: 11px; }
             h1 { font-size: 16px; margin: 0 0 4px; text-transform: uppercase; }
             p { margin: 0 0 12px; color: #475569; }
             table { width: 100%; border-collapse: collapse; margin-top: 8px; }

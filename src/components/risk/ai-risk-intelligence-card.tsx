@@ -462,7 +462,7 @@ export function AiRiskIntelligenceCard({
       toolbarLabel: `Print ${scopeTitle}`,
       description: 'Review the report below, then print or save it as a PDF.',
       extraCss: `
-        .risk-intelligence-report { color: #0f172a; font-family: Arial, sans-serif; }
+        .risk-intelligence-report { color: #0f172a; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
         .kri-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 24px; }
         .kri-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; text-align: center; background: #f8fafc; break-inside: avoid; }
         .kri-value { font-size: 16pt; font-weight: 800; }
@@ -880,7 +880,7 @@ export function AiRiskIntelligenceCard({
           <div className="p-4 rounded-xl border bg-muted/10 space-y-3 relative">
             {isGenerating ? (
               <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-                <Bot className="h-8 w-8 text-primary animate-bounce" />
+                <Bot className="h-8 w-8 text-primary animate-pulse" />
                 <div className="space-y-1">
                   <p className="text-xs font-black uppercase tracking-wider text-primary animate-pulse">
                     Synthesizing{' '}

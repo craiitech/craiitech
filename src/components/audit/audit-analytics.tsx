@@ -1031,7 +1031,7 @@ export function AuditAnalytics({
           </CardHeader>
           <CardContent className="px-5 pb-4 pt-1 flex items-baseline justify-between">
             <div>
-              <div className="text-3xl font-black text-purple-600 tabular-nums">
+              <div className="text-3xl font-black text-slate-900 dark:text-slate-100 tabular-nums">
                 {analytics.auditorSexCounts.Male}M / {analytics.auditorSexCounts.Female}F
               </div>
               <p className="text-[9px] font-bold text-purple-600/70 uppercase tracking-wider">Team Pool</p>

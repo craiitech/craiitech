@@ -176,8 +176,10 @@ export function RiskDashboard({ risks, isLoading, selectedYear }: RiskDashboardP
             </CardTitle>
           </CardHeader>
           <CardContent className="pb-3 px-4">
-            <div className="text-2xl font-black text-violet-700 tabular-nums">{analytics.weightedScore}</div>
-            <p className="text-[7.5px] font-bold text-violet-500 uppercase tracking-tighter mt-1">
+            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums">
+              {analytics.weightedScore}
+            </div>
+            <p className="text-[7.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter mt-1">
               High (3pt) + Med (2pt) + Low (1pt)
             </p>
           </CardContent>

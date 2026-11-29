@@ -79,7 +79,7 @@ export function NotificationSettingsManagement() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <BellRing className="h-6 w-6 text-primary animate-bounce" />
+            <BellRing className="h-6 w-6 text-primary" />
             <h3 className="text-xl font-black uppercase tracking-tight text-foreground">Notification & Push Center</h3>
           </div>
           <p className="text-xs font-medium text-muted-foreground">

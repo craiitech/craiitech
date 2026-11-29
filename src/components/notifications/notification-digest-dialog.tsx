@@ -344,7 +344,7 @@ export function NotificationDigestDialog({
                 {activeTab === 'whats-new' ? (
                   <Sparkles className="h-6 w-6 text-yellow-300 animate-pulse" />
                 ) : hasActionNotifications ? (
-                  <Bell className="h-6 w-6 text-yellow-300 animate-bounce" />
+                  <Bell className="h-6 w-6 text-yellow-300" />
                 ) : (
                   <ShieldCheck className="h-6 w-6 text-emerald-300" />
                 )}

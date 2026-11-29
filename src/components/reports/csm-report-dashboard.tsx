@@ -1438,7 +1438,7 @@ export function CsmReportDashboard({
         <head>
           <title>ARTA CSM Scorecard - ${campusLabel}</title>
           <style>
-            body { font-family: 'Arial', sans-serif; padding: 30px; color: black; line-height: 1.4; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 30px; color: black; line-height: 1.4; }
             table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; }
             th { background-color: #f2f2f2; border: 1px solid black; padding: 8px; text-align: center; text-transform: uppercase; font-size: 10px; font-weight: bold; }
             td { border: 1px solid black; padding: 6px; }
@@ -1524,7 +1524,7 @@ export function CsmReportDashboard({
         <head>
           <title>Harmonized CSM Agency Report - ${campusText}</title>
           <style>
-            body { font-family: 'Arial', sans-serif; padding: 40px; color: black; line-height: 1.5; font-size: 12px; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 40px; color: black; line-height: 1.5; font-size: 12px; }
             h1, h2, h3, h4 { color: #1b6535; font-weight: bold; page-break-after: avoid; }
             h1 { font-size: 18px; text-align: center; text-transform: uppercase; }
             h2 { font-size: 14px; border-bottom: 2px solid #1b6535; padding-bottom: 4px; margin-top: 25px; }
@@ -1688,7 +1688,7 @@ export function CsmReportDashboard({
         <head>
           <title>Campus Satisfaction Report - ${campusName}</title>
           <style>
-            body { font-family: 'Arial', sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
             h1, h2, h3 { color: #1b6535; font-weight: bold; }
             h1 { font-size: 16px; text-align: center; margin: 0 0 10px 0; }
             table { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -1770,7 +1770,7 @@ export function CsmReportDashboard({
         <head>
           <title>Continuous Agency Improvement Plan (CAIP) Matrix</title>
           <style>
-            body { font-family: 'Arial', sans-serif; padding: 40px; color: black; line-height: 1.5; font-size: 11px; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 40px; color: black; line-height: 1.5; font-size: 11px; }
             h1, h2 { color: #1b6535; font-weight: bold; text-align: center; }
             h1 { font-size: 16px; margin: 0 0 5px 0; }
             h2 { font-size: 12px; margin: 0 0 20px 0; color: #555; }
@@ -1916,7 +1916,7 @@ export function CsmReportDashboard({
         <head>
           <title>CSM Executive Overview & Demographics</title>
           <style>
-            body { font-family: 'Arial', sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
             table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
             th { background-color: #f2f2f2; border: 1px solid black; padding: 6px; text-align: center; text-transform: uppercase; font-size: 9px; font-weight: bold; }
             td { border: 1px solid black; padding: 6px; }
@@ -2062,7 +2062,7 @@ export function CsmReportDashboard({
         <head>
           <title>CSM Service Quality (SQD) & Services Report</title>
           <style>
-            body { font-family: 'Arial', sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
             table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
             th { background-color: #f2f2f2; border: 1px solid black; padding: 6px; text-align: center; text-transform: uppercase; font-size: 9px; font-weight: bold; }
             td { border: 1px solid black; padding: 6px; }
@@ -2157,7 +2157,7 @@ export function CsmReportDashboard({
         <head>
           <title>CSM Qualitative Feedback & Pareto Analysis</title>
           <style>
-            body { font-family: 'Arial', sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 30px; color: black; line-height: 1.4; font-size: 11px; }
             table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
             th { background-color: #f2f2f2; border: 1px solid black; padding: 6px; text-align: center; text-transform: uppercase; font-size: 9px; font-weight: bold; }
             td { border: 1px solid black; padding: 6px; }

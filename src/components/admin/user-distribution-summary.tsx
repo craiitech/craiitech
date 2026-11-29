@@ -420,7 +420,7 @@ export function UserDistributionSummary({
               </div>
               <div className="mt-2.5">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-black text-violet-700 dark:text-violet-400 tracking-tight">
+                  <span className="text-3xl font-black text-primary dark:text-emerald-400 tracking-tight">
                     {kpis.topCampus.count}
                   </span>
                   <span className="text-[11px] font-bold text-slate-400">Users ({kpis.topCampusPct}%)</span>

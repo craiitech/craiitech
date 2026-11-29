@@ -102,6 +102,21 @@
     line-height: 1.55;
   }
 
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
+    color: hsl(var(--foreground));
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'] {
+    caret-color: hsl(var(--primary));
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
   h1,
   h2,
   h3,
@@ -119,6 +134,11 @@
       BlinkMacSystemFont,
       'Segoe UI',
       sans-serif;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   table,
@@ -521,9 +541,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .animate-pulse,
     .animate-warning-banner,
     .animate-warning-stripes,
-    .animate-warning-shimmer {
+    .animate-warning-shimmer,
+    .animate-emergency-flash {
       animation: none !important;
     }
   }

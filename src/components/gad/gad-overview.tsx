@@ -438,7 +438,7 @@ export function GADOverview({
             <CardDescription className="text-[10px] font-black uppercase text-indigo-700">
               Fiscal Mandate Track
             </CardDescription>
-            <CardTitle className="text-2xl font-black text-indigo-600">5% Target</CardTitle>
+            <CardTitle className="text-2xl font-black text-primary dark:text-emerald-400">5% Target</CardTitle>
           </CardHeader>
           <CardContent className="flex-1">
             <div className="space-y-3">
@@ -479,7 +479,7 @@ export function GADOverview({
             <CardDescription className="text-[10px] font-black uppercase tracking-widest text-purple-700">
               Project Reach
             </CardDescription>
-            <CardTitle className="text-2xl font-black text-purple-600 tabular-nums">
+            <CardTitle className="text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums">
               {(analysis.maleBen + analysis.femaleBen).toLocaleString()}
             </CardTitle>
           </CardHeader>

@@ -418,7 +418,7 @@ export function GADUnitMainstreamingReportTemplate({
         <h2 className="text-sm font-semibold uppercase mt-0.5">
           Gender and Development Office &bull; Quality Assurance Office
         </h2>
-        <h3 className="text-sm font-black uppercase mt-2 text-indigo-900 tracking-wider">
+        <h3 className="text-sm font-black uppercase mt-2 text-emerald-950 tracking-wider">
           CHED CMO No. 01, s. 2015 GAD Mainstreaming Evaluation & Gap Report
         </h3>
         <p className="text-xs font-bold mt-1">
@@ -433,7 +433,7 @@ export function GADUnitMainstreamingReportTemplate({
       <div className="mb-6 border-2 border-black p-4 bg-slate-50 grid grid-cols-3 text-center">
         <div className="border-r border-black p-2">
           <p className="text-[10px] font-bold uppercase text-slate-600">Compliance Index</p>
-          <p className="text-3xl font-black text-indigo-900 mt-1">{complianceIndex}%</p>
+          <p className="text-3xl font-black text-emerald-950 mt-1">{complianceIndex}%</p>
           <p className="text-[8px] font-bold uppercase text-slate-500 mt-0.5">
             {complianceIndex >= 80
               ? 'High Compliance'
@@ -616,7 +616,7 @@ export function GADInstitutionalMainstreamingReportTemplate({
         <h2 className="text-sm font-semibold uppercase mt-0.5">
           Gender and Development Office &bull; Quality Assurance Office
         </h2>
-        <h3 className="text-sm font-black uppercase mt-2 text-indigo-900 tracking-wider">
+        <h3 className="text-sm font-black uppercase mt-2 text-emerald-950 tracking-wider">
           Institutional GAD Mainstreaming Audit & University-Wide Gap Analysis
         </h3>
         <p className="text-xs font-black mt-1">
@@ -631,7 +631,7 @@ export function GADInstitutionalMainstreamingReportTemplate({
       <div className="mb-6 border-2 border-black p-4 bg-slate-50 grid grid-cols-4 text-center">
         <div className="border-r border-black p-2">
           <p className="text-[9px] font-bold uppercase text-slate-600">University Compliance Index</p>
-          <p className="text-3xl font-black text-indigo-900 mt-1">{universityAvgIndex}%</p>
+          <p className="text-3xl font-black text-emerald-950 mt-1">{universityAvgIndex}%</p>
           <p className="text-[7.5px] font-bold uppercase text-slate-500 mt-0.5">Overall Institutional Average</p>
         </div>
         <div className="border-r border-black p-2">

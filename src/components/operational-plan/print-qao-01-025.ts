@@ -155,7 +155,7 @@ export function printOperationalPlanForm(
             margin: 0.4in;
           }
           body {
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
             color: #000;
             background: #fff;
             margin: 0;

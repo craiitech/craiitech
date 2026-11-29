@@ -1586,7 +1586,7 @@ export function SubmissionForm({ reportType, year, cycleId, onSuccess }: Submiss
                       </div>
                     ) : (
                       <div className="py-2 space-y-1">
-                        <UploadCloud className="h-10 w-10 text-primary/70 animate-bounce mx-auto mb-2" />
+                        <UploadCloud className="h-10 w-10 text-primary/70 mx-auto mb-2" />
                         <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                           Drag &amp; drop your signed PDF here, or{' '}
                           <span className="text-primary underline">browse file</span>

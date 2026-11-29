@@ -15,7 +15,7 @@ export const auditHeaderStyles = `
   .audit-outer-table {
     width: 100%;
     border-collapse: collapse;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
     background: #fff;
   }
   @media print {
@@ -156,11 +156,17 @@ function HeaderTable({
             <p className="audit-header-univ">Romblon State University</p>
             <p className="audit-header-iqa">INTERNAL QUALITY AUDIT</p>
             <div className="audit-header-divider" />
-            <p className="audit-header-report-title">{reportYear} {reportTitle}</p>
+            <p className="audit-header-report-title">
+              {reportYear} {reportTitle}
+            </p>
             <p className="audit-header-campus">{campusLocation}</p>
           </td>
-          <td className="audit-header-label" width="130">Doc. Num.</td>
-          <td className="audit-header-value" width="130">{docNum}</td>
+          <td className="audit-header-label" width="130">
+            Doc. Num.
+          </td>
+          <td className="audit-header-value" width="130">
+            {docNum}
+          </td>
         </tr>
         <tr>
           <td className="audit-header-label">Standard</td>
@@ -210,9 +216,7 @@ export function AuditDocumentHeader(props: AuditDocumentHeaderProps) {
         </thead>
         <tbody>
           <tr>
-            <td style={{ padding: 0, border: 'none', verticalAlign: 'top' }}>
-              {children}
-            </td>
+            <td style={{ padding: 0, border: 'none', verticalAlign: 'top' }}>{children}</td>
           </tr>
         </tbody>
       </table>

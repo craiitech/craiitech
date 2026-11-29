@@ -759,7 +759,7 @@ export function AiExecutiveBriefing({
               <div className="p-4 min-h-[110px] font-mono text-[12px] leading-relaxed">
                 {isGenerating ? (
                   <span className="inline-flex items-center gap-2 animate-pulse font-medium" style={{ color: D.cyan }}>
-                    <Bot className="h-4 w-4 animate-bounce" />
+                    <Bot className="h-4 w-4" />
                     Synthesizing executive briefing from live metrics
                     <span className="eqi-caret">▊</span>
                   </span>

@@ -77,7 +77,7 @@ export function SupportCenterPrintTemplate({
       </table>
 
       {/* EXECUTIVE SUMMARY CALLOUT */}
-      <div className="border-l-4 border-slate-900 bg-slate-50 p-3 mb-6 text-[8.5pt] rounded-r border-y border-r border-slate-200">
+      <div className="border border-slate-300 bg-slate-50 p-3 mb-6 text-[8.5pt] rounded">
         <p className="font-black uppercase text-slate-900 mb-1">Purpose & Target Audience:</p>
         <p className="text-slate-700 leading-normal">
           This manual serves as the authoritative, university-wide technical standard and user operational guide for all

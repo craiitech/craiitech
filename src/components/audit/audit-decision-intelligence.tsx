@@ -557,7 +557,7 @@ export function IqaDecisionIntelligence({
         <Chart3DDefs idPrefix="auditdec3d" />
 
         {/* Header Banner */}
-        <div className="rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-indigo-700 p-6 text-white shadow-xl">
+        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 text-white shadow-xl">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">

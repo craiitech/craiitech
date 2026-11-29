@@ -725,8 +725,10 @@ export function QaAnalyticsTab() {
             </CardTitle>
           </CardHeader>
           <CardContent className="flex-1">
-            <div className="text-2xl font-black text-indigo-600 tabular-nums">{analytics.verificationCars}</div>
-            <p className="text-[8px] font-bold text-indigo-600/70 mt-0.5 uppercase tracking-tighter">
+            <div className="text-2xl font-black text-primary dark:text-emerald-400 tabular-nums">
+              {analytics.verificationCars}
+            </div>
+            <p className="text-[8px] font-bold text-primary/75 dark:text-emerald-400/80 mt-0.5 uppercase tracking-tighter">
               Awaiting QMS Closure
             </p>
           </CardContent>

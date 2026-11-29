@@ -893,7 +893,7 @@ export function RequestOtherUnitFormsTab({
                   <p className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                     Units Consulted
                   </p>
-                  <p className="text-2xl font-black text-indigo-950 dark:text-indigo-100 mt-1">
+                  <p className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">
                     {new Set(sortedOutgoingLogs.map((l) => l.ownerUnitId)).size}
                   </p>
                 </div>

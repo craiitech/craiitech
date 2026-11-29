@@ -85,7 +85,7 @@ export function printRiskActionPlanForm(
             margin: 0.35in;
           }
           body {
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
             color: #000;
             background: #fff;
             margin: 0;

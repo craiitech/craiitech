@@ -389,7 +389,7 @@ export function ChedProgramMonitoringTable({
           <style>
             @page { size: 14in 8.5in landscape !important; margin: 0.5in !important; }
             @media print { body { background: white; -webkit-print-color-adjust: exact; } .no-print { display: none !important; } }
-            body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; padding: 20px; color: #0f172a; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; background: #f8fafc; padding: 20px; color: #0f172a; }
             h1 { font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #0f172a; margin-bottom: 4px; }
             p.subtitle { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; }
             table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -474,7 +474,7 @@ export function ChedProgramMonitoringTable({
           <style>
             @page { size: 14in 8.5in landscape !important; margin: 0.5in !important; }
             @media print { body { background: white; -webkit-print-color-adjust: exact; } .no-print { display: none !important; } }
-            body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; padding: 20px; color: #0f172a; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; background: #f8fafc; padding: 20px; color: #0f172a; }
             h1 { font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #0f172a; margin-bottom: 4px; }
             p.subtitle { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; }
             table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }

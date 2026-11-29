@@ -1315,7 +1315,7 @@ export function ChedFourTierAnalytics({
               <span className="text-[9px] font-black uppercase text-indigo-800 dark:text-indigo-300 block mb-1">
                 Accredited Ratio
               </span>
-              <span className="text-2xl font-black text-indigo-950 dark:text-indigo-100">
+              <span className="text-2xl font-black text-slate-900 dark:text-slate-100">
                 {descriptiveMetrics.accreditationRate}%
               </span>
               <span className="text-[10px] text-muted-foreground block mt-0.5">
@@ -1326,7 +1326,7 @@ export function ChedFourTierAnalytics({
               <span className="text-[9px] font-black uppercase text-purple-800 dark:text-purple-300 block mb-1">
                 Faculty CMO Aligned
               </span>
-              <span className="text-2xl font-black text-purple-950 dark:text-purple-100">
+              <span className="text-2xl font-black text-slate-900 dark:text-slate-100">
                 {descriptiveMetrics.facultyCMOAlignmentRate}%
               </span>
               <span className="text-[10px] text-muted-foreground block mt-0.5">

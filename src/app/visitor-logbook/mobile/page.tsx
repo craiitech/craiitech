@@ -550,7 +550,7 @@ function MobileVisitorLogbookContent() {
         {checkoutComplete ? (
           <Card className="bg-white border border-[#D4AF37]/20 shadow-2xl rounded-3xl overflow-hidden text-center py-8 px-6 space-y-6">
             <div className="mx-auto relative flex items-center justify-center h-20 w-20 rounded-full bg-emerald-50 border border-emerald-100">
-              <CheckCircle2 className="h-10 w-10 text-emerald-600 animate-bounce" />
+              <CheckCircle2 className="h-10 w-10 text-emerald-600" />
             </div>
 
             <div className="space-y-2">

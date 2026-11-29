@@ -347,7 +347,7 @@ export function ChedMonitoringView({ programs, compliances, campuses, units, sel
           <style>
             @page { size: 14in 8.5in landscape !important; margin: 0.5in !important; }
             @media print { body { background: white; -webkit-print-color-adjust: exact; } .no-print { display: none !important; } }
-            body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
             h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #0f172a; margin-bottom: 4px; }
             p.subtitle { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; }
             table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -434,7 +434,7 @@ export function ChedMonitoringView({ programs, compliances, campuses, units, sel
           <style>
             @page { size: 14in 8.5in landscape !important; margin: 0.5in !important; }
             @media print { body { background: white; -webkit-print-color-adjust: exact; } .no-print { display: none !important; } }
-            body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
             h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #0f172a; margin-bottom: 4px; }
             p.subtitle { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; }
             table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -558,9 +558,15 @@ export function ChedMonitoringView({ programs, compliances, campuses, units, sel
         <Card className="border-border shadow-sm bg-card">
           <CardContent className="p-3.5 flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-black uppercase text-violet-800 tracking-wider">Status Unknown</p>
-              <h3 className="text-2xl font-black text-violet-700 mt-1">{currentYearStats.unknown}</h3>
-              <p className="text-[9px] font-semibold text-violet-600 mt-0.5">Record needs completion</p>
+              <p className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300 tracking-wider">
+                Status Unknown
+              </p>
+              <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">
+                {currentYearStats.unknown}
+              </h3>
+              <p className="text-[9px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">
+                Record needs completion
+              </p>
             </div>
             <div className="p-2.5 bg-violet-100 text-violet-700 rounded-xl">
               <AlertTriangle className="h-5 w-5" />

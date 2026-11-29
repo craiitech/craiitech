@@ -887,7 +887,7 @@ export function AccreditationMonitoringView({
           <style>
             @page { size: 14in 8.5in landscape !important; margin: 0.5in !important; }
             @media print { body { background: white; -webkit-print-color-adjust: exact; } .no-print { display: none !important; } }
-            body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
             h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #0f172a; margin-bottom: 4px; }
             p.subtitle { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; }
             table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -958,7 +958,7 @@ export function AccreditationMonitoringView({
           <style>
             @page { size: 14in 8.5in landscape !important; margin: 0.5in !important; }
             @media print { body { background: white; -webkit-print-color-adjust: exact; } .no-print { display: none !important; } }
-            body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a; }
             h1 { font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #0f172a; margin-bottom: 4px; }
             p.subtitle { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px; }
             table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -1013,8 +1013,8 @@ export function AccreditationMonitoringView({
             <div>
               <p className="text-[10px] font-black uppercase text-indigo-900 tracking-wider">Accredited Programs</p>
               <div className="flex items-baseline gap-2 mt-1">
-                <h3 className="text-2xl font-black text-indigo-700">{stats.accredited}</h3>
-                <span className="text-xs font-black text-indigo-600">({stats.rate}%)</span>
+                <h3 className="text-2xl font-black text-primary dark:text-emerald-400">{stats.accredited}</h3>
+                <span className="text-xs font-black text-primary dark:text-emerald-400">({stats.rate}%)</span>
               </div>
               <p className="text-[9px] font-semibold text-indigo-600 mt-0.5">
                 of {stats.accreditable} accreditable programs
@@ -2060,7 +2060,7 @@ export function AccreditationMonitoringView({
                                 </div>
                                 <div className="flex-1 h-6 bg-slate-100 rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full flex items-center px-2.5 transition-all duration-500"
+                                    className="h-full bg-primary rounded-full flex items-center px-2.5 transition-all duration-500"
                                     style={{ width: `${pct}%` }}
                                   >
                                     <span className="text-[9px] font-black text-white whitespace-nowrap">

@@ -270,7 +270,7 @@ export function AiResearchDiscussion({
                   <div className="border-t bg-muted/5 px-4 py-4">
                     {isLoading ? (
                       <div className="flex items-center gap-2 text-primary animate-pulse font-medium">
-                        <Bot className="h-4 w-4 animate-bounce" />
+                        <Bot className="h-4 w-4" />
                         Drafting academic discussion...
                       </div>
                     ) : content ? (

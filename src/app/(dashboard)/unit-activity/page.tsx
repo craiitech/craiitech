@@ -1623,7 +1623,7 @@ export default function UnitActivityPage() {
           <title>Attendance Sheet - ${activityName}</title>
           <style>
             @media print {
-              body { margin: 0; font-family: Arial, sans-serif; color: black; background-color: white; }
+              body { margin: 0; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; color: black; background-color: white; }
               .no-print { display: none !important; }
               @page {
                 size: 8.5in 13in portrait;
@@ -1634,7 +1634,7 @@ export default function UnitActivityPage() {
                 break-before: page;
               }
             }
-            body { font-family: Arial, sans-serif; padding: 20px; color: black; background-color: white; line-height: 1.2; }
+            body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 20px; color: black; background-color: white; line-height: 1.2; }
             .print-page {
               box-sizing: border-box;
               display: flex;
@@ -2311,7 +2311,7 @@ export default function UnitActivityPage() {
                     >
                       <div className="flex justify-center">
                         {scanResult.status === 'success' ? (
-                          <CheckCircle2 className="h-10 w-10 text-emerald-600 animate-bounce" />
+                          <CheckCircle2 className="h-10 w-10 text-emerald-600" />
                         ) : scanResult.status === 'warning' ? (
                           <Clock className="h-10 w-10 text-amber-600 animate-pulse" />
                         ) : (
@@ -3348,7 +3348,7 @@ export default function UnitActivityPage() {
             {wizardStep === 3 && (
               /* Step 3: Success & Launch Options */
               <div className="space-y-6 text-center py-4">
-                <div className="h-16 w-16 bg-emerald-50 text-emerald-500 border border-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                <div className="h-16 w-16 bg-emerald-50 text-emerald-500 border border-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Check className="h-8 w-8" />
                 </div>
                 <div className="space-y-1.5">

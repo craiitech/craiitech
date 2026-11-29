@@ -78,7 +78,7 @@ export function AiDiscussionBox({
       <p className="text-xs text-muted-foreground leading-relaxed font-normal">
         {isGenerating ? (
           <span className="inline-flex items-center gap-2 text-primary animate-pulse font-medium">
-            <Bot className="h-3.5 w-3.5 animate-bounce" /> Synthesizing executive discussion...
+            <Bot className="h-3.5 w-3.5" /> Synthesizing executive discussion...
           </span>
         ) : (
           discussion || 'No discussion generated.'

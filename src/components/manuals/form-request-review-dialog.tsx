@@ -569,7 +569,7 @@ export function FormRequestReviewDialog({
                         ) : request.status === 'Returned for Correction' ? (
                           <div className="space-y-6 animate-in slide-in-from-right-4 duration-500">
                             <Alert className="bg-rose-50 border-rose-200 shadow-sm">
-                              <AlertTriangle className="h-4 w-4 text-rose-600 animate-bounce" />
+                              <AlertTriangle className="h-4 w-4 text-rose-600" />
                               <AlertTitle className="text-xs font-black uppercase tracking-tight text-rose-800">
                                 Returned for Correction
                               </AlertTitle>

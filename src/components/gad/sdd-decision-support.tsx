@@ -780,17 +780,17 @@ export function SDDDecisionSupport({
             body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .no-print { display: none !important; }
           }
-          body { font-family: Arial, sans-serif; color: #000; background: #fff; padding: 16px; }
+          body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; color: #000; background: #fff; padding: 16px; }
         </style>
       </head>
       <body>
         <div class="no-print mb-4 flex justify-end">
-          <button onclick="window.print()" class="bg-indigo-700 text-white px-5 py-2 rounded text-xs font-bold uppercase tracking-wider shadow">Print Executive Brief</button>
+          <button onclick="window.print()" class="bg-emerald-800 text-white px-5 py-2 rounded text-xs font-bold uppercase tracking-wider shadow">Print Executive Brief</button>
         </div>
         <div class="text-center border-b-2 border-black pb-3 mb-4">
           <h1 class="text-base font-black uppercase">Romblon State University</h1>
           <h2 class="text-xs font-bold uppercase text-slate-700">Gender and Development Office &bull; Executive Decision Support System (DSS)</h2>
-          <h3 class="text-sm font-black uppercase mt-1 text-indigo-900">
+          <h3 class="text-sm font-black uppercase mt-1 text-emerald-950">
             Sex-Disaggregated Data (SDD) &amp; 7-Sectoral Analytics Report for Top Management
           </h3>
           <p class="text-[10px] font-bold mt-0.5 uppercase">
@@ -1024,8 +1024,8 @@ export function SDDDecisionSupport({
         </div>
 
         {/* 2. TOP MANAGEMENT STRATEGIC DECISION PRIORITIES */}
-        <div className="rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/60 via-white to-purple-50/40 dark:from-slate-900 dark:to-slate-900 p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-100 dark:border-slate-800 pb-3">
+        <div className="rounded-xl border border-primary/20 dark:border-slate-800 bg-primary/5 dark:bg-slate-900 p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-primary/15 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-2">
               <div className="h-7 w-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs">
                 <Lightbulb className="h-4 w-4" />

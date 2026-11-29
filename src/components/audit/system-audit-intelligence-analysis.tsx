@@ -614,7 +614,7 @@ export function SystemAuditIntelligenceAnalysis({
               .campus-chip { display: inline-block; background: #e2e8f0; color: #334155; padding: 1px 6px; border-radius: 3px; font-size: 7.5pt; font-weight: 600; margin: 2px; }
               .disparity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
               .disparity-card { border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 4px; background: #fafafa; font-size: 8.5pt; }
-              .directive-item { border-left: 3px solid #10b981; background: #f0fdf4; padding: 8px 12px; margin-bottom: 8px; border-radius: 0 4px 4px 0; font-size: 8.5pt; }
+              .directive-item { border: 1px solid #a7f3d0; background: #f0fdf4; padding: 8px 12px; margin-bottom: 8px; border-radius: 4px; font-size: 8.5pt; }
               .directive-title { font-weight: bold; color: #065f46; }
               .footer { margin-top: 36px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 7.5pt; color: #94a3b8; text-align: center; font-style: italic; }
             </style>
@@ -1212,9 +1212,9 @@ export function SystemAuditIntelligenceAnalysis({
           <div className="p-4 sm:p-5 rounded-xl border bg-muted/10 space-y-4 relative">
             {isGenerating ? (
               <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
-                <Bot className="h-8 w-8 text-indigo-600 animate-bounce" />
+                <Bot className="h-8 w-8 text-primary animate-pulse" />
                 <div className="space-y-1">
-                  <p className="text-xs font-black uppercase tracking-wider text-indigo-600 animate-pulse">
+                  <p className="text-xs font-black uppercase tracking-wider text-primary animate-pulse">
                     Synthesizing System-Wide Multi-Campus Audit Intelligence with Local AI...
                   </p>
                   <p className="text-[10px] text-muted-foreground">
@@ -1232,17 +1232,17 @@ export function SystemAuditIntelligenceAnalysis({
                 <div className="space-y-5">
                   {/* 1. Executive Verdict Hero Card */}
                   {parsedReport.verdict && (
-                    <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/50 bg-gradient-to-r from-indigo-50/80 via-background to-blue-50/40 dark:from-indigo-950/20 dark:via-background dark:to-blue-950/10 p-4 shadow-sm space-y-2">
+                    <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 shadow-sm space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                          <h4 className="text-xs font-black uppercase tracking-wider text-indigo-950 dark:text-indigo-200">
+                          <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+                          <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
                             Institutional Compliance Verdict & System Posture
                           </h4>
                         </div>
                         <Badge
                           variant="outline"
-                          className="text-[8px] font-black uppercase border-indigo-300 text-indigo-700 bg-white dark:bg-indigo-950"
+                          className="text-[8px] font-black uppercase border-primary/30 text-primary bg-background"
                         >
                           AY {selectedYear} System Audit
                         </Badge>

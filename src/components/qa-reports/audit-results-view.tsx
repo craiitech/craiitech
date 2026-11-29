@@ -588,7 +588,9 @@ export function AuditResultsView({
             <CardTitle className="text-[10px] font-black uppercase text-indigo-700">CAR Transition</CardTitle>
           </CardHeader>
           <CardContent className="px-6 pb-5">
-            <div className="text-3xl font-black text-indigo-600 tabular-nums">{kpis?.closureRate}%</div>
+            <div className="text-3xl font-black text-primary dark:text-emerald-400 tabular-nums">
+              {kpis?.closureRate}%
+            </div>
           </CardContent>
         </Card>
       </div>

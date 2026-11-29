@@ -116,7 +116,7 @@ export function AiVisualizationInsight({
       <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
         {isGenerating ? (
           <span className="inline-flex items-center gap-2 text-primary animate-pulse font-medium">
-            <Bot className="h-3.5 w-3.5 animate-bounce" /> Analyzing results...
+            <Bot className="h-3.5 w-3.5" /> Analyzing results...
           </span>
         ) : discussion ? (
           discussion

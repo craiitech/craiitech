@@ -182,7 +182,7 @@ export function AuditorNCManager({
             </CardTitle>
           </CardHeader>
           <CardContent className="px-6 pb-5">
-            <div className="text-3xl font-black text-indigo-600 tabular-nums">{stats.issued}</div>
+            <div className="text-3xl font-black text-primary dark:text-emerald-400 tabular-nums">{stats.issued}</div>
           </CardContent>
         </Card>
         <Card className="bg-amber-50 border-amber-100 shadow-sm flex flex-col">

@@ -293,10 +293,10 @@ export function SidebarNav({
             <title>Visitor Logbook - ${unitName}</title>
             <style>
               @media print {
-                body { margin: 0.4in; font-family: Arial, sans-serif; color: black; }
+                body { margin: 0.4in; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; color: black; }
                 .no-print { display: none !important; }
               }
-              body { font-family: Arial, sans-serif; padding: 20px; color: black; }
+              body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; padding: 20px; color: black; }
               table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; }
               th { background-color: #F9D05A; border: 1px solid black; padding: 8px; text-align: center; text-transform: uppercase; font-size: 10px; font-weight: bold; }
               td { vertical-align: middle; }
@@ -313,7 +313,7 @@ export function SidebarNav({
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
                 box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-                font-family: Arial, sans-serif;
+                font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
                 transition: background-color 0.2s, transform 0.1s;
               }
               .print-btn:hover {

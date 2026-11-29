@@ -1210,7 +1210,6 @@ export function SubmissionDashboard({
       </div>
 
       <Card className="border-emerald-200 shadow-xl overflow-hidden bg-emerald-50/10 relative">
-        <div className="absolute top-0 left-0 w-1.5 h-full bg-emerald-600 opacity-50" />
         <CardHeader className="bg-emerald-50 border-b py-4">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
