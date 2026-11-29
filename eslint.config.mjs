@@ -35,6 +35,8 @@ const eslintConfig = [
       "functions/lib/",
       "android/",
       "capacitor/www/",
+      "playwright-report/",
+      "test-results/",
       "*.config.*",
       "next-env.d.ts",
       "electron/",

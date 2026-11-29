@@ -57,3 +57,9 @@ firestore-debug.log
 # Impeccable local runtime cache and developer overrides
 .impeccable/hook.cache.json
 .impeccable/config.local.json
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
