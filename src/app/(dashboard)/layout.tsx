@@ -36,6 +36,7 @@ import { ModalAlertDialog } from '@/components/notifications/modal-alert-dialog'
 import { useNotifications, getAcknowledgedDigestIds, saveAcknowledgedDigestIds } from '@/hooks/use-notifications';
 import { Logo } from '@/components/logo';
 import { PageGuidance } from '@/components/dashboard/page-guidance';
+import { WorkspaceScrollRail } from '@/components/dashboard/workspace-scroll-rail';
 import { GuidedTour } from '@/components/dashboard/guided-tour';
 import { InstallPwaDialog } from '@/components/dashboard/install-pwa-dialog';
 import { EomsSubmissionGuideDialog } from '@/components/dashboard/eoms-submission-guide-dialog';
@@ -202,6 +203,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isEvalSkipped, setIsEvalSkipped] = useState(false);
   const hasTriggeredDigestRef = useRef(false);
   const hasTriggeredSubmissionGuideRef = useRef(false);
+  const mainScrollRef = useRef<HTMLDivElement>(null);
+  const mainContentRef = useRef<HTMLDivElement>(null);
   const { modalState, closeModalAlert, markAllAsRead } = useNotifications();
 
   // Defaulting guidance to false (hidden) as requested
@@ -1201,12 +1204,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     onToggleGuidance={handleToggleGuidance}
                     availableYears={availableYears}
                   />
-                  <main className="flex-1 flex flex-col lg:flex-row gap-6 p-4 lg:p-8 bg-background/90 min-h-0 overflow-hidden">
-                    <div className="flex-1 min-w-0 overflow-auto h-full pr-2">{children}</div>
+                  <main className="flex-1 flex flex-col lg:flex-row bg-background/90 min-h-0 overflow-hidden">
+                    <div className="relative flex-1 min-w-0 h-full">
+                      <div
+                        id="dashboard-main-scroll-region"
+                        ref={mainScrollRef}
+                        className="dashboard-scroll-pane h-full w-full overflow-y-auto overflow-x-auto"
+                      >
+                        <div ref={mainContentRef} className="p-4 lg:p-8 min-h-full">
+                          {children}
+                        </div>
+                      </div>
+                      <WorkspaceScrollRail
+                        scrollContainerRef={mainScrollRef}
+                        contentRef={mainContentRef}
+                        controlsId="dashboard-main-scroll-region"
+                      />
+                    </div>
 
                     {hasHydrated && isGuidanceVisible && (
                       <Suspense fallback={<div className="w-80 shrink-0" />}>
-                        <PageGuidance className="hidden lg:block h-full" />
+                        <PageGuidance className="hidden lg:block h-full lg:py-8 lg:pr-8 lg:pl-2" />
                       </Suspense>
                     )}
                   </main>

@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils';
 const ScrollArea = React.forwardRef<
   React.ElementRef<typeof ScrollAreaPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
->(({ className, children, ...props }, ref) => (
-  <ScrollAreaPrimitive.Root ref={ref} className={cn('relative overflow-hidden', className)} {...props}>
+>(({ className, children, type = 'always', ...props }, ref) => (
+  <ScrollAreaPrimitive.Root ref={ref} type={type} className={cn('relative overflow-hidden', className)} {...props}>
     <ScrollAreaPrimitive.Viewport className="h-full max-h-[inherit] w-full rounded-[inherit]">
       {children}
     </ScrollAreaPrimitive.Viewport>
@@ -30,14 +30,14 @@ const ScrollBar = React.forwardRef<
     className={cn(
       'flex touch-none select-none transition-colors',
       orientation === 'vertical' &&
-        'h-full w-3 border-l border-l-transparent p-[1px] bg-slate-200/80 dark:bg-slate-700/80',
+        'h-full w-3 border-l border-l-transparent p-[1px] bg-slate-200/90 dark:bg-slate-800/90',
       orientation === 'horizontal' &&
-        'h-3 flex-col border-t border-t-transparent p-[1px] bg-slate-200/80 dark:bg-slate-700/80',
+        'h-3 flex-col border-t border-t-transparent p-[1px] bg-slate-200/90 dark:bg-slate-800/90',
       className,
     )}
     {...props}
   >
-    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-sidebar/85 hover:bg-sidebar transition-colors" />
+    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-slate-500 hover:bg-slate-600 dark:bg-slate-400 dark:hover:bg-slate-300 transition-colors" />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ));
 ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName;
