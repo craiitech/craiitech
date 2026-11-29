@@ -55,10 +55,10 @@ export function KpiScorecard({
     rating !== undefined
       ? rating
       : status === 'good'
-        ? 'Grade A (Optimal)'
+        ? 'On Target'
         : status === 'satisfactory'
-          ? 'Grade B (Fair)'
-          : 'Grade C (Critical)';
+          ? 'In Progress'
+          : 'Below Target';
   const displayRatio = ratio !== undefined ? ratio : `${Math.round(value)}:${Math.round(target)}`;
   const displayRank =
     ranking !== undefined ? ranking : rank ? `#${rank}${totalRank ? `/${totalRank}` : ''}` : undefined;

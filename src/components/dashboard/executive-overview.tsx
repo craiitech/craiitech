@@ -1471,38 +1471,38 @@ export function ExecutiveOverview({
       {/* SECTION 2: 5 EOMS Pillar Scorecards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* PILLAR 1: INTERNAL AUDITS */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="p-5 pb-3 space-y-3">
-            <div className="flex justify-between items-center gap-2">
-              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-primary flex items-center justify-center shrink-0">
-                <Calendar className="h-4 w-4" />
-              </span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  iqaProgressRate >= 80
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : iqaProgressRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {iqaProgressRate >= 80 ? 'Grade A' : iqaProgressRate >= 50 ? 'Grade B' : 'Grade C'}
-              </Badge>
-            </div>
-            <div>
+        <Card className="flex flex-col justify-between text-center">
+          <CardHeader className="p-5 pb-3 space-y-2.5 items-center text-center">
+            <span className="h-9 w-9 rounded-lg bg-background/80 border border-border text-primary flex items-center justify-center shrink-0">
+              <Calendar className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5 text-center">
               <p className="text-xs font-medium text-muted-foreground">Internal Audit</p>
-              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">IQA Schedule</CardTitle>
+              <CardTitle className="font-display text-sm font-semibold text-foreground">IQA Schedule</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{iqaProgressRate}%</span>
-              <span className="font-data text-xs text-muted-foreground tabular-nums">
-                {completedAudits.length}/{yearSchedules.length} done
+          <CardContent className="p-5 pt-0 space-y-3 flex flex-col items-center text-center">
+            <div className="space-y-1">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground block">
+                {iqaProgressRate}%
+              </span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums block">
+                {completedAudits.length} of {yearSchedules.length} completed
               </span>
             </div>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                iqaProgressRate >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : iqaProgressRate >= 50
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {iqaProgressRate >= 80 ? 'On Track' : iqaProgressRate >= 50 ? 'In Progress' : 'Needs Attention'}
+            </Badge>
             <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className={cn(
@@ -1513,7 +1513,7 @@ export function ExecutiveOverview({
               />
               <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
             </div>
-            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground w-full text-center">
               {yearSchedules.length - completedAudits.length === 0
                 ? 'All scheduled audits completed.'
                 : `${yearSchedules.length - completedAudits.length} scheduled audits remaining.`}
@@ -1522,40 +1522,38 @@ export function ExecutiveOverview({
         </Card>
 
         {/* PILLAR 2: CORRECTIVE ACTIONS */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="p-5 pb-3 space-y-3">
-            <div className="flex justify-between items-center gap-2">
-              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                <ListChecks className="h-4 w-4" />
-              </span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  carResolutionRate >= 80
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : carResolutionRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {carResolutionRate >= 80 ? 'Grade A' : carResolutionRate >= 50 ? 'Grade B' : 'Grade C'}
-              </Badge>
-            </div>
-            <div>
+        <Card className="flex flex-col justify-between text-center">
+          <CardHeader className="p-5 pb-3 space-y-2.5 items-center text-center">
+            <span className="h-9 w-9 rounded-lg bg-background/80 border border-border text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <ListChecks className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5 text-center">
               <p className="text-xs font-medium text-muted-foreground">CAR Oversight</p>
-              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
-                Corrective Actions
-              </CardTitle>
+              <CardTitle className="font-display text-sm font-semibold text-foreground">Corrective Actions</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{carResolutionRate}%</span>
-              <span className="font-data text-xs text-muted-foreground tabular-nums">
-                {closedCars.length}/{yearCars.length} closed
+          <CardContent className="p-5 pt-0 space-y-3 flex flex-col items-center text-center">
+            <div className="space-y-1">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground block">
+                {carResolutionRate}%
+              </span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums block">
+                {closedCars.length} of {yearCars.length} closed
               </span>
             </div>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                carResolutionRate >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : carResolutionRate >= 50
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {carResolutionRate >= 80 ? 'On Track' : carResolutionRate >= 50 ? 'In Progress' : 'Action Required'}
+            </Badge>
             <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className={cn(
@@ -1566,7 +1564,7 @@ export function ExecutiveOverview({
               />
               <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
             </div>
-            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground w-full text-center">
               {yearCars.length - closedCars.length === 0
                 ? 'Zero open CARs remaining.'
                 : `${yearCars.length - closedCars.length} open CARs pending closure.`}
@@ -1575,40 +1573,38 @@ export function ExecutiveOverview({
         </Card>
 
         {/* PILLAR 3: ACCREDITATION */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="p-5 pb-3 space-y-3">
-            <div className="flex justify-between items-center gap-2">
-              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
-                <Award className="h-4 w-4" />
-              </span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  accreditationRate >= 75
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : accreditationRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {accreditationRate >= 75 ? 'Grade A' : accreditationRate >= 50 ? 'Grade B' : 'Grade C'}
-              </Badge>
-            </div>
-            <div>
+        <Card className="flex flex-col justify-between text-center">
+          <CardHeader className="p-5 pb-3 space-y-2.5 items-center text-center">
+            <span className="h-9 w-9 rounded-lg bg-background/80 border border-border text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
+              <Award className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5 text-center">
               <p className="text-xs font-medium text-muted-foreground">Accreditation</p>
-              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
-                Program Performance
-              </CardTitle>
+              <CardTitle className="font-display text-sm font-semibold text-foreground">Program Performance</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{accreditationRate}%</span>
-              <span className="font-data text-xs text-muted-foreground tabular-nums">
-                Gap {accreditationResolutionRate}%
+          <CardContent className="p-5 pt-0 space-y-3 flex flex-col items-center text-center">
+            <div className="space-y-1">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground block">
+                {accreditationRate}%
+              </span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums block">
+                Gap closure {accreditationResolutionRate}%
               </span>
             </div>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                accreditationRate >= 75
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : accreditationRate >= 50
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {accreditationRate >= 75 ? 'Accredited' : accreditationRate >= 50 ? 'In Progress' : 'Action Required'}
+            </Badge>
             <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className={cn(
@@ -1619,13 +1615,13 @@ export function ExecutiveOverview({
               />
               <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
             </div>
-            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground w-full text-center">
               Level achievement {accreditationLevelRate}% · Gap closure {accreditationResolutionRate}%
             </p>
             {accreditationByLevel.undergrad.length > 0 && (
-              <div className="pt-2 border-t border-border">
+              <div className="pt-2 border-t border-border w-full text-center">
                 <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Undergrad / TVET</p>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap justify-center gap-1">
                   {accreditationByLevel.undergrad.map((item) => (
                     <Badge
                       key={item.level}
@@ -1639,9 +1635,9 @@ export function ExecutiveOverview({
               </div>
             )}
             {accreditationByLevel.graduate.length > 0 && (
-              <div className="pt-2 border-t border-border">
+              <div className="pt-2 border-t border-border w-full text-center">
                 <p className="text-[11px] font-medium text-muted-foreground mb-1.5">Graduate</p>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap justify-center gap-1">
                   {accreditationByLevel.graduate.map((item) => (
                     <Badge
                       key={item.level}
@@ -1658,40 +1654,38 @@ export function ExecutiveOverview({
         </Card>
 
         {/* PILLAR 4: RISKS */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="p-5 pb-3 space-y-3">
-            <div className="flex justify-between items-center gap-2">
-              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <TriangleAlert className="h-4 w-4" />
-              </span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  riskControlRate >= 80
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : riskControlRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {riskControlRate >= 80 ? 'Grade A' : riskControlRate >= 50 ? 'Grade B' : 'Grade C'}
-              </Badge>
-            </div>
-            <div>
+        <Card className="flex flex-col justify-between text-center">
+          <CardHeader className="p-5 pb-3 space-y-2.5 items-center text-center">
+            <span className="h-9 w-9 rounded-lg bg-background/80 border border-border text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <TriangleAlert className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5 text-center">
               <p className="text-xs font-medium text-muted-foreground">Risks &amp; Opps</p>
-              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
-                Risk Registers
-              </CardTitle>
+              <CardTitle className="font-display text-sm font-semibold text-foreground">Risk Registers</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-3xl font-bold tabular-nums text-foreground">{riskControlRate}%</span>
-              <span className="font-data text-xs text-muted-foreground tabular-nums">
-                {mitigatedRisks.length}/{yearRisks.length} treated
+          <CardContent className="p-5 pt-0 space-y-3 flex flex-col items-center text-center">
+            <div className="space-y-1">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground block">
+                {riskControlRate}%
+              </span>
+              <span className="font-data text-xs text-muted-foreground tabular-nums block">
+                {mitigatedRisks.length} of {yearRisks.length} treated
               </span>
             </div>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                riskControlRate >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : riskControlRate >= 50
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {riskControlRate >= 80 ? 'Controlled' : riskControlRate >= 50 ? 'Monitored' : 'Needs Mitigation'}
+            </Badge>
             <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className={cn(
@@ -1702,7 +1696,7 @@ export function ExecutiveOverview({
               />
               <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
             </div>
-            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground w-full text-center">
               {yearRisks.length - mitigatedRisks.length === 0
                 ? 'All identified risks mitigated.'
                 : `${yearRisks.length - mitigatedRisks.length} risks awaiting mitigation.`}
@@ -1711,42 +1705,38 @@ export function ExecutiveOverview({
         </Card>
 
         {/* PILLAR 5: CHED PROGRAMS */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="p-5 pb-3 space-y-3">
-            <div className="flex justify-between items-center gap-2">
-              <span className="h-8 w-8 rounded-lg bg-muted border border-border text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
-                <GraduationCap className="h-4 w-4" />
-              </span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  copcComplianceRate >= 80
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : copcComplianceRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {copcComplianceRate >= 80 ? 'Grade A' : copcComplianceRate >= 50 ? 'Grade B' : 'Grade C'}
-              </Badge>
-            </div>
-            <div>
+        <Card className="flex flex-col justify-between text-center">
+          <CardHeader className="p-5 pb-3 space-y-2.5 items-center text-center">
+            <span className="h-9 w-9 rounded-lg bg-background/80 border border-border text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <GraduationCap className="h-4 w-4" />
+            </span>
+            <div className="space-y-0.5 text-center">
               <p className="text-xs font-medium text-muted-foreground">Academic Quality</p>
-              <CardTitle className="font-display text-sm font-semibold text-foreground mt-0.5">
-                CHED Compliance
-              </CardTitle>
+              <CardTitle className="font-display text-sm font-semibold text-foreground">CHED Compliance</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="p-5 pt-0 space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+          <CardContent className="p-5 pt-0 space-y-3 flex flex-col items-center text-center">
+            <div className="space-y-1">
+              <span className="font-display text-3xl font-bold tabular-nums text-foreground block">
                 {copcComplianceRate}%
               </span>
-              <span className="font-data text-xs text-muted-foreground tabular-nums">
-                {copcCompliant.length}/{totalProgramsCount} COPC
+              <span className="font-data text-xs text-muted-foreground tabular-nums block">
+                {copcCompliant.length} of {totalProgramsCount} COPC
               </span>
             </div>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                copcComplianceRate >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : copcComplianceRate >= 50
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {copcComplianceRate >= 80 ? 'Compliant' : copcComplianceRate >= 50 ? 'In Progress' : 'Non-Compliant'}
+            </Badge>
             <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
               <div
                 className={cn(
@@ -1761,7 +1751,7 @@ export function ExecutiveOverview({
               />
               <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
             </div>
-            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground">
+            <p className="pt-2.5 border-t border-border text-xs text-muted-foreground w-full text-center">
               {totalProgramsCount - copcCompliant.length === 0
                 ? '100% of programs hold COPC.'
                 : `${totalProgramsCount - copcCompliant.length} programs without COPC.`}

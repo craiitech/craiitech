@@ -158,7 +158,7 @@ Restrained institutional palette anchored in Romblon State University Green, Gol
 
 ## Components
 
-- **Cards & KPI Ledgers:** Left-aligned `rounded-lg` cards (`bg-card border border-border`, subtle hairline elevation, no forced centering and no pastel card washes). Multi-metric card footers use a crisp `CardAnalyticsStrip` key-value ledger strip with `tabular-nums` figures rather than tiny rainbow pill boxes.
+- **Cards & KPI Ledgers:** Subtle institutional stationery cards (`[data-card="true"]` / `.card-institutional-surface` with crisp `rounded-xl` hairline border, subtle top primary hairline bevel, warm porcelain corner wash, and fine dot texture), with centered informational card copy and scorecards while interactive form/table/chart cards keep structural alignment. Multi-metric card footers use a crisp `CardAnalyticsStrip` key-value ledger strip with `tabular-nums` figures rather than tiny rainbow pill boxes.
 - **Charts & Visualizations:** Flat single-tone bars/slices (`--chart-1..5`), `font-data tabular-nums` axis labels, subtle horizontal gridlines (`strokeOpacity: 0.22`), crisp bordered `ChartTooltipContent`, and direct tabular value labels rather than `(3D)` shadows or boilerplate interpretation blocks.
 - **Buttons & Tabs:** Tactile 1px bordered controls (`shadow-sm`), subtle `active:translate-y-[0.5px]` feedback, visible `focus-visible:ring-2` outlines, and restrained `150–250ms` transitions.
 - **Dialogs, AlertDialogs & Sheets:** Centered or fullscreen portals rendered with `font-display`, explicit close/cancel controls, and accessible titles/descriptions.

@@ -611,7 +611,7 @@ export function UnifiedHomeDashboard({
       <TabsContent value="overview" className="space-y-6 animate-in fade-in duration-300">
         {/* Archipelagic University Institutional Charter */}
         <Card className="overflow-hidden border border-border bg-card shadow-sm">
-          <div className="bg-primary/[0.04] border-b border-border px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-primary/[0.04] border-b border-border px-6 py-4 text-center flex flex-col items-center justify-center gap-1">
             <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground">
               Bridging Islands, Building Futures.
             </h2>
@@ -620,9 +620,9 @@ export function UnifiedHomeDashboard({
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
-            <div className="p-6 space-y-2.5 text-left">
-              <div className="flex items-center gap-2.5">
-                <span className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="p-6 space-y-2.5 text-center flex flex-col items-center">
+              <div className="flex flex-col items-center gap-2">
+                <span className="h-8 w-8 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <Target className="h-4 w-4" />
                 </span>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -630,10 +630,10 @@ export function UnifiedHomeDashboard({
                 </h3>
               </div>
               {isLoadingStatements ? (
-                <div className="space-y-2.5 py-1">
+                <div className="space-y-2.5 py-1 w-full">
                   <div className="h-4 w-full animate-pulse rounded bg-muted" />
-                  <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
-                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-5/6 mx-auto animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-2/3 mx-auto animate-pulse rounded bg-muted" />
                 </div>
               ) : (
                 <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
@@ -642,9 +642,9 @@ export function UnifiedHomeDashboard({
               )}
             </div>
 
-            <div className="p-6 space-y-2.5 text-left">
-              <div className="flex items-center gap-2.5">
-                <span className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="p-6 space-y-2.5 text-center flex flex-col items-center">
+              <div className="flex flex-col items-center gap-2">
+                <span className="h-8 w-8 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <Compass className="h-4 w-4" />
                 </span>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -652,10 +652,10 @@ export function UnifiedHomeDashboard({
                 </h3>
               </div>
               {isLoadingStatements ? (
-                <div className="space-y-2.5 py-1">
+                <div className="space-y-2.5 py-1 w-full">
                   <div className="h-4 w-full animate-pulse rounded bg-muted" />
-                  <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
-                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-5/6 mx-auto animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-2/3 mx-auto animate-pulse rounded bg-muted" />
                 </div>
               ) : (
                 <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
@@ -664,9 +664,9 @@ export function UnifiedHomeDashboard({
               )}
             </div>
 
-            <div className="p-6 space-y-2.5 text-left">
-              <div className="flex items-center gap-2.5">
-                <span className="h-7 w-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="p-6 space-y-2.5 text-center flex flex-col items-center">
+              <div className="flex flex-col items-center gap-2">
+                <span className="h-8 w-8 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <ShieldCheck className="h-4 w-4" />
                 </span>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -674,10 +674,10 @@ export function UnifiedHomeDashboard({
                 </h3>
               </div>
               {isLoadingStatements ? (
-                <div className="space-y-2.5 py-1">
+                <div className="space-y-2.5 py-1 w-full">
                   <div className="h-4 w-full animate-pulse rounded bg-muted" />
-                  <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
-                  <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-5/6 mx-auto animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-2/3 mx-auto animate-pulse rounded bg-muted" />
                 </div>
               ) : (
                 <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
@@ -693,50 +693,43 @@ export function UnifiedHomeDashboard({
           <button
             type="button"
             onClick={() => setActiveTab('ched-monitoring')}
-            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="flex items-center justify-between gap-2 w-full">
-              <span className="text-xs font-medium text-muted-foreground">Active Programs</span>
-              <Badge variant="outline" className="text-[11px] font-medium px-2 py-0 bg-muted/40">
-                Catalog
-              </Badge>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
-                {executivePulse.totalPrograms}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </div>
-            <span className="text-xs text-muted-foreground">Across {campuses.length || 8} Campuses</span>
+            <span className="text-xs font-medium text-muted-foreground">Active Programs</span>
+            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+              {executivePulse.totalPrograms}
+            </span>
+            <Badge variant="outline" className="text-[11px] font-medium px-2.5 py-0 bg-background/80">
+              Catalog
+            </Badge>
+            <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground">
+              Across {campuses.length || 8} Campuses
+              <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('ched-monitoring')}
-            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="flex items-center justify-between gap-2 w-full">
-              <span className="text-xs font-medium text-muted-foreground">COPC Compliance</span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  executivePulse.copcRate >= 80
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : executivePulse.copcRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {executivePulse.copcRate >= 80 ? 'On Track' : executivePulse.copcRate >= 50 ? 'Monitor' : 'Action'}
-              </Badge>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
-                {executivePulse.copcRate}%
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </div>
+            <span className="text-xs font-medium text-muted-foreground">COPC Compliance</span>
+            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+              {executivePulse.copcRate}%
+            </span>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                executivePulse.copcRate >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : executivePulse.copcRate >= 50
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {executivePulse.copcRate >= 80 ? 'On Track' : executivePulse.copcRate >= 50 ? 'Monitor' : 'Action'}
+            </Badge>
             <div className="space-y-1.5 w-full">
               <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
                 <div
@@ -752,8 +745,9 @@ export function UnifiedHomeDashboard({
                 />
                 <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
               </div>
-              <span className="text-xs text-muted-foreground font-data tabular-nums block">
+              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground font-data tabular-nums">
                 {executivePulse.copcCount} of {executivePulse.totalPrograms} certified
+                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
               </span>
             </div>
           </button>
@@ -761,34 +755,29 @@ export function UnifiedHomeDashboard({
           <button
             type="button"
             onClick={() => setActiveTab('aaccup')}
-            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="flex items-center justify-between gap-2 w-full">
-              <span className="text-xs font-medium text-muted-foreground">AACCUP Accredited</span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  executivePulse.accreditedRate >= 80
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : executivePulse.accreditedRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {executivePulse.accreditedRate >= 80
-                  ? 'On Track'
+            <span className="text-xs font-medium text-muted-foreground">AACCUP Accredited</span>
+            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+              {executivePulse.accreditedRate}%
+            </span>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                executivePulse.accreditedRate >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                   : executivePulse.accreditedRate >= 50
-                    ? 'Monitor'
-                    : 'Action'}
-              </Badge>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
-                {executivePulse.accreditedRate}%
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </div>
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {executivePulse.accreditedRate >= 80
+                ? 'On Track'
+                : executivePulse.accreditedRate >= 50
+                  ? 'Monitor'
+                  : 'Action'}
+            </Badge>
             <div className="space-y-1.5 w-full">
               <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
                 <div
@@ -804,8 +793,9 @@ export function UnifiedHomeDashboard({
                 />
                 <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
               </div>
-              <span className="text-xs text-muted-foreground font-data tabular-nums block">
+              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground font-data tabular-nums">
                 {executivePulse.accreditedCount} of {executivePulse.accreditableProgramCount} eligible
+                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
               </span>
             </div>
           </button>
@@ -813,23 +803,18 @@ export function UnifiedHomeDashboard({
           <button
             type="button"
             onClick={() => setActiveTab('suc-levelling')}
-            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="flex items-center justify-between gap-2 w-full">
-              <span className="text-xs font-medium text-muted-foreground">SUC Levelling</span>
-              <Badge
-                variant="outline"
-                className="text-[11px] font-data font-medium px-2 py-0 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-              >
-                {executivePulse.sucScore.toFixed(1)} pts
-              </Badge>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
-                {executivePulse.sucLevel}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </div>
+            <span className="text-xs font-medium text-muted-foreground">SUC Levelling</span>
+            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+              {executivePulse.sucLevel}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-data font-medium px-2.5 py-0 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+            >
+              {executivePulse.sucScore.toFixed(1)} pts
+            </Badge>
             <div className="space-y-1.5 w-full">
               <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                 <div
@@ -837,41 +822,39 @@ export function UnifiedHomeDashboard({
                   style={{ width: `${Math.min(100, Math.max(0, executivePulse.sucScore))}%` }}
                 />
               </div>
-              <span className="text-xs text-muted-foreground block">DBM-CHED classification</span>
+              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                DBM-CHED classification
+                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+              </span>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('eoms')}
-            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="flex items-center justify-between gap-2 w-full">
-              <span className="text-xs font-medium text-muted-foreground">CAR Resolution</span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  executivePulse.carResolutionRate >= 80
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : executivePulse.carResolutionRate >= 50
-                      ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {executivePulse.carResolutionRate >= 80
-                  ? 'On Track'
+            <span className="text-xs font-medium text-muted-foreground">CAR Resolution</span>
+            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+              {executivePulse.carResolutionRate}%
+            </span>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                executivePulse.carResolutionRate >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                   : executivePulse.carResolutionRate >= 50
-                    ? 'Monitor'
-                    : 'Action'}
-              </Badge>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-display text-2xl font-bold tabular-nums text-foreground">
-                {executivePulse.carResolutionRate}%
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </div>
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {executivePulse.carResolutionRate >= 80
+                ? 'On Track'
+                : executivePulse.carResolutionRate >= 50
+                  ? 'Monitor'
+                  : 'Action'}
+            </Badge>
             <div className="space-y-1.5 w-full">
               <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
                 <div
@@ -887,8 +870,9 @@ export function UnifiedHomeDashboard({
                 />
                 <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
               </div>
-              <span className="text-xs text-muted-foreground font-data tabular-nums block">
+              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground font-data tabular-nums">
                 {executivePulse.closedCars} of {executivePulse.totalCars} closed
+                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
               </span>
             </div>
           </button>
@@ -896,35 +880,31 @@ export function UnifiedHomeDashboard({
           <button
             type="button"
             onClick={() => setActiveTab('ched-monitoring')}
-            className="group text-left rounded-xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="flex items-center justify-between gap-2 w-full">
-              <span className="text-xs font-medium text-muted-foreground">CHED Warnings</span>
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-[11px] font-medium px-2 py-0',
-                  executivePulse.warningCount === 0
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {executivePulse.warningCount === 0 ? 'Clear' : 'Needs Review'}
-              </Badge>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <span
-                className={cn(
-                  'font-display text-2xl font-bold tabular-nums',
-                  executivePulse.warningCount === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive',
-                )}
-              >
-                {executivePulse.warningCount}
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </div>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">CHED Warnings</span>
+            <span
+              className={cn(
+                'font-display text-3xl font-bold tabular-nums',
+                executivePulse.warningCount === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive',
+              )}
+            >
+              {executivePulse.warningCount}
+            </span>
+            <Badge
+              variant="outline"
+              className={cn(
+                'text-[11px] font-medium px-2.5 py-0',
+                executivePulse.warningCount === 0
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                  : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
+              )}
+            >
+              {executivePulse.warningCount === 0 ? 'Clear' : 'Needs Review'}
+            </Badge>
+            <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground">
               {executivePulse.warningCount === 0 ? 'All enrollment logs clear' : 'Programs flagged for review'}
+              <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
             </span>
           </button>
         </div>
