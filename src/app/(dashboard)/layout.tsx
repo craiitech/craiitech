@@ -1133,6 +1133,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Sidebar variant="sidebar" collapsible="icon">
                 <SidebarHeader className="p-4">
                   <div className="relative flex flex-col items-center justify-center text-center p-4 rounded-xl bg-sidebar-accent/70 border border-sidebar-border shadow-sm group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:border-none transition-all overflow-hidden">
+                    <div className="w-full pb-2.5 mb-3 border-b border-sidebar-border/80 text-center group-data-[collapsible=icon]:hidden relative z-10">
+                      <p className="font-display text-xs font-semibold tracking-wide text-sidebar-foreground">
+                        RSU-UAQA Portal
+                      </p>
+                    </div>
                     <div className="relative z-10">
                       {displayAvatar ? (
                         <Avatar className="h-16 w-16 transition-all group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 border-2 border-sidebar-border shadow-sm">
