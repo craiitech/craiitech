@@ -1288,7 +1288,7 @@ export function ProgramAnalytics({
                 <CardHeader className="py-5 px-8 border-b flex flex-row items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-600" />
                   <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-800/60">
-                    Strategic Maturity Profile (3D)
+                    Strategic Maturity Profile
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-1 flex flex-col items-center justify-center p-8">
@@ -1335,7 +1335,7 @@ export function ProgramAnalytics({
                   <div className="flex items-center gap-2">
                     <Award className="h-4 w-4 text-emerald-600" />
                     <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-800/60">
-                      Accreditation Distribution (3D)
+                      Accreditation Distribution
                     </CardTitle>
                   </div>
                   <Tooltip>
@@ -1528,7 +1528,7 @@ export function ProgramAnalytics({
                 <CardHeader className="py-5 px-8 border-b flex flex-row items-center gap-2">
                   <CalendarDays className="h-4 w-4 text-emerald-600" />
                   <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-800/60">
-                    Institutional Survey Pipeline (3D)
+                    Institutional Survey Pipeline
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-10 flex-1">
@@ -1611,7 +1611,7 @@ export function ProgramAnalytics({
               <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl overflow-hidden bg-white dark:bg-slate-900">
                 <CardHeader className="bg-muted/5 border-b">
                   <CardTitle className="text-sm font-black uppercase text-indigo-700">
-                    Accreditation Excellence Velocity (3D)
+                    Accreditation Excellence Velocity
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-8">
@@ -1656,7 +1656,7 @@ export function ProgramAnalytics({
                 <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl flex flex-col bg-white dark:bg-slate-900">
                   <CardHeader className="pb-2 border-b bg-blue-50/30">
                     <CardTitle className="text-xs font-black uppercase flex items-center gap-2">
-                      <GraduationCap className="h-4 w-4 text-blue-600" /> Student Sex Distribution (3D)
+                      <GraduationCap className="h-4 w-4 text-blue-600" /> Student Sex Distribution
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-6 flex-1 flex flex-col items-center">
@@ -1711,7 +1711,7 @@ export function ProgramAnalytics({
                 <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl flex flex-col bg-white dark:bg-slate-900">
                   <CardHeader className="pb-2 border-b bg-emerald-50/30">
                     <CardTitle className="text-xs font-black uppercase flex items-center gap-2">
-                      <Briefcase className="h-4 w-4 text-emerald-600" /> System Registered User (3D)
+                      <Briefcase className="h-4 w-4 text-emerald-600" /> System Registered User
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-6 flex-1 flex flex-col items-center">
@@ -1765,7 +1765,7 @@ export function ProgramAnalytics({
                 <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl flex flex-col bg-white dark:bg-slate-900">
                   <CardHeader className="pb-2 border-b bg-purple-50/30">
                     <CardTitle className="text-xs font-black uppercase flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-purple-600" /> Graduation Audit (3D)
+                      <CheckCircle2 className="h-4 w-4 text-purple-600" /> Graduation Audit
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-6 flex-1 flex flex-col items-center">

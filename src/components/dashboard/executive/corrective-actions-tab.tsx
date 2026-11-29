@@ -375,7 +375,7 @@ export function CorrectiveActionsTab({ cars, allUnits, campuses, selectedYear }:
         {/* Status Donut */}
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
-            <CardTitle className="text-sm font-black uppercase tracking-wider">CAR Pipeline Status (3D)</CardTitle>
+            <CardTitle className="text-sm font-black uppercase tracking-wider">CAR Pipeline Status</CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Institutional corrective action pipeline health — red/orange = active backlog, green = closed
             </CardDescription>
@@ -450,7 +450,7 @@ export function CorrectiveActionsTab({ cars, allUnits, campuses, selectedYear }:
           {/* Nature Donut */}
           <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
             <CardHeader className="border-b bg-muted/20 pb-3">
-              <CardTitle className="text-sm font-black uppercase tracking-wider">NC vs OFI Split (3D)</CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-wider">NC vs OFI Split</CardTitle>
               <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 Non-Conformance (NC) items require mandatory closure; OFIs are improvement opportunities
               </CardDescription>
@@ -511,7 +511,7 @@ export function CorrectiveActionsTab({ cars, allUnits, campuses, selectedYear }:
           {/* Source Bar */}
           <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
             <CardHeader className="border-b bg-muted/20 pb-3">
-              <CardTitle className="text-sm font-black uppercase tracking-wider">CARs by Source (3D)</CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-wider">CARs by Source</CardTitle>
               <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 Root trigger of corrective actions — most from Audit Findings indicates strong IQA linkage
               </CardDescription>
@@ -567,9 +567,7 @@ export function CorrectiveActionsTab({ cars, allUnits, campuses, selectedYear }:
           <CardHeader className="border-b bg-muted/20 pb-3">
             <div className="flex items-start justify-between">
               <div>
-                <CardTitle className="text-sm font-black uppercase tracking-wider">
-                  Open CAR Aging Analysis (3D)
-                </CardTitle>
+                <CardTitle className="text-sm font-black uppercase tracking-wider">Open CAR Aging Analysis</CardTitle>
                 <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                   How long open CARs have been unresolved — the 90+ day bucket is a critical quality management red flag
                 </CardDescription>
@@ -628,7 +626,7 @@ export function CorrectiveActionsTab({ cars, allUnits, campuses, selectedYear }:
         {/* Top Units with Most Open CARs */}
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
-            <CardTitle className="text-sm font-black uppercase tracking-wider">Top Units by Open CARs (3D)</CardTitle>
+            <CardTitle className="text-sm font-black uppercase tracking-wider">Top Units by Open CARs</CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Units with highest unresolved corrective action workload — red bars indicate NC-dominated backlog
             </CardDescription>
@@ -684,7 +682,7 @@ export function CorrectiveActionsTab({ cars, allUnits, campuses, selectedYear }:
       <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
         <CardHeader className="border-b bg-muted/20 pb-3">
           <CardTitle className="text-sm font-black uppercase tracking-wider">
-            Monthly CAR Trend (3D) — AY {selectedYear}
+            Monthly CAR Trend — AY {selectedYear}
           </CardTitle>
           <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
             CARs created vs CARs closed per month — a widening gap (red above green) signals the system is falling
@@ -732,9 +730,7 @@ export function CorrectiveActionsTab({ cars, allUnits, campuses, selectedYear }:
       {/* CAR by Campus */}
       <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
         <CardHeader className="border-b bg-muted/20 pb-3">
-          <CardTitle className="text-sm font-black uppercase tracking-wider">
-            Corrective Actions by Campus (3D Stacked)
-          </CardTitle>
+          <CardTitle className="text-sm font-black uppercase tracking-wider">Corrective Actions by Campus</CardTitle>
           <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
             All-time CAR status breakdown per campus — identifies which sites need stronger quality management support
           </CardDescription>

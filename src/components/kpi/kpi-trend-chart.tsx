@@ -63,7 +63,7 @@ export function KpiTrendChart({ title, description, data, target, isLoading, hei
       <Chart3DDefs idPrefix="kpitrend3d" />
 
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-black uppercase tracking-tight">{title} (3D)</CardTitle>
+        <CardTitle className="text-sm font-black uppercase tracking-tight">{title}</CardTitle>
         {description && <CardDescription className="text-[10px] font-bold">{description}</CardDescription>}
       </CardHeader>
       <CardContent>

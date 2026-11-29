@@ -542,7 +542,7 @@ export function CommunicationAnalytics({ communications, units = [], campuses = 
               className="h-7 px-3 text-[10px] font-black uppercase rounded-lg border-indigo-300 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 flex items-center gap-1.5"
             >
               {isPlayingTimeline ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-              {isPlayingTimeline ? 'Pause 4D Flow' : 'Play 4D Flow'}
+              {isPlayingTimeline ? 'Pause' : 'Replay Timeline'}
             </Button>
             {timelineMonthIndex !== null && (
               <Button

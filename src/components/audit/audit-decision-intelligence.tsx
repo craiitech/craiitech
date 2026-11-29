@@ -692,7 +692,7 @@ export function IqaDecisionIntelligence({
             <CardHeader className="border-b bg-muted/20 pb-3">
               <CardTitle className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
                 <PieChartIcon className="h-4 w-4 text-primary" />
-                Finding Distribution (3D)
+                Finding Distribution
               </CardTitle>
               <CardDescription className="text-[10px] font-bold text-slate-400">
                 Compliance vs Opportunities for Improvement vs Non-Conformance
@@ -908,7 +908,7 @@ export function IqaDecisionIntelligence({
             <CardHeader className="border-b bg-muted/20 pb-3">
               <CardTitle className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
                 <FileSearch className="h-4 w-4 text-primary" />
-                ISO Clause Risk Map (3D)
+                ISO Clause Risk Map
               </CardTitle>
               <CardDescription className="text-[10px] font-bold text-slate-400">
                 Clauses with highest NC density — risk index = (NC×3 + OFI×1) / total

@@ -598,7 +598,7 @@ export function UnitSubmissionsView({
                 <PieIcon className="h-20 w-20" />
               </div>
               <span className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-6">
-                Unit Verified Maturity (3D)
+                Unit Verified Maturity
               </span>
               <ChartContainer config={{}} className="h-[180px] w-[180px]">
                 <ResponsiveContainer>

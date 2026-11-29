@@ -246,7 +246,7 @@ export function RiskOpportunityTab({ risks, allUnits, campuses, selectedYear }: 
         {/* Risk Rating Donut */}
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
-            <CardTitle className="text-sm font-black uppercase tracking-wider">Risk Rating Distribution (3D)</CardTitle>
+            <CardTitle className="text-sm font-black uppercase tracking-wider">Risk Rating Distribution</CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Open risks grouped by pre-treatment severity — red/orange segments require immediate executive attention
             </CardDescription>
@@ -299,7 +299,7 @@ export function RiskOpportunityTab({ risks, allUnits, campuses, selectedYear }: 
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
             <CardTitle className="text-sm font-black uppercase tracking-wider">
-              Risks vs Opportunities by Status (3D)
+              Risks vs Opportunities by Status
             </CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Compares the treatment pipeline for threats and opportunities side-by-side
@@ -352,7 +352,7 @@ export function RiskOpportunityTab({ risks, allUnits, campuses, selectedYear }: 
       <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
         <CardHeader className="border-b bg-muted/20 pb-3">
           <CardTitle className="text-sm font-black uppercase tracking-wider">
-            ISO 31000 Risk Heat Map (3D Elevation) — Likelihood × Consequence
+            ISO 31000 Risk Heat Map — Likelihood × Consequence
           </CardTitle>
           <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
             Each cell shows the number of open risks at that likelihood-consequence intersection. Darker red = higher
@@ -436,9 +436,7 @@ export function RiskOpportunityTab({ risks, allUnits, campuses, selectedYear }: 
         {/* Top Risky Units */}
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
-            <CardTitle className="text-sm font-black uppercase tracking-wider">
-              Top Units by Open Risk Count (3D)
-            </CardTitle>
+            <CardTitle className="text-sm font-black uppercase tracking-wider">Top Units by Open Risk Count</CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Units with the most unresolved risks — red bars indicate units with critical/high-rated risks
             </CardDescription>
@@ -482,7 +480,7 @@ export function RiskOpportunityTab({ risks, allUnits, campuses, selectedYear }: 
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
             <CardTitle className="text-sm font-black uppercase tracking-wider">
-              Risk Reduction: Pre vs Post Treatment (3D)
+              Risk Reduction: Pre vs Post Treatment
             </CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Average risk magnitude before and after treatment by campus — a lower post-treatment bar means treatments
@@ -545,9 +543,7 @@ export function RiskOpportunityTab({ risks, allUnits, campuses, selectedYear }: 
       {/* Risk by Campus Stacked */}
       <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
         <CardHeader className="border-b bg-muted/20 pb-3">
-          <CardTitle className="text-sm font-black uppercase tracking-wider">
-            Risk Treatment Status by Campus (3D Stacked)
-          </CardTitle>
+          <CardTitle className="text-sm font-black uppercase tracking-wider">Risk Treatment Status by Campus</CardTitle>
           <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
             Compares campus-level risk management performance — more green (Closed) = better quality control
           </CardDescription>

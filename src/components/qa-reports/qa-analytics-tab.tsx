@@ -773,7 +773,7 @@ export function QaAnalyticsTab() {
           <CardHeader className="bg-muted/10 border-b py-4">
             <div className="flex items-center gap-2">
               <Activity className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-black uppercase tracking-tight">CAR Lifecycle Profile (3D)</CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-tight">CAR Lifecycle Profile</CardTitle>
             </div>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Full pipeline distribution — red/orange = active, blue = verification, green = closed
@@ -872,7 +872,7 @@ export function QaAnalyticsTab() {
             <CardHeader className="bg-muted/10 border-b py-3">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-primary" />
-                <CardTitle className="text-sm font-black uppercase tracking-tight">NC vs OFI Split (3D)</CardTitle>
+                <CardTitle className="text-sm font-black uppercase tracking-tight">NC vs OFI Split</CardTitle>
               </div>
               <CardDescription className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
                 Non-Conformance (NC) = mandatory closure; OFI = improvement opportunity
@@ -940,7 +940,7 @@ export function QaAnalyticsTab() {
             <CardHeader className="bg-muted/10 border-b py-3">
               <div className="flex items-center gap-2">
                 <Search className="h-4 w-4 text-primary" />
-                <CardTitle className="text-sm font-black uppercase tracking-tight">CARs by Source (3D)</CardTitle>
+                <CardTitle className="text-sm font-black uppercase tracking-tight">CARs by Source</CardTitle>
               </div>
               <CardDescription className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
                 Root trigger — Audit Findings dominance signals strong IQA linkage
@@ -1011,9 +1011,7 @@ export function QaAnalyticsTab() {
               <div>
                 <div className="flex items-center gap-2">
                   <Clock className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-sm font-black uppercase tracking-tight">
-                    Open CAR Aging Analysis (3D)
-                  </CardTitle>
+                  <CardTitle className="text-sm font-black uppercase tracking-tight">Open CAR Aging Analysis</CardTitle>
                 </div>
                 <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">
                   Days since CAR was opened — 90+ day bucket is a critical quality management red flag
@@ -1086,7 +1084,7 @@ export function QaAnalyticsTab() {
           <CardHeader className="bg-muted/10 border-b py-4">
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-black uppercase tracking-tight">Top Units by Open CARs (3D)</CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-tight">Top Units by Open CARs</CardTitle>
             </div>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Units with highest unresolved workload — red bars = NC-dominated backlog
@@ -1152,7 +1150,7 @@ export function QaAnalyticsTab() {
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-indigo-600" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Monthly CAR Trend (3D Depth) — {selectedYear === 'all' ? 'All Years' : `AY ${selectedYear}`}
+                Monthly CAR Trend — {selectedYear === 'all' ? 'All Years' : `AY ${selectedYear}`}
               </CardTitle>
             </div>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -1251,7 +1249,7 @@ export function QaAnalyticsTab() {
             <div className="flex items-center gap-2">
               <Eye className="h-5 w-5 text-primary" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Corrective Actions by Campus (3D)
+                Corrective Actions by Campus
               </CardTitle>
             </div>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -1362,7 +1360,7 @@ export function QaAnalyticsTab() {
             <div className="flex items-center gap-2">
               <ListTodo className="h-5 w-5 text-indigo-600" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                MR Decision Trends by Review Year (3D)
+                MR Decision Trends by Review Year
               </CardTitle>
             </div>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">

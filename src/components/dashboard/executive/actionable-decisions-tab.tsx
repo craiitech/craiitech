@@ -891,7 +891,7 @@ export function ActionableDecisionsTab({
           <CardHeader className="border-b bg-muted/20 pb-3">
             <CardTitle className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
-              Institutional Quality Trend (3D Curves) — AY {selectedYear}
+              Institutional Quality Trend — AY {selectedYear}
             </CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Actual quarterly progression of key quality KPIs derived from submission, audit, and risk timestamps

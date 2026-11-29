@@ -21,7 +21,7 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from '@/firebase/firestore-wrapper';
 import type { Campus } from '@/lib/types';
 import { ChartContainer, ChartTooltipContent } from '../ui/chart';
-import { Info, Zap, Target, Activity, Timer, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Activity, Timer, ShieldCheck } from 'lucide-react';
 import { submissionTypes } from '@/lib/constants';
 
 import { Chart3DDefs, RenderBar3DLabel, RenderPie3DLabel } from '@/components/ui/chart-3d-defs';
@@ -36,9 +36,9 @@ interface SubmissionAnalyticsProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  approved: '#10b981',
-  submitted: '#6366f1',
-  rejected: '#f43f5e',
+  approved: '#1B6535',
+  submitted: '#3b5b8c',
+  rejected: '#c2414b',
 };
 
 const STATUS_GRADIENTS: Record<string, string> = {
@@ -48,12 +48,12 @@ const STATUS_GRADIENTS: Record<string, string> = {
 };
 
 const REPORT_TYPE_COLORS: Record<string, string> = {
-  'Operational Plan': '#6366f1',
-  'Quality Objectives Monitoring': '#3b82f6',
-  'Risk and Opportunity Registry': '#f59e0b',
-  'Risk and Opportunity Action Plan': '#8b5cf6',
-  'Needs and Expectation of Interested Parties': '#06b6d4',
-  'SWOT Analysis': '#10b981',
+  'Operational Plan': '#3b5b8c',
+  'Quality Objectives Monitoring': '#3a7ca5',
+  'Risk and Opportunity Registry': '#c99316',
+  'Risk and Opportunity Action Plan': '#5c6784',
+  'Needs and Expectation of Interested Parties': '#2a827d',
+  'SWOT Analysis': '#1B6535',
 };
 
 export function SubmissionAnalytics({
@@ -201,15 +201,13 @@ export function SubmissionAnalytics({
       <Chart3DDefs idPrefix="sub3d" />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="shadow-sm border-border rounded-xl overflow-hidden flex flex-col bg-card">
-          <CardHeader className="bg-muted/10 border-b py-4">
-            <CardTitle className="text-sm font-black uppercase tracking-tight">Lifecycle Status</CardTitle>
-            <CardDescription className="text-[10px] font-bold uppercase tracking-widest">
-              Workflow distribution for AY {selectedYear}.
-            </CardDescription>
+        <Card className="flex flex-col">
+          <CardHeader className="border-b border-border py-4">
+            <CardTitle>Lifecycle Status</CardTitle>
+            <CardDescription>Workflow distribution for AY {selectedYear}.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6 flex-1 flex items-center justify-center">
-            <ChartContainer config={{}} className="h-[250px] w-full">
+            <ChartContainer config={{}} className="h-[240px] w-full">
               <ResponsiveContainer>
                 <PieChart>
                   <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
@@ -221,15 +219,14 @@ export function SubmissionAnalytics({
                     cy="50%"
                     innerRadius={55}
                     outerRadius={85}
-                    paddingAngle={5}
+                    paddingAngle={4}
                     label={RenderPie3DLabel}
                     labelLine={false}
                   >
                     {submissionStatusData.map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={STATUS_GRADIENTS[entry.statusId] || STATUS_COLORS[entry.statusId] || '#cccccc'}
-                        filter="url(#sub3d-soft-depth)"
+                        fill={STATUS_COLORS[entry.statusId] || STATUS_GRADIENTS[entry.statusId] || '#94a3b8'}
                       />
                     ))}
                   </Pie>
@@ -237,32 +234,22 @@ export function SubmissionAnalytics({
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="bg-muted/5 border-t py-3 px-6">
-            <div className="flex items-start gap-3">
-              <Info className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-                <strong>Lifecycle Status Interpretation:</strong> This distribution classifies documents across
-                verification stages (Approved, Submitted, or Rejected). A predominant green sector reflects compliance
-                clearance across units, whereas swelling amber or red slices indicate review bottlenecks or substantive
-                compliance deficits requiring targeted desk intervention.
-              </p>
-            </div>
+          <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
+            Total logged in AY {selectedYear}: {yearSubmissions.length.toLocaleString()}
           </CardFooter>
         </Card>
 
         {/* First-Time-Right Verification Score */}
-        <Card className="shadow-sm border-border rounded-xl overflow-hidden flex flex-col bg-card">
-          <CardHeader className="bg-primary/5 border-b py-4">
+        <Card className="flex flex-col">
+          <CardHeader className="border-b border-border py-4">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
-              <CardTitle className="text-sm font-black uppercase tracking-tight">First-Time-Right Accuracy</CardTitle>
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              <CardTitle>First-Time-Right Accuracy</CardTitle>
             </div>
-            <CardDescription className="text-[10px]">
-              Percentage of approved documents that required zero corrections.
-            </CardDescription>
+            <CardDescription>Approved submissions completed with zero revisions.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6 flex-1 flex items-center justify-center">
-            <ChartContainer config={{}} className="h-[250px] w-full">
+            <ChartContainer config={{}} className="h-[240px] w-full">
               <ResponsiveContainer>
                 <PieChart>
                   <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
@@ -270,199 +257,137 @@ export function SubmissionAnalytics({
                     data={accuracyScoreData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={42}
+                    innerRadius={44}
                     outerRadius={76}
                     dataKey="value"
                     label={RenderPie3DLabel}
                     labelLine={false}
                   >
                     {accuracyScoreData.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={entry.name === 'First-Time-Right' ? 'url(#sub3d-grad-emerald)' : 'url(#sub3d-grad-sky)'}
-                        filter="url(#sub3d-soft-depth)"
-                      />
+                      <Cell key={`cell-${index}`} fill={entry.name === 'First-Time-Right' ? '#1B6535' : '#3a7ca5'} />
                     ))}
                   </Pie>
-                  <Legend
-                    verticalAlign="bottom"
-                    height={36}
-                    wrapperStyle={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase' }}
-                  />
+                  <Legend verticalAlign="bottom" height={32} wrapperStyle={{ fontSize: '11px', fontWeight: 500 }} />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="bg-muted/5 border-t py-3 px-6">
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-                <strong>First-Time-Right Interpretation:</strong> This efficiency metric measures the proportion of
-                submissions accepted without requiring rework or corrective edits. A high ratio indicates that
-                submitting departments understand compliance templates and rubric requirements, dramatically curtailing
-                administrative back-and-forth and shortening review turnaround times.
-              </p>
-            </div>
+          <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
+            First-submission approvals vs. corrected revisions.
           </CardFooter>
         </Card>
 
-        <Card className="shadow-sm border-border rounded-xl overflow-hidden flex flex-col bg-card">
-          <CardHeader className="bg-muted/10 border-b py-4">
-            <CardTitle className="text-sm font-black uppercase tracking-tight">Contribution Volume</CardTitle>
-            <CardDescription className="text-[10px] font-bold uppercase tracking-widest">
-              Total revision count logged.
-            </CardDescription>
+        <Card className="flex flex-col">
+          <CardHeader className="border-b border-border py-4">
+            <CardTitle>Contribution Volume</CardTitle>
+            <CardDescription>Submissions grouped by campus or unit.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6 flex-1">
-            <ChartContainer config={{}} className="h-[250px] w-full">
+            <ChartContainer config={{}} className="h-[240px] w-full">
               <ResponsiveContainer>
                 <BarChart
                   data={submissionsByHierarchyData}
                   layout="vertical"
-                  margin={{ top: 5, right: 35, left: 10, bottom: 5 }}
+                  margin={{ top: 5, right: 36, left: 10, bottom: 5 }}
                 >
                   <XAxis type="number" hide />
                   <YAxis
                     dataKey="name"
                     type="category"
                     width={100}
-                    tick={{ fontSize: 9, fontWeight: 700 }}
+                    tick={{ fontSize: 11, fontWeight: 500, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <RechartsTooltip content={<ChartTooltipContent />} />
-                  <Bar
-                    dataKey="total"
-                    fill="url(#sub3d-grad-indigo)"
-                    radius={[0, 6, 6, 0]}
-                    filter="url(#sub3d-soft-depth)"
-                  >
+                  <Bar dataKey="total" fill="#3b5b8c" radius={[0, 4, 4, 0]}>
                     <LabelList content={<RenderBar3DLabel />} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="bg-muted/5 border-t py-3 px-6">
-            <div className="flex items-start gap-3">
-              <Info className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-                <strong>Volume By Level Interpretation:</strong> This chart quantifies documentation throughput
-                generated across organizational tiers. Significant volume disparities identify whether governance
-                workload is evenly distributed across colleges and units, or if specific administrative units bear
-                disproportionate documentation obligations.
-              </p>
-            </div>
+          <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
+            Across {submissionsByHierarchyData.length} organizational units/campuses.
           </CardFooter>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="shadow-sm border-border rounded-xl overflow-hidden flex flex-col bg-card">
-          <CardHeader className="bg-primary/5 border-b py-4">
+        <Card className="flex flex-col">
+          <CardHeader className="border-b border-border py-4">
             <div className="flex items-center gap-2">
-              <Timer className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Institutional Review Efficiency
-              </CardTitle>
+              <Timer className="h-4 w-4 text-primary" />
+              <CardTitle>Institutional Review Efficiency</CardTitle>
             </div>
-            <CardDescription className="text-[10px]">
-              Volume of submissions reaching approval on first try vs corrected revisions.
-            </CardDescription>
+            <CardDescription>Initial approvals compared with corrected revision cycles.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6 flex-1">
-            <ChartContainer config={{}} className="h-[300px] w-full">
+            <ChartContainer config={{}} className="h-[290px] w-full">
               <ResponsiveContainer>
-                <BarChart data={efficiencyData} margin={{ top: 25, right: 30, left: 10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.15} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fontWeight: 'bold' }} axisLine={false} tickLine={false} />
+                <BarChart data={efficiencyData} margin={{ top: 24, right: 24, left: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.22} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
                     allowDecimals={false}
-                    tick={{ fontSize: 10, fontWeight: 'bold' }}
+                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
                   />
                   <RechartsTooltip content={<ChartTooltipContent />} />
-                  <Bar
-                    dataKey="count"
-                    fill="url(#sub3d-grad-sky)"
-                    radius={[6, 6, 0, 0]}
-                    barSize={44}
-                    filter="url(#sub3d-soft-depth)"
-                  >
+                  <Bar dataKey="count" fill="#3a7ca5" radius={[4, 4, 0, 0]} barSize={40}>
                     <LabelList content={<RenderBar3DLabel />} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="bg-muted/5 border-t py-3 px-6">
-            <div className="flex items-start gap-3">
-              <Timer className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-                <strong>Review Efficiency Interpretation:</strong> This chart contrasts submissions approved immediately
-                on first submission against those requiring iterative cycles of revision. A higher volume of
-                first-iteration approvals confirms institutional clarity in quality standards and reduces administrative
-                review backlogs across evaluators.
-              </p>
-            </div>
+          <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
+            Counts grouped by revision index (Rev 00, Rev 01, Rev 02+).
           </CardFooter>
         </Card>
 
-        <Card className="shadow-sm border-border rounded-xl overflow-hidden flex flex-col bg-card">
-          <CardHeader className="bg-muted/10 border-b py-4">
-            <CardTitle className="text-sm font-black uppercase tracking-tight">Distribution by Document Type</CardTitle>
-            <CardDescription className="text-[10px] font-bold uppercase tracking-widest">
-              Aggregate count across all cycles.
-            </CardDescription>
+        <Card className="flex flex-col">
+          <CardHeader className="border-b border-border py-4">
+            <CardTitle>Distribution by Document Type</CardTitle>
+            <CardDescription>Aggregate count across all cycles in AY {selectedYear}.</CardDescription>
           </CardHeader>
-          <CardContent className="pt-10 flex-1">
-            <ChartContainer config={{}} className="h-[300px] w-full">
+          <CardContent className="pt-6 flex-1">
+            <ChartContainer config={{}} className="h-[290px] w-full">
               <ResponsiveContainer>
                 <BarChart
                   data={submissionsByReportTypeData}
                   layout="vertical"
-                  margin={{ left: 20, right: 40, bottom: 20 }}
+                  margin={{ left: 20, right: 40, bottom: 16 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} opacity={0.15} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} strokeOpacity={0.22} />
                   <XAxis type="number" hide />
                   <YAxis
                     dataKey="name"
                     type="category"
                     width={140}
-                    tick={{ fontSize: 9, fontWeight: 700 }}
+                    tick={{ fontSize: 11, fontWeight: 500, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <RechartsTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="total" radius={[0, 6, 6, 0]} filter="url(#sub3d-soft-depth)">
+                  <Bar dataKey="total" radius={[0, 4, 4, 0]}>
                     <LabelList content={<RenderBar3DLabel />} />
                     {submissionsByReportTypeData.map((entry, index) => (
-                      <Cell
-                        key={`rep-${index}`}
-                        fill={
-                          REPORT_TYPE_COLORS[entry.name]
-                            ? `url(#sub3d-grad-${REPORT_TYPE_COLORS[entry.name] === '#6366f1' ? 'indigo' : REPORT_TYPE_COLORS[entry.name] === '#3b82f6' ? 'sky' : REPORT_TYPE_COLORS[entry.name] === '#f59e0b' ? 'amber' : REPORT_TYPE_COLORS[entry.name] === '#8b5cf6' ? 'violet' : REPORT_TYPE_COLORS[entry.name] === '#06b6d4' ? 'cyan' : 'emerald'})`
-                            : '#6366f1'
-                        }
-                      />
+                      <Cell key={`rep-${index}`} fill={REPORT_TYPE_COLORS[entry.name] || '#3b5b8c'} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="bg-muted/5 border-t py-3 px-6">
-            <div className="flex items-start gap-3">
-              <Info className="h-4 w-4 text-violet-600 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-                <strong>Document Type Interpretation:</strong> This horizontal breakdown visualizes portfolio
-                distribution across statutory ISO 21001 requirements. A healthy balance across Operational Plans, Risk
-                Registries, Opportunity Action Plans, and SWOT analyses demonstrates holistic institutional compliance,
-                while deficiencies in any single category point to procedural gaps that must be corrected before formal
-                external surveillance audits.
-              </p>
-            </div>
+          <CardFooter className="border-t border-border py-3 px-6 text-xs text-muted-foreground font-data tabular-nums">
+            Covers all {submissionsByReportTypeData.length} statutory EOMS document types.
           </CardFooter>
         </Card>
       </div>

@@ -730,7 +730,7 @@ export function ExecutiveRiskIntelligence({ risks, allUnits, campuses, selectedY
           <CardHeader className="border-b bg-muted/20 pb-3">
             <CardTitle className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
               <Building2 className="h-4 w-4 text-primary" />
-              Campus Risk Profile Comparison (3D)
+              Campus Risk Profile Comparison
             </CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Side-by-side risk posture across campuses — treatment rate, critical load, and magnitude reduction

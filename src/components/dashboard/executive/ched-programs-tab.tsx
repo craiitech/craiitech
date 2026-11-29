@@ -258,7 +258,7 @@ export function ChedProgramsTab({ academicPrograms, allCompliances, campuses, se
         {/* COPC Status Donut */}
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
-            <CardTitle className="text-sm font-black uppercase tracking-wider">COPC Compliance Status (3D)</CardTitle>
+            <CardTitle className="text-sm font-black uppercase tracking-wider">COPC Compliance Status</CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               CHED Certificate of Program Compliance distribution across all active programs
             </CardDescription>
@@ -315,7 +315,7 @@ export function ChedProgramsTab({ academicPrograms, allCompliances, campuses, se
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
             <CardTitle className="text-sm font-black uppercase tracking-wider">
-              Programs by Level & COPC Status (3D)
+              Programs by Level & COPC Status
             </CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Compliance gaps by academic level — identifies which tier needs most attention
@@ -361,9 +361,7 @@ export function ChedProgramsTab({ academicPrograms, allCompliances, campuses, se
       {/* Row 2: Campus Stacked Bar */}
       <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
         <CardHeader className="border-b bg-muted/20 pb-3">
-          <CardTitle className="text-sm font-black uppercase tracking-wider">
-            COPC Status by Campus (3D Stacked)
-          </CardTitle>
+          <CardTitle className="text-sm font-black uppercase tracking-wider">COPC Status by Campus</CardTitle>
           <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
             Identifies which campuses have the highest CHED compliance risk exposure — sorted by non-compliance count
           </CardDescription>
@@ -479,7 +477,7 @@ export function ChedProgramsTab({ academicPrograms, allCompliances, campuses, se
         <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl bg-white dark:bg-slate-900 border-primary/10">
           <CardHeader className="border-b bg-muted/20 pb-3">
             <CardTitle className="text-sm font-black uppercase tracking-wider">
-              Board Exam Performance vs National (3D)
+              Board Exam Performance vs National
             </CardTitle>
             <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
               First takers pass rate compared to the national passing rate — programs below national average flagged red

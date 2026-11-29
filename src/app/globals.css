@@ -30,10 +30,10 @@
     --ring: 142 72% 29%;
     --radius: 0.625rem;
     --chart-1: 142 72% 29%;
-    --chart-2: 45 93% 47%;
-    --chart-3: 288 80% 70%;
-    --chart-4: 262 70% 80%;
-    --chart-5: 333 80% 85%;
+    --chart-2: 215 45% 42%;
+    --chart-3: 42 84% 45%;
+    --chart-4: 174 52% 36%;
+    --chart-5: 354 65% 48%;
     --sidebar-background: 220 13% 16%; /* Dark Gray */
     --sidebar-foreground: 220 14% 94%;
     --sidebar-primary: 142 72% 29%;
@@ -64,11 +64,11 @@
     --border: 217 33% 17%;
     --input: 217 33% 17%;
     --ring: 142 72% 29%;
-    --chart-1: 142 72% 29%;
-    --chart-2: 45 93% 47%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --chart-1: 142 62% 45%;
+    --chart-2: 215 58% 60%;
+    --chart-3: 42 85% 58%;
+    --chart-4: 174 52% 48%;
+    --chart-5: 354 70% 60%;
     --sidebar-background: 220 13% 14%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 142 72% 29%;
@@ -164,6 +164,17 @@
   samp {
     font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  .recharts-cartesian-axis-tick-value {
+    font-family:
+      var(--font-data),
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
   }
 
   ::-webkit-scrollbar {
@@ -617,93 +628,7 @@
   }
 }
 
-/* Center informational card content while leaving interactive/form cards untouched. */
-[data-card]:not(
-    :has(
-      form,
-      table,
-      input,
-      textarea,
-      select,
-      button,
-      canvas,
-      [contenteditable='true'],
-      [role='combobox'],
-      [role='table'],
-      [role='tablist']
-    )
-  )
-  > [data-card-header],
-[data-card]:not(
-    :has(
-      form,
-      table,
-      input,
-      textarea,
-      select,
-      button,
-      canvas,
-      [contenteditable='true'],
-      [role='combobox'],
-      [role='table'],
-      [role='tablist']
-    )
-  )
-  > [data-card-content],
-[data-card]:not(
-    :has(
-      form,
-      table,
-      input,
-      textarea,
-      select,
-      button,
-      canvas,
-      [contenteditable='true'],
-      [role='combobox'],
-      [role='table'],
-      [role='tablist']
-    )
-  )
-  > [data-card-footer] {
-  text-align: center;
-}
-
-[data-card]:not(
-    :has(
-      form,
-      table,
-      input,
-      textarea,
-      select,
-      button,
-      canvas,
-      [contenteditable='true'],
-      [role='combobox'],
-      [role='table'],
-      [role='tablist']
-    )
-  )
-  > [data-card-header],
-[data-card]:not(
-    :has(
-      form,
-      table,
-      input,
-      textarea,
-      select,
-      button,
-      canvas,
-      [contenteditable='true'],
-      [role='combobox'],
-      [role='table'],
-      [role='tablist']
-    )
-  )
-  > [data-card-footer] {
-  align-items: center;
-  justify-content: center;
-}
+/* Keep all cards consistently left-aligned; typography polish follows below */
 
 /* Human-crafted typography polish: soften heavy AI-style weights & wide letter-spacing */
 .font-black,

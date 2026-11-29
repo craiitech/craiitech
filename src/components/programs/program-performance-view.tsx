@@ -340,7 +340,7 @@ export function ProgramPerformanceView({
           </div>
           <CardHeader className="bg-muted/10 border-b">
             <CardTitle className="text-sm font-black uppercase tracking-widest text-primary">
-              Strategic Maturity Index (3D)
+              Strategic Maturity Index
             </CardTitle>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col items-center justify-center pt-8">
@@ -502,9 +502,7 @@ export function ProgramPerformanceView({
           <CardHeader className="bg-muted/10 border-b py-4">
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Enrollment Velocity Trend (3D)
-              </CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-tight">Enrollment Velocity Trend</CardTitle>
             </div>
             <CardDescription className="text-xs">
               Headcount distribution across Year Levels for AY {selectedYear}.
@@ -562,9 +560,7 @@ export function ProgramPerformanceView({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl overflow-hidden flex flex-col bg-white dark:bg-slate-900">
             <CardHeader className="p-4 bg-muted/10 border-b">
-              <CardTitle className="text-[10px] font-black uppercase text-center">
-                Faculty Maturity Profile (3D)
-              </CardTitle>
+              <CardTitle className="text-[10px] font-black uppercase text-center">Faculty Maturity Profile</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col items-center justify-center p-6">
               <ChartContainer config={{}} className="h-[185px] w-[185px]">
@@ -613,9 +609,7 @@ export function ProgramPerformanceView({
 
           <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl overflow-hidden flex flex-col bg-white dark:bg-slate-900">
             <CardHeader className="p-4 bg-muted/10 border-b">
-              <CardTitle className="text-[10px] font-black uppercase text-center">
-                Board Performance Index (3D)
-              </CardTitle>
+              <CardTitle className="text-[10px] font-black uppercase text-center">Board Performance Index</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col items-center justify-center p-6">
               {program.isBoardProgram && analyticsData.latestBoard ? (

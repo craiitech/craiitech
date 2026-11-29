@@ -44,7 +44,7 @@ export function RiskFunnel({ allRisks, selectedYear }: RiskFunnelProps) {
         <div className="flex items-center gap-2">
           <LayoutList className="h-5 w-5 text-indigo-600" />
           <CardTitle className="text-sm font-black uppercase tracking-tight">
-            Institutional Risk Treatment Funnel (3D)
+            Institutional Risk Treatment Funnel
           </CardTitle>
         </div>
         <CardDescription className="text-xs font-medium">

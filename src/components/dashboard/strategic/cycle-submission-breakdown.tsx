@@ -51,7 +51,7 @@ export function CycleSubmissionBreakdown({ allSubmissions, selectedYear }: Cycle
         <div className="flex items-center gap-2">
           <FileText className="h-5 w-5 text-indigo-600" />
           <CardTitle className="text-sm font-black uppercase tracking-tight">
-            Institutional Cycle Distribution Profile (3D)
+            Institutional Cycle Distribution Profile
           </CardTitle>
         </div>
         <CardDescription className="text-xs font-medium">

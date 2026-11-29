@@ -2676,7 +2676,7 @@ export default function UnitActivityPage() {
                 <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                   <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                     <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                      Attendee Punctuality Distribution (3D)
+                      Attendee Punctuality Distribution
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-6 h-[250px] flex items-center justify-center">
@@ -2730,7 +2730,7 @@ export default function UnitActivityPage() {
                 <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                   <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                     <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                      Gender/Sex Demographics (3D)
+                      Gender/Sex Demographics
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-6 h-[250px] flex items-center justify-center">
@@ -2778,7 +2778,7 @@ export default function UnitActivityPage() {
                 <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 md:col-span-2">
                   <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                     <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                      Evaluation Categories Ratings (3D)
+                      Evaluation Categories Ratings
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-6 h-[250px]">

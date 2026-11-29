@@ -1,24 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  LabelList,
-} from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import type { Submission, Cycle, Unit } from '@/lib/types';
 import { TOTAL_REQUIRED_SUBMISSIONS_PER_UNIT } from '@/lib/constants';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { TrendingUp, Target, Activity, Info } from 'lucide-react';
-
-import { Chart3DDefs } from '@/components/ui/chart-3d-defs';
+import { Activity } from 'lucide-react';
 
 interface ComplianceOverTimeProps {
   allSubmissions: Submission[] | null;
@@ -41,7 +29,7 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
       {} as Record<number, Cycle[]>,
     );
 
-    const data = Object.entries(cyclesByYear).map(([year, cycles]) => {
+    const data = Object.entries(cyclesByYear).map(([year]) => {
       const yearNum = Number(year);
       const totalRequired = allUnits.length * TOTAL_REQUIRED_SUBMISSIONS_PER_UNIT;
 
@@ -51,7 +39,7 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
       const completionRate = totalRequired > 0 ? (uniqueSubmissions.size / totalRequired) * 100 : 0;
 
       return {
-        year: year,
+        year,
         'Completion Rate': parseFloat(completionRate.toFixed(2)),
       };
     });
@@ -59,60 +47,59 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
     return data.sort((a, b) => Number(a.year) - Number(b.year));
   }, [allSubmissions, allCycles, allUnits]);
 
-  return (
-    <Card className="shadow-sm rounded-xl border-border overflow-hidden bg-card">
-      {/* 3D SVG GRADIENTS & DEPTH FILTERS */}
-      <Chart3DDefs idPrefix="comp3d" />
+  const latestPoint = chartData[chartData.length - 1];
+  const previousPoint = chartData.length >= 2 ? chartData[chartData.length - 2] : null;
+  const deltaPoints =
+    latestPoint && previousPoint
+      ? (latestPoint['Completion Rate'] - previousPoint['Completion Rate']).toFixed(1)
+      : null;
 
-      <CardHeader className="bg-muted/10 border-b py-4">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-indigo-600" />
-          <CardTitle className="text-sm font-black uppercase tracking-tight">
-            Institutional Compliance Momentum (3D Curve)
-          </CardTitle>
-        </div>
-        <CardDescription className="text-xs font-medium">
-          Year-over-year submission completion percentage across all university units.
+  return (
+    <Card>
+      <CardHeader className="border-b border-border py-4">
+        <CardTitle>Compliance Over Time</CardTitle>
+        <CardDescription>
+          Year-over-year submission completion rate across {allUnits?.length ?? 0} university units.
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-6">
         {chartData.length > 0 ? (
-          <ChartContainer config={{}} className="h-[300px] w-full">
+          <ChartContainer config={{}} className="h-[290px] w-full">
             <ResponsiveContainer>
-              <LineChart data={chartData} margin={{ top: 25, right: 30, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.15} />
-                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 'bold' }} />
+              <LineChart data={chartData} margin={{ top: 24, right: 24, left: -8, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.22} />
+                <XAxis
+                  dataKey="year"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }}
+                />
                 <YAxis
                   unit="%"
                   domain={[0, 100]}
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fontWeight: 'bold' }}
+                  tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
                 />
                 <Tooltip content={<ChartTooltipContent />} />
-                <Legend
-                  verticalAlign="top"
-                  align="right"
-                  wrapperStyle={{
-                    paddingBottom: '20px',
-                    fontSize: '10px',
-                    textTransform: 'uppercase',
-                    fontWeight: 'bold',
-                  }}
-                />
                 <Line
                   type="monotone"
                   dataKey="Completion Rate"
-                  stroke="#6366f1"
-                  strokeWidth={3.5}
-                  dot={{ r: 6, fill: '#6366f1', stroke: '#fff', strokeWidth: 2 }}
-                  activeDot={{ r: 8, fill: '#4f46e5' }}
-                  filter="url(#comp3d-soft-depth)"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: 'hsl(var(--primary))', stroke: 'hsl(var(--card))', strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: 'hsl(var(--primary))' }}
                 >
                   <LabelList
                     dataKey="Completion Rate"
                     position="top"
-                    style={{ fontSize: '11px', fontWeight: '900', fill: '#4f46e5' }}
+                    offset={10}
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      fill: 'hsl(var(--foreground))',
+                      fontFamily: 'var(--font-data), sans-serif',
+                    }}
                     formatter={(v: number) => `${v}%`}
                   />
                 </Line>
@@ -120,24 +107,24 @@ export function ComplianceOverTime({ allSubmissions, allCycles, allUnits }: Comp
             </ResponsiveContainer>
           </ChartContainer>
         ) : (
-          <div className="h-[300px] flex flex-col items-center justify-center text-muted-foreground opacity-40">
-            <Activity className="h-12 w-12 mb-2" />
-            <p className="text-xl font-black uppercase tracking-[0.2em]">NO DATA YET!</p>
+          <div className="h-[280px] flex flex-col items-center justify-center text-muted-foreground gap-2">
+            <Activity className="h-8 w-8 opacity-35" />
+            <p className="text-sm font-medium">No multi-year cycle data recorded yet.</p>
           </div>
         )}
       </CardContent>
-      <CardFooter className="bg-muted/5 border-t py-4 px-6">
-        <div className="flex items-start gap-3">
-          <Info className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-            <strong>Strategic Interpretation:</strong> This multi-year compliance trajectory monitors institutional
-            digitalization and governance maturity across all operational cycles. An upward slope reflects accelerated
-            cross-campus adoption and proactive document governance, whereas plateaus or dips highlight transitional
-            friction during policy updates or semester handovers. Sustained velocity above target thresholds ensures
-            institutional readiness for ISO re-certification, SUC levelling evaluations, and external regulatory audits.
-          </p>
-        </div>
-      </CardFooter>
+      {latestPoint && (
+        <CardFooter className="border-t border-border py-3 px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-data tabular-nums">
+          <span>
+            Latest ({latestPoint.year}): <strong className="text-foreground">{latestPoint['Completion Rate']}%</strong>
+          </span>
+          {deltaPoints !== null && previousPoint && (
+            <span>
+              Change vs {previousPoint.year}: {Number(deltaPoints) >= 0 ? `+${deltaPoints}` : deltaPoints} pts
+            </span>
+          )}
+        </CardFooter>
+      )}
     </Card>
   );
 }

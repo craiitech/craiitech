@@ -597,7 +597,7 @@ export default function ReportsPage() {
                   <CardHeader className="bg-muted/10 border-b">
                     <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-primary" />
-                      Institutional Maturity Profile (3D)
+                      Institutional Maturity Profile
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-6 flex-1">
@@ -646,7 +646,7 @@ export default function ReportsPage() {
                   <CardHeader className="bg-muted/10 border-b py-4">
                     <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
                       <TrendingUp className="h-4 w-4 text-primary" />
-                      Campus Compliance Benchmarking (3D)
+                      Campus Compliance Benchmarking
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-6 flex-1">
@@ -705,7 +705,7 @@ export default function ReportsPage() {
                   <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl flex flex-col bg-white dark:bg-slate-900">
                     <CardHeader className="pb-2 border-b bg-blue-50/30">
                       <CardTitle className="text-xs font-black uppercase flex items-center gap-2">
-                        <GraduationCap className="h-4 w-4 text-blue-600" /> Student Sex Distribution (3D)
+                        <GraduationCap className="h-4 w-4 text-blue-600" /> Student Sex Distribution
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-6 flex-1">
@@ -762,7 +762,7 @@ export default function ReportsPage() {
                   <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl flex flex-col bg-white dark:bg-slate-900">
                     <CardHeader className="pb-2 border-b bg-emerald-50/30">
                       <CardTitle className="text-xs font-black uppercase flex items-center gap-2">
-                        <Briefcase className="h-4 w-4 text-emerald-600" /> SYSTEM REGISTERED USER (3D)
+                        <Briefcase className="h-4 w-4 text-emerald-600" /> SYSTEM REGISTERED USER
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-6 flex-1">
@@ -819,7 +819,7 @@ export default function ReportsPage() {
                   <Card className="shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl flex flex-col bg-white dark:bg-slate-900">
                     <CardHeader className="pb-2 border-b bg-purple-50/30">
                       <CardTitle className="text-xs font-black uppercase flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-purple-600" /> Graduation GAD Audit (3D)
+                        <CheckCircle2 className="h-4 w-4 text-purple-600" /> Graduation GAD Audit
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-6 flex-1">
@@ -880,7 +880,7 @@ export default function ReportsPage() {
                   <div className="flex items-center gap-2">
                     <Target className="h-5 w-5 text-primary" />
                     <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                      Institutional Risk Distribution Profile (3D)
+                      Institutional Risk Distribution Profile
                     </CardTitle>
                   </div>
                 </CardHeader>

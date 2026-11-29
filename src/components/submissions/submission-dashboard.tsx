@@ -1279,7 +1279,7 @@ export function SubmissionDashboard({
             <div className="flex items-center gap-2">
               <CalendarCheck className="h-5 w-5 text-primary" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Institutional Timeliness index (3D)
+                Institutional Timeliness index
               </CardTitle>
             </div>
           </CardHeader>
@@ -1328,9 +1328,7 @@ export function SubmissionDashboard({
           <CardHeader className="bg-muted/10 border-b py-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Quality Maturity Lifecycle (3D)
-              </CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-tight">Quality Maturity Lifecycle</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="pt-6">
@@ -1393,7 +1391,7 @@ export function SubmissionDashboard({
             <div className="flex items-center gap-2">
               <FileText className="h-5 w-5 text-primary" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Documentation Density Profile (3D)
+                Documentation Density Profile
               </CardTitle>
             </div>
           </CardHeader>

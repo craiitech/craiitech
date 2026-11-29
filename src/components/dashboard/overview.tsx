@@ -5,13 +5,11 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell, LabelL
 import { format, subMonths } from 'date-fns';
 import type { Submission } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ChartTooltipContent, ChartContainer } from '@/components/ui/chart';
+import { ChartContainer } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
-import { Chart3DDefs, RenderBar3DLabel } from '@/components/ui/chart-3d-defs';
+import { RenderBar3DLabel } from '@/components/ui/chart-3d-defs';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Play, Pause, RotateCcw, Sparkles, Layers, Activity, Info } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Play, Pause, RotateCcw, Activity } from 'lucide-react';
 
 interface OverviewProps {
   submissions: Submission[] | null;
@@ -21,11 +19,11 @@ interface OverviewProps {
 const chartConfig = {
   total: {
     label: 'Submissions',
+    color: 'hsl(var(--primary))',
   },
 } satisfies ChartConfig;
 
 export function Overview({ submissions, isLoading }: OverviewProps) {
-  const [is3DMode, setIs3DMode] = useState(true);
   const [timelineIndex, setTimelineIndex] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -33,7 +31,6 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
     const monthlyData: { [key: string]: { name: string; fullDate: string; total: number } } = {};
     const now = new Date();
 
-    // Initialize the last 12 months with 0 submissions
     for (let i = 11; i >= 0; i--) {
       const month = subMonths(now, i);
       const monthKey = format(month, 'yyyy-MM');
@@ -44,7 +41,6 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
       };
     }
 
-    // Populate with actual submission data
     if (submissions) {
       submissions.forEach((submission) => {
         const submissionDate = new Date(submission.submissionDate);
@@ -60,7 +56,6 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
     return Object.values(monthlyData);
   }, [submissions]);
 
-  // 4D timeline animation loop
   useEffect(() => {
     if (!isPlaying) return;
     const interval = setInterval(() => {
@@ -86,69 +81,51 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
     }));
   }, [fullMonthlyData, timelineIndex]);
 
-  const totalLogged = useMemo(() => {
-    return fullMonthlyData.reduce((acc, curr) => acc + curr.total, 0);
+  const { totalLogged, monthlyAverage, peakMonth } = useMemo(() => {
+    const total = fullMonthlyData.reduce((acc, curr) => acc + curr.total, 0);
+    const avg = fullMonthlyData.length > 0 ? (total / fullMonthlyData.length).toFixed(1) : '0.0';
+    const peak = fullMonthlyData.reduce(
+      (best, curr) => (curr.total > best.total ? curr : best),
+      fullMonthlyData[0] || { fullDate: '—', total: 0 },
+    );
+    return { totalLogged: total, monthlyAverage: avg, peakMonth: peak };
   }, [fullMonthlyData]);
 
   if (isLoading) {
-    return <Skeleton className="h-[380px] w-full rounded-2xl" />;
+    return <Skeleton className="h-[360px] w-full rounded-lg" />;
   }
 
   if (!submissions || submissions.length === 0) {
     return (
-      <div className="flex h-[350px] w-full flex-col items-center justify-center text-muted-foreground font-black uppercase tracking-[0.2em] gap-2">
-        <Activity className="h-10 w-10 opacity-30 text-indigo-500" />
-        NO DATA YET!
+      <div className="flex h-[320px] w-full flex-col items-center justify-center text-muted-foreground gap-2">
+        <Activity className="h-8 w-8 opacity-35" />
+        <p className="text-sm font-medium">No submissions recorded yet.</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      {/* 3D SVG GRADIENTS & DEPTH FILTERS */}
-      <Chart3DDefs idPrefix="overview3d" />
-
-      {/* 3D & 4D INTERACTIVE CONTROLS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-indigo-900/50 text-white rounded-2xl shadow-md">
-        <div className="flex items-center gap-2">
-          <Badge className="bg-indigo-500/30 text-indigo-200 border-indigo-400/40 text-[9px] font-black uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="h-2.5 w-2.5" /> 3D/4D Live Motion
-          </Badge>
-          <span className="text-xs font-bold text-slate-300">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+        <div className="flex items-baseline gap-2.5">
+          <span className="text-xs font-medium text-muted-foreground">12-Month Submission Trend</span>
+          <span className="font-data text-sm font-semibold tabular-nums text-foreground">
             {timelineIndex === null
-              ? `Annual Momentum: ${totalLogged} Submissions`
-              : `Focus: ${fullMonthlyData[timelineIndex]?.fullDate} (${fullMonthlyData[timelineIndex]?.total} subs)`}
+              ? `${totalLogged.toLocaleString()} total`
+              : `${fullMonthlyData[timelineIndex]?.fullDate}: ${fullMonthlyData[timelineIndex]?.total}`}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* 3D Isometric View Toggle */}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIs3DMode(!is3DMode)}
-            className={cn(
-              'h-7 px-2.5 text-[10px] font-bold rounded-lg border flex items-center gap-1 transition-all',
-              is3DMode
-                ? 'bg-indigo-600/40 border-indigo-400 text-white shadow-md'
-                : 'bg-white/10 border-white/20 text-white hover:bg-white/20',
-            )}
-          >
-            <Layers className="h-3 w-3" />
-            {is3DMode ? '3D View' : '2D View'}
-          </Button>
-
-          {/* 4D Temporal Flow Play / Pause */}
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setIsPlaying(!isPlaying)}
-            className="h-7 px-2.5 text-[10px] font-bold rounded-lg bg-white/10 border-white/20 text-white hover:bg-white/20 flex items-center gap-1"
+            className="h-8 px-3 text-xs font-medium gap-1.5"
           >
-            {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-            {isPlaying ? 'Pause 4D' : 'Play 4D Flow'}
+            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {isPlaying ? 'Pause' : 'Replay Months'}
           </Button>
 
           {timelineIndex !== null && (
@@ -160,54 +137,52 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
                 setIsPlaying(false);
                 setTimelineIndex(null);
               }}
-              className="h-7 px-2 text-[9px] font-bold text-slate-300 hover:text-white"
+              aria-label="Reset timeline focus"
+              className="h-8 px-2 text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="h-2.5 w-2.5" />
+              <RotateCcw className="h-3.5 w-3.5" />
             </Button>
           )}
         </div>
       </div>
 
       <ChartContainer config={chartConfig} className="min-h-[280px] w-full">
-        <ResponsiveContainer width="100%" height={320}>
-          <BarChart data={displayData} margin={{ top: 25, right: 15, left: -20, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.12} />
-            <XAxis dataKey="name" stroke="#888888" fontSize={11} fontWeight="bold" tickLine={false} axisLine={false} />
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart data={displayData} margin={{ top: 24, right: 12, left: -20, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.22} />
+            <XAxis
+              dataKey="name"
+              stroke="hsl(var(--muted-foreground))"
+              fontSize={12}
+              tickLine={false}
+              axisLine={false}
+            />
             <YAxis
-              stroke="#888888"
-              fontSize={11}
-              fontWeight="bold"
+              stroke="hsl(var(--muted-foreground))"
+              fontSize={12}
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
-              tickFormatter={(value) => `${value}`}
             />
             <Tooltip
-              cursor={{ fill: 'rgba(99, 102, 241, 0.08)' }}
+              cursor={{ fill: 'hsl(var(--muted) / 0.45)' }}
               contentStyle={{
-                backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                borderColor: '#334155',
-                borderRadius: '12px',
-                color: '#fff',
-                fontSize: '11px',
-                fontWeight: 'bold',
+                backgroundColor: 'hsl(var(--card))',
+                borderColor: 'hsl(var(--border))',
+                borderRadius: '6px',
+                color: 'hsl(var(--card-foreground))',
+                fontSize: '12px',
+                fontVariantNumeric: 'tabular-nums',
+                boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)',
               }}
             />
-            <Bar dataKey="total" radius={[6, 6, 0, 0]} filter={is3DMode ? 'url(#overview3d-soft-depth)' : undefined}>
+            <Bar dataKey="total" radius={[4, 4, 0, 0]} maxBarSize={42}>
               <LabelList content={<RenderBar3DLabel />} />
               {displayData.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  fill={
-                    is3DMode
-                      ? entry.isFocused
-                        ? 'url(#overview3d-grad-indigo)'
-                        : 'url(#overview3d-grad-sky)'
-                      : entry.isFocused
-                        ? '#6366f1'
-                        : '#94a3b8'
-                  }
-                  opacity={entry.isFocused ? 1 : 0.4}
+                  fill={entry.isFocused ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))'}
+                  opacity={entry.isFocused ? 1 : 0.25}
                 />
               ))}
             </Bar>
@@ -215,16 +190,12 @@ export function Overview({ submissions, isLoading }: OverviewProps) {
         </ResponsiveContainer>
       </ChartContainer>
 
-      <div className="mt-4 pt-3 border-t flex items-start gap-3 bg-muted/20 p-3 rounded-xl border border-muted/30">
-        <Info className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-        <p className="text-[11px] text-muted-foreground leading-relaxed font-medium">
-          <strong>Submission Momentum Interpretation:</strong> This 12-month rolling histogram tracks institutional
-          document throughput and submission momentum across academic and administrative departments. Periodic peaks
-          typically coincide with mid-year IQA compliance cycles, semester clearances, or accreditation deadlines, while
-          troughs reveal operational lulls between evaluation milestones. Monitoring these cadence fluctuations helps
-          administrative leaders balance review workloads, eliminate operational bottlenecks, and forecast auditor
-          allocation requirements.
-        </p>
+      <div className="pt-2.5 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-data tabular-nums">
+        <span>Total logged: {totalLogged.toLocaleString()}</span>
+        <span>Monthly average: {monthlyAverage}</span>
+        <span>
+          Peak month: {peakMonth.fullDate} ({peakMonth.total})
+        </span>
       </div>
     </div>
   );

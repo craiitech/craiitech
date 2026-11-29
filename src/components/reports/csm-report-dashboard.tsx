@@ -2330,7 +2330,7 @@ export function CsmReportDashboard({
             <Card className="shadow-sm rounded-xl border-slate-200 dark:border-slate-700 flex flex-col justify-between overflow-hidden relative bg-white dark:bg-slate-900">
               <CardHeader className="pb-1 pt-3 flex flex-row items-center justify-between">
                 <span className="text-[9px] font-black uppercase text-muted-foreground tracking-wider">
-                  Overall Score (3D)
+                  Overall Score
                 </span>
                 <ThumbsUp className="h-3.5 w-3.5 text-emerald-600" />
               </CardHeader>
@@ -2369,7 +2369,7 @@ export function CsmReportDashboard({
             <Card className="shadow-sm rounded-xl border-slate-200 dark:border-slate-700 flex flex-col justify-between overflow-hidden relative bg-white dark:bg-slate-900">
               <CardHeader className="pb-1 pt-3 flex flex-row items-center justify-between">
                 <span className="text-[9px] font-black uppercase text-muted-foreground tracking-wider">
-                  Response Rate (3D)
+                  Response Rate
                 </span>
                 <Percent className="h-3.5 w-3.5 text-amber-500" />
               </CardHeader>
@@ -2408,7 +2408,7 @@ export function CsmReportDashboard({
             <Card className="shadow-sm rounded-xl border-slate-200 dark:border-slate-700 flex flex-col justify-between overflow-hidden relative bg-white dark:bg-slate-900">
               <CardHeader className="pb-1 pt-3 flex flex-row items-center justify-between">
                 <span className="text-[9px] font-black uppercase text-muted-foreground tracking-wider">
-                  CC Awareness (3D)
+                  CC Awareness
                 </span>
                 <HelpCircle className="h-3.5 w-3.5 text-blue-600" />
               </CardHeader>
@@ -2444,7 +2444,7 @@ export function CsmReportDashboard({
             <Card className="shadow-sm rounded-xl border-slate-200 dark:border-slate-700 flex flex-col justify-between overflow-hidden relative bg-white dark:bg-slate-900">
               <CardHeader className="pb-1 pt-3 flex flex-row items-center justify-between">
                 <span className="text-[9px] font-black uppercase text-muted-foreground tracking-wider">
-                  CC Visibility (3D)
+                  CC Visibility
                 </span>
                 <Info className="h-3.5 w-3.5 text-purple-600" />
               </CardHeader>
@@ -2483,7 +2483,7 @@ export function CsmReportDashboard({
             <Card className="shadow-sm rounded-xl border-slate-200 dark:border-slate-700 flex flex-col justify-between overflow-hidden relative bg-white dark:bg-slate-900">
               <CardHeader className="pb-1 pt-3 flex flex-row items-center justify-between">
                 <span className="text-[9px] font-black uppercase text-muted-foreground tracking-wider">
-                  CC Helpfulness (3D)
+                  CC Helpfulness
                 </span>
                 <CheckCircle2 className="h-3.5 w-3.5 text-rose-600" />
               </CardHeader>
@@ -2559,7 +2559,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  Sex Distribution (3D)
+                  Sex Distribution
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
@@ -2619,7 +2619,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  Customer Types (3D)
+                  Customer Types
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
@@ -2688,7 +2688,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  Stakeholder Classification (3D)
+                  Stakeholder Classification
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
@@ -2752,7 +2752,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  Age Bracket Distribution (3D)
+                  Age Bracket Distribution
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-4">
@@ -2791,7 +2791,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  Campus Distribution (3D)
+                  Campus Distribution
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-4">
@@ -2940,7 +2940,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  Diverging Stacked Likert Sentiment Distribution (3D)
+                  Diverging Stacked Likert Sentiment Distribution
                 </CardTitle>
                 <CardDescription className="text-[9.5px] font-bold uppercase text-slate-500">
                   Centers around Neutral sentiment (X = 0) with negative ratings left and positive ratings right.
@@ -3027,7 +3027,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  SQD Dimension Satisfaction Profile (3D)
+                  SQD Dimension Satisfaction Profile
                 </CardTitle>
                 <CardDescription className="text-[9.5px] font-bold uppercase text-slate-500">
                   Spider chart mapping final calculated satisfaction rates per dimension.
@@ -3274,7 +3274,7 @@ export function CsmReportDashboard({
             <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-slate-200/80 dark:border-slate-700/80 lg:col-span-2 bg-white dark:bg-slate-900">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b py-3">
                 <CardTitle className="text-xs font-black uppercase text-slate-700 dark:text-slate-300">
-                  Pareto Analysis of Qualitative Friction Themes (3D)
+                  Pareto Analysis of Qualitative Friction Themes
                 </CardTitle>
                 <CardDescription className="text-[9.5px] font-bold uppercase text-slate-500">
                   Shows frequency of complaints per theme (bars, left axis) and cumulative percentage (line, right

@@ -966,7 +966,7 @@ export function CampusSubmissionsView({
 
                   <Card className="lg:col-span-1 flex flex-col items-center justify-center bg-background rounded-2xl border-primary/10 shadow-lg hover:shadow-xl transition-all p-8">
                     <span className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-6 text-center">
-                      Unit Verified Maturity (3D)
+                      Unit Verified Maturity
                     </span>
                     <ChartContainer config={{}} className="h-[180px] w-[180px]">
                       <ResponsiveContainer>

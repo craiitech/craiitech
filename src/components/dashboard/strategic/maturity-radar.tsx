@@ -75,9 +75,7 @@ export function MaturityRadar({ campuses, submissions, risks, mrOutputs, selecte
       <CardHeader className="bg-muted/10 border-b py-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-indigo-600" />
-          <CardTitle className="text-sm font-black uppercase tracking-tight">
-            Institutional Maturity Profile (3D Radar)
-          </CardTitle>
+          <CardTitle className="text-sm font-black uppercase tracking-tight">Institutional Maturity Profile</CardTitle>
         </div>
         <CardDescription className="text-xs font-medium">
           Comparative performance across key ISO 21001 pillars for AY {selectedYear}.

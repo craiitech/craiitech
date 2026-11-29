@@ -442,7 +442,7 @@ export function EvaluationResults({ evaluations }: EvaluationResultsProps) {
 
         <Card className="md:col-span-2 shadow-lg hover:shadow-xl transition-all border-primary/10 rounded-2xl overflow-hidden bg-white dark:bg-slate-900">
           <CardHeader>
-            <CardTitle className="text-lg">Quality Characteristics Profile (3D)</CardTitle>
+            <CardTitle className="text-lg">Quality Characteristics Profile</CardTitle>
             <CardDescription>Radar visualization of the system maturity across ISO 25010 categories.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -503,7 +503,7 @@ export function EvaluationResults({ evaluations }: EvaluationResultsProps) {
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-primary" />
-              Category Score Comparison (3D)
+              Category Score Comparison
             </CardTitle>
             <CardDescription>Bar chart of mean scores per quality characteristic with SD.</CardDescription>
           </CardHeader>
@@ -581,7 +581,7 @@ export function EvaluationResults({ evaluations }: EvaluationResultsProps) {
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <PieChartIcon className="h-5 w-5 text-primary" />
-              Rating Distribution (3D)
+              Rating Distribution
             </CardTitle>
             <CardDescription>{aggregatedData.likertTotal.toLocaleString()} total ratings</CardDescription>
           </CardHeader>

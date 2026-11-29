@@ -753,7 +753,7 @@ export function GADOverview({
             <div className="flex items-center gap-2">
               <Target className="h-5 w-5 text-primary" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Institutional Sectoral Distribution Analysis (3D)
+                Institutional Sectoral Distribution Analysis
               </CardTitle>
             </div>
             <CardDescription className="text-xs">

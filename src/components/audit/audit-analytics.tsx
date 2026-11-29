@@ -1152,7 +1152,7 @@ export function AuditAnalytics({
             <div className="flex items-center gap-2">
               <Target className="h-5 w-5 text-primary" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Process Maturity Findings Profile (3D)
+                Process Maturity Findings Profile
               </CardTitle>
             </div>
             <CardDescription className="text-xs text-muted-foreground mt-1">
@@ -1244,7 +1244,7 @@ export function AuditAnalytics({
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-5 w-5 text-primary" />
                 <CardTitle className="text-sm font-black uppercase tracking-tight">
-                  Auditor Productivity & Completion Rate (3D)
+                  Auditor Productivity & Completion Rate
                 </CardTitle>
               </div>
               <CardDescription className="text-xs text-muted-foreground mt-1">
@@ -1313,7 +1313,7 @@ export function AuditAnalytics({
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-5 w-5 text-destructive" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Top Finding Gaps by ISO Clause (3D)
+                Top Finding Gaps by ISO Clause
               </CardTitle>
             </div>
             <CardDescription className="text-xs text-muted-foreground mt-1">
@@ -1752,7 +1752,7 @@ export function AuditAnalytics({
             <Card className="p-4 border-primary/10 shadow-sm mb-6 bg-card">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                  Campus Comparison Overview (3D Graph)
+                  Campus Comparison Overview
                 </h4>
                 <Badge variant="outline" className="text-[9px] font-black uppercase">
                   AY {selectedYear}

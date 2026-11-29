@@ -161,7 +161,7 @@ const STUDENT_SOURCE_META: Record<
   enrollment: {
     label: 'Enrollment',
     badge: '1st Semester Baseline',
-    baselineTitle: 'Student Population Baseline (3D)',
+    baselineTitle: 'Student Population Baseline',
     baselineTotalLabel: 'Total Enrolled Baseline',
     baselineFooter:
       'This baseline establishes the verified first-semester student population disaggregated by sex for the selected academic year. Establishing a validated sex-ratio baseline is essential for proportional GAD expenditure attribution, equity audits, and statutory reporting under PCW Memorandum Circular 2011-01.',
@@ -177,7 +177,7 @@ const STUDENT_SOURCE_META: Record<
   graduation: {
     label: 'Graduation',
     badge: 'Annual Graduates',
-    baselineTitle: 'Graduate Population Baseline (3D)',
+    baselineTitle: 'Graduate Population Baseline',
     baselineTotalLabel: 'Total Graduates Baseline',
     baselineFooter:
       'This baseline consolidates graduation records disaggregated by sex for the selected academic year. Graduate sex-disaggregated data supports equitable completion reporting, outcomes-based planning, and GAD-responsive academic interventions.',
@@ -193,7 +193,7 @@ const STUDENT_SOURCE_META: Record<
   tracer: {
     label: 'Traced',
     badge: 'Annual Traced Graduates',
-    baselineTitle: 'Traced Graduate Baseline (3D)',
+    baselineTitle: 'Traced Graduate Baseline',
     baselineTotalLabel: 'Total Traced Graduates',
     baselineFooter:
       'This baseline consolidates traced graduates disaggregated by sex for the selected academic year. Tracer study participation supports employment outcomes monitoring, curriculum relevance review, and gender-responsive graduate support programs.',
@@ -209,7 +209,7 @@ const STUDENT_SOURCE_META: Record<
   board: {
     label: 'Board Passer',
     badge: 'Annual Board Passers',
-    baselineTitle: 'Board Passer Baseline (3D)',
+    baselineTitle: 'Board Passer Baseline',
     baselineTotalLabel: 'Total Board Passers',
     baselineFooter:
       'This baseline consolidates board examination passers disaggregated by sex for the selected academic year. Board performance data supports equitable licensure outcomes monitoring and gender-responsive academic preparation.',
@@ -1863,7 +1863,7 @@ export function SDDHub({
                     <div className="flex items-center gap-2">
                       <Target className="h-5 w-5 text-primary" />
                       <CardTitle className="text-sm font-black uppercase tracking-tight">
-                        Student Sectoral Reach Analysis (3D)
+                        Student Sectoral Reach Analysis
                       </CardTitle>
                     </div>
                     <AcademicYearSelect value={dashboardYear} years={yearOptions} onChange={setDashboardYear} />

@@ -168,108 +168,78 @@ export function RiskDashboard({ risks, isLoading, selectedYear }: RiskDashboardP
       <Chart3DDefs idPrefix="riskdash3d" />
 
       {/* 1. KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-in fade-in duration-500">
-        <Card className="bg-violet-50 border-violet-100 shadow-sm relative overflow-hidden">
-          <CardHeader className="pb-1.5 pt-3 px-4">
-            <CardTitle className="text-[9px] font-black uppercase tracking-[0.15em] text-violet-700">
-              Weighted Exposure
-            </CardTitle>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <Card>
+          <CardHeader className="pb-1.5 pt-4 px-5">
+            <CardTitle className="text-xs font-medium text-muted-foreground">Weighted Exposure</CardTitle>
           </CardHeader>
-          <CardContent className="pb-3 px-4">
-            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums">
+          <CardContent className="pb-4 px-5">
+            <div className="font-data text-2xl font-semibold text-foreground tabular-nums">
               {analytics.weightedScore}
             </div>
-            <p className="text-[7.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter mt-1">
-              High (3pt) + Med (2pt) + Low (1pt)
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">High (3pt) + Med (2pt) + Low (1pt)</p>
           </CardContent>
         </Card>
-        <Card className="bg-rose-50 border-rose-100 shadow-sm relative overflow-hidden">
-          <CardHeader className="pb-1.5 pt-3 px-4">
-            <CardTitle className="text-[9px] font-black uppercase tracking-[0.15em] text-rose-700">
-              Open Critical Risks
-            </CardTitle>
+        <Card>
+          <CardHeader className="pb-1.5 pt-4 px-5">
+            <CardTitle className="text-xs font-medium text-muted-foreground">Open Critical Risks</CardTitle>
           </CardHeader>
-          <CardContent className="pb-3 px-4">
-            <div className="text-2xl font-black text-rose-600 tabular-nums">{analytics.openCount}</div>
-            <p className="text-[7.5px] font-bold text-rose-400 uppercase tracking-tighter mt-1">
-              Staged in Active analysis
-            </p>
+          <CardContent className="pb-4 px-5">
+            <div className="font-data text-2xl font-semibold text-destructive tabular-nums">{analytics.openCount}</div>
+            <p className="text-xs text-muted-foreground mt-1">Active items requiring action</p>
           </CardContent>
         </Card>
-        <Card
-          className={cn(
-            'border shadow-sm relative overflow-hidden transition-all duration-500',
-            analytics.overdueCount > 0
-              ? 'bg-red-50 border-red-200 animate-pulse-slow'
-              : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700',
-          )}
-        >
-          <CardHeader className="pb-1.5 pt-3 px-4">
+        <Card className={cn(analytics.overdueCount > 0 && 'border-destructive/40')}>
+          <CardHeader className="pb-1.5 pt-4 px-5">
             <CardTitle
               className={cn(
-                'text-[9px] font-black uppercase tracking-[0.15em]',
-                analytics.overdueCount > 0 ? 'text-red-700' : 'text-slate-600 dark:text-slate-400',
+                'text-xs font-medium',
+                analytics.overdueCount > 0 ? 'text-destructive' : 'text-muted-foreground',
               )}
             >
               Overdue Actions
             </CardTitle>
           </CardHeader>
-          <CardContent className="pb-3 px-4">
+          <CardContent className="pb-4 px-5">
             <div
               className={cn(
-                'text-2xl font-black tabular-nums',
-                analytics.overdueCount > 0 ? 'text-red-600' : 'text-slate-500',
+                'font-data text-2xl font-semibold tabular-nums',
+                analytics.overdueCount > 0 ? 'text-destructive' : 'text-foreground',
               )}
             >
               {analytics.overdueCount}
             </div>
-            <p
-              className={cn(
-                'text-[7.5px] font-bold uppercase tracking-tighter mt-1',
-                analytics.overdueCount > 0 ? 'text-red-500' : 'text-slate-400',
-              )}
-            >
-              Stalled past target date
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">Past target completion date</p>
           </CardContent>
         </Card>
-        <Card className="bg-emerald-50 border-emerald-100 shadow-sm relative overflow-hidden">
-          <CardHeader className="pb-1.5 pt-3 px-4">
-            <CardTitle className="text-[9px] font-black uppercase tracking-[0.15em] text-emerald-700">
-              Growth Gain Ratio
-            </CardTitle>
+        <Card>
+          <CardHeader className="pb-1.5 pt-4 px-5">
+            <CardTitle className="text-xs font-medium text-muted-foreground">Opportunities Logged</CardTitle>
           </CardHeader>
-          <CardContent className="pb-3 px-4">
-            <div className="text-2xl font-black text-emerald-600 tabular-nums">{analytics.opportunityCount}</div>
-            <p className="text-[7.5px] font-bold text-emerald-500 uppercase tracking-tighter mt-1">
-              Opportunities logged
-            </p>
+          <CardContent className="pb-4 px-5">
+            <div className="font-data text-2xl font-semibold text-primary tabular-nums">
+              {analytics.opportunityCount}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">Identified growth initiatives</p>
           </CardContent>
         </Card>
-        <Card className="bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700 shadow-sm relative overflow-hidden">
-          <CardHeader className="pb-1.5 pt-3 px-4">
-            <CardTitle className="text-[9px] font-black uppercase tracking-[0.15em] text-slate-700 dark:text-slate-300">
-              Total Entries
-            </CardTitle>
+        <Card>
+          <CardHeader className="pb-1.5 pt-4 px-5">
+            <CardTitle className="text-xs font-medium text-muted-foreground">Total Entries</CardTitle>
           </CardHeader>
-          <CardContent className="pb-3 px-4">
-            <div className="text-2xl font-black text-slate-700 dark:text-slate-300 tabular-nums">{analytics.total}</div>
-            <p className="text-[7.5px] font-bold text-slate-400 uppercase tracking-tighter mt-1">
-              Strategic scope count
-            </p>
+          <CardContent className="pb-4 px-5">
+            <div className="font-data text-2xl font-semibold text-foreground tabular-nums">{analytics.total}</div>
+            <p className="text-xs text-muted-foreground mt-1">Strategic registry count</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-primary/10 overflow-hidden flex flex-col w-full bg-white dark:bg-slate-900">
-          <CardHeader className="bg-muted/10 border-b py-4">
+        <Card className="w-full flex flex-col">
+          <CardHeader className="border-b border-border py-4">
             <div className="flex items-center gap-2">
-              <Target className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Institutional Objective Vulnerability (3D)
-              </CardTitle>
+              <Target className="h-4 w-4 text-primary" />
+              <CardTitle>Institutional Objective Vulnerability</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="pt-6 flex-1">
@@ -451,13 +421,11 @@ export function RiskDashboard({ risks, isLoading, selectedYear }: RiskDashboardP
         </Card>
       </div>
 
-      <Card className="shadow-lg hover:shadow-xl transition-all rounded-2xl border-emerald-100 bg-emerald-50/10 overflow-hidden">
-        <CardHeader className="bg-emerald-50 border-b py-4">
+      <Card>
+        <CardHeader className="border-b border-border py-4">
           <div className="flex items-center gap-2">
-            <ArrowDownToLine className="h-5 w-5 text-emerald-600" />
-            <CardTitle className="text-sm font-black uppercase tracking-tight text-emerald-800">
-              Verified Risk Reduction Profile (3D)
-            </CardTitle>
+            <ArrowDownToLine className="h-4 w-4 text-primary" />
+            <CardTitle>Verified Risk Reduction Profile</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="pt-8">

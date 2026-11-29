@@ -4718,11 +4718,11 @@ export default function ExecutiveDisplayPage() {
 
             {/* Right: 4D Temporal Flow Controls & View Indicator */}
             <div className="flex items-center justify-end gap-3 w-1/4 min-w-0">
-              {/* Play / Pause 4D Flow */}
+              {/* Play / Pause */}
               <button
                 onClick={() => setIsPlaying4D(!isPlaying4D)}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-bold transition-all hover:scale-105 cursor-pointer shadow"
-                title={isPlaying4D ? 'Pause 4D Flow' : 'Play 4D Flow'}
+                title={isPlaying4D ? 'Pause' : 'Replay Timeline'}
               >
                 {isPlaying4D ? (
                   <Pause className="h-3 w-3 text-yellow-300" />

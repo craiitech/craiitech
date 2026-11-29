@@ -394,7 +394,7 @@ export function DecisionAnalytics({
             <div className="flex items-center gap-2">
               <Building2 className="h-5 w-5 text-primary" />
               <CardTitle className="text-sm font-black uppercase tracking-tight">
-                Campus Accountability Distribution (3D)
+                Campus Accountability Distribution
               </CardTitle>
             </div>
             <CardDescription className="text-xs">
