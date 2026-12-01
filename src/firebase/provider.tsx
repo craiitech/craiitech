@@ -3,7 +3,7 @@
 import React, { createContext, useContext, ReactNode, useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, collection } from '@/firebase/firestore-wrapper';
-import { Auth, User, onAuthStateChanged } from 'firebase/auth';
+import { Auth, User, onAuthStateChanged, signOut } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 import { useDoc } from './firestore/use-doc';
 import { useCollection, type WithId } from './firestore/use-collection';
@@ -13,6 +13,13 @@ import { useMemoFirebase } from './';
 import { useSessionActivity, ActivityLogProvider } from '@/lib/activity-log-provider';
 import { useToast } from '@/hooks/use-toast';
 import { getDefaultPermissions } from '@/lib/permissions';
+import {
+  NON_RSU_SIGNOUT_STORAGE_KEY,
+  RSU_EMAIL_POLICY_HINT,
+  RSU_EMAIL_POLICY_MESSAGE,
+  RSU_EMAIL_POLICY_TITLE,
+  isAllowedPortalEmail,
+} from '@/lib/login-security';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -151,6 +158,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children, fi
 
   // Use a ref to track if the initial login has been logged for the session
   const loginLoggedRef = useRef(false);
+  const nonRsuSignOutNotifiedRef = useRef(false);
 
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
@@ -163,6 +171,28 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children, fi
       auth,
       (firebaseUser) => {
         if (firebaseUser) {
+          if (!firebaseUser.isAnonymous && !isAllowedPortalEmail(firebaseUser.email)) {
+            if (typeof window !== 'undefined') {
+              try {
+                sessionStorage.setItem(NON_RSU_SIGNOUT_STORAGE_KEY, 'true');
+              } catch {
+                // Ignore sessionStorage errors
+              }
+            }
+            setUserAuthState({ user: null, isAuthLoading: false, userError: null });
+            loginLoggedRef.current = false;
+            if (!nonRsuSignOutNotifiedRef.current) {
+              nonRsuSignOutNotifiedRef.current = true;
+              toast({
+                title: RSU_EMAIL_POLICY_TITLE,
+                description: `${RSU_EMAIL_POLICY_MESSAGE} ${RSU_EMAIL_POLICY_HINT}`,
+                variant: 'destructive',
+              });
+            }
+            signOut(auth).catch(() => {});
+            return;
+          }
+          nonRsuSignOutNotifiedRef.current = false;
           setUserAuthState({ user: firebaseUser, isAuthLoading: false, userError: null });
         } else {
           // User is logged out
@@ -183,7 +213,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children, fi
   }, [auth, toast]);
 
   const userDocRef = useMemoFirebase(() => {
-    if (!userAuthState.user || !firestore) return null;
+    if (!userAuthState.user || userAuthState.user.isAnonymous || !firestore) return null;
     return doc(firestore, 'users', userAuthState.user.uid);
   }, [userAuthState.user, firestore]);
 
@@ -191,8 +221,8 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children, fi
   const [activeAssignmentId, setActiveAssignmentIdState] = useState<string | null>(null);
 
   const campusesQuery = useMemoFirebase(() => {
-    // Only fetch campuses if user is present to avoid permission errors on public pages
-    if (!firestore || !userAuthState.user) return null;
+    // Only fetch campuses if user is present and non-anonymous to avoid permission errors on public pages
+    if (!firestore || !userAuthState.user || userAuthState.user.isAnonymous) return null;
     return collection(firestore, 'campuses');
   }, [firestore, userAuthState.user]);
   const { data: campuses, isLoading: isLoadingCampuses } = useGetCollection<Campus>(campusesQuery);
@@ -206,7 +236,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children, fi
   const { data: primaryUnitDoc } = useDoc<any>(primaryUnitDocRef);
 
   const adminRoleDocRef = useMemoFirebase(() => {
-    if (!userAuthState.user || !firestore) return null;
+    if (!userAuthState.user || userAuthState.user.isAnonymous || !firestore) return null;
     return doc(firestore, 'roles_admin', userAuthState.user.uid);
   }, [userAuthState.user, firestore]);
 
@@ -373,9 +403,9 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children, fi
 
   const { data: roleDoc } = useDoc<Role>(roleDocRef);
 
-  // System settings are now only fetched if a user is logged in to avoid Permission Denied on public pages
+  // System settings are now only fetched if a non-anonymous user is logged in to avoid Permission Denied on public pages
   const systemSettingsRef = useMemoFirebase(() => {
-    if (!firestore || !userAuthState.user) return null;
+    if (!firestore || !userAuthState.user || userAuthState.user.isAnonymous) return null;
     return doc(firestore, 'system', 'settings');
   }, [firestore, userAuthState.user]);
 

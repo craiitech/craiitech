@@ -7,8 +7,29 @@ service cloud.firestore {
     /**
      * Core Helper Functions
      */
+    function isBootstrapAdmin() {
+      return request.auth != null &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'admin@eoms.com';
+    }
+
+    function isInstitutionalEmail() {
+      return request.auth != null &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        request.auth.token.email.matches('(?i)^[^@\\s]+@([a-z0-9-]+\\.)*rsu\\.edu\\.ph$');
+    }
+
+    function isAnonymousUser() {
+      return request.auth != null &&
+        'firebase' in request.auth.token &&
+        'sign_in_provider' in request.auth.token.firebase &&
+        request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
     function isSignedIn() {
-      return request.auth != null;
+      return isInstitutionalEmail() || isBootstrapAdmin();
     }
 
     function hasProfile() {
@@ -439,7 +460,7 @@ service cloud.firestore {
     }
 
     match /visitorLogs/{id} {
-      allow create: if isSignedIn();
+      allow create: if isSignedIn() || isAnonymousUser();
       allow get, list, update: if isSignedIn() && (isAdmin() || isSupervisor() || hasUnitAccess(resource.data.unitId));
       allow delete: if isAdmin();
     }
@@ -457,7 +478,7 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // On create, regular users cannot self-assign administrative roles or verified status
       allow create: if isSignedIn() && request.auth.uid == userId && (
-        request.auth.token.email == 'admin@eoms.com' ||
+        isBootstrapAdmin() ||
         (!request.resource.data.keys().hasAny(['isAdmin', 'assignments', 'assignedUnitIds']) &&
          (!request.resource.data.keys().hasAny(['role']) ||
           !(request.resource.data.role in ['Admin', 'admin', 'Administrator', 'administrator', 'System Administrator', 'Super Admin'])) &&
@@ -470,7 +491,7 @@ service cloud.firestore {
       allow update: if isSignedIn() && (
         isAdmin() ||
         (request.auth.uid == userId && (
-          request.auth.token.email == 'admin@eoms.com' ||
+          isBootstrapAdmin() ||
           (
             (
               !request.resource.data.diff(resource.data).affectedKeys().hasAny(['assignments']) ||
@@ -512,7 +533,7 @@ service cloud.firestore {
 
     match /roles_admin/{userId} {
       allow read: if isSignedIn();
-      allow write: if isAdmin() || (isSignedIn() && request.auth.token.email == 'admin@eoms.com' && request.auth.uid == userId);
+      allow write: if isAdmin() || (isBootstrapAdmin() && request.auth.uid == userId);
     }
 
     match /campuses/{id} { 
@@ -580,7 +601,7 @@ service cloud.firestore {
     }
 
     match /csmResponses/{id} {
-      allow create: if isSignedIn();
+      allow create: if isSignedIn() || isAnonymousUser();
       allow get, list, update: if isSignedIn() && (isAdmin() || isSupervisor() || hasUnitAccess(resource.data.unitId));
       allow delete: if isAdmin();
     }
@@ -633,7 +654,7 @@ service cloud.firestore {
     }
 
     match /unitCsmSettings/{unitId} {
-      allow get, list: if isSignedIn();
+      allow get, list: if isSignedIn() || isAnonymousUser();
       allow write: if isSignedIn() && (
         isAdmin() || 
         isSupervisor() || 
@@ -642,7 +663,7 @@ service cloud.firestore {
     }
 
     match /unitPersonnel/{id} {
-      allow get, list: if isSignedIn();
+      allow get, list: if isSignedIn() || isAnonymousUser();
       allow write: if isSignedIn() && (
         isAdmin() || 
         isSupervisor() || 

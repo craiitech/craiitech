@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   ACCOUNT_LOCKOUT_DURATION_MS,
   CAPTCHA_LENGTH,
+  DPO_CONTACT_EMAIL,
   MAX_FAILED_CAPTCHA_ATTEMPTS_BEFORE_LOCKOUT,
   MAX_FAILED_PASSWORD_ATTEMPTS_BEFORE_CAPTCHA,
+  buildRsuEmailRequiredFeedback,
   createEmptySecurityState,
   formatLockoutCountdown,
   formatLockoutDuration,
@@ -12,7 +14,9 @@ import {
   getEffectiveSecurityState,
   getRemainingLockoutMs,
   isAccountLocked,
+  isAllowedPortalEmail,
   isInvalidCredentialErrorCode,
+  isRsuEmail,
   mergeSecurityStates,
   normalizeAuthAccessPolicy,
   normalizeLoginIdentifier,
@@ -160,5 +164,47 @@ describe('login-security state machine', () => {
     const bothDisabled = normalizeAuthAccessPolicy({ enableEmailPasswordLogin: false, enableGoogleLogin: false });
     expect(bothDisabled.enableEmailPasswordLogin).toBe(true);
     expect(bothDisabled.enableGoogleLogin).toBe(true);
+
+    // Always force external-domain bypass flags to false even if stored as true in Firestore
+    const legacyExternalFlags = normalizeAuthAccessPolicy({
+      allowExternalGoogleAccounts: true,
+      allowRegisteredExternalEmails: true,
+    });
+    expect(legacyExternalFlags.allowExternalGoogleAccounts).toBe(false);
+    expect(legacyExternalFlags.allowRegisteredExternalEmails).toBe(false);
+  });
+
+  it('strictly validates official rsu.edu.ph emails and bootstrap admin exception', () => {
+    expect(isRsuEmail('user@rsu.edu.ph')).toBe(true);
+    expect(isRsuEmail('  USER@RSU.EDU.PH  ')).toBe(true);
+    expect(isRsuEmail('staff@campus.rsu.edu.ph')).toBe(true);
+
+    expect(isRsuEmail('admin@eoms.com')).toBe(false);
+    expect(isRsuEmail('user@gmail.com')).toBe(false);
+    expect(isRsuEmail('user@evilrsu.edu.ph')).toBe(false);
+    expect(isRsuEmail('user.rsu.edu.ph@gmail.com')).toBe(false);
+    expect(isRsuEmail('@rsu.edu.ph')).toBe(false);
+    expect(isRsuEmail('user@.rsu.edu.ph')).toBe(false);
+    expect(isRsuEmail('user name@rsu.edu.ph')).toBe(false);
+    expect(isRsuEmail('')).toBe(false);
+    expect(isRsuEmail(null)).toBe(false);
+    expect(isRsuEmail(undefined)).toBe(false);
+
+    expect(isAllowedPortalEmail('user@rsu.edu.ph')).toBe(true);
+    expect(isAllowedPortalEmail('staff@campus.rsu.edu.ph')).toBe(true);
+    expect(isAllowedPortalEmail('admin@eoms.com')).toBe(true);
+    expect(isAllowedPortalEmail('  ADMIN@EOMS.COM ')).toBe(true);
+    expect(isAllowedPortalEmail('other@eoms.com')).toBe(false);
+    expect(isAllowedPortalEmail('user@gmail.com')).toBe(false);
+    expect(isAllowedPortalEmail('user@evilrsu.edu.ph')).toBe(false);
+  });
+
+  it('builds RSU email policy feedback mentioning registered accounts and DPO contact', () => {
+    const feedback = buildRsuEmailRequiredFeedback();
+    expect(feedback.variant).toBe('error');
+    expect(feedback.message).toContain('@rsu.edu.ph');
+    expect(feedback.message).toContain('previously registered accounts');
+    expect(feedback.hint).toContain('Data Privacy Office');
+    expect(feedback.hint).toContain(DPO_CONTACT_EMAIL);
   });
 });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminFirestore, getAdminAuth } from '@/firebase/admin';
 import { Timestamp } from 'firebase-admin/firestore';
 import { enforceRateLimit } from '@/lib/rate-limit';
+import { isAllowedPortalEmail } from '@/lib/login-security';
 
 export const dynamic = 'force-dynamic';
 
@@ -244,11 +245,13 @@ export async function GET(req: NextRequest) {
       const idToken = authHeader.split('Bearer ')[1];
       try {
         const decoded = await auth.verifyIdToken(idToken);
-        const userDoc = await firestore.collection('users').doc(decoded.uid).get();
-        const role = userDoc.data()?.role;
-        if (role === 'Admin' || role === 'Super Admin' || decoded.email === 'admin@eoms.com') {
-          isAuthorized = true;
-          rateLimitSubject = `user:${decoded.uid}`;
+        if (isAllowedPortalEmail(decoded.email)) {
+          const userDoc = await firestore.collection('users').doc(decoded.uid).get();
+          const role = userDoc.data()?.role;
+          if (role === 'Admin' || role === 'Super Admin' || decoded.email?.toLowerCase() === 'admin@eoms.com') {
+            isAuthorized = true;
+            rateLimitSubject = `user:${decoded.uid}`;
+          }
         }
       } catch {
         // invalid token

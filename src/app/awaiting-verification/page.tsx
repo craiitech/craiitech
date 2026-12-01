@@ -10,6 +10,11 @@ import { doc, updateDoc } from '@/firebase/firestore-wrapper';
 import { Loader2, CheckCircle, ShieldAlert } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { NdaAgreementContent } from '@/components/auth/nda-agreement';
+import {
+  NON_RSU_SIGNOUT_STORAGE_KEY,
+  RSU_EMAIL_REQUIRED_QUERY_PARAM,
+  isAllowedPortalEmail,
+} from '@/lib/login-security';
 
 export default function AwaitingVerificationPage() {
   const router = useRouter();
@@ -22,7 +27,23 @@ export default function AwaitingVerificationPage() {
 
   useEffect(() => {
     if (!isUserLoading) {
-      if (!user || !userProfile) {
+      if (!user) {
+        router.push('/login');
+        return;
+      }
+      if (user.isAnonymous || !isAllowedPortalEmail(user.email)) {
+        if (!user.isAnonymous && typeof window !== 'undefined') {
+          try {
+            sessionStorage.setItem(NON_RSU_SIGNOUT_STORAGE_KEY, 'true');
+          } catch {
+            // Ignore sessionStorage errors
+          }
+        }
+        auth?.signOut().catch(() => {});
+        router.push(`/login?reason=${RSU_EMAIL_REQUIRED_QUERY_PARAM}`);
+        return;
+      }
+      if (!userProfile) {
         router.push('/login');
         return;
       }
@@ -49,7 +70,7 @@ export default function AwaitingVerificationPage() {
         setView('nda');
       }
     }
-  }, [user, userProfile, isUserLoading, router]);
+  }, [user, userProfile, isUserLoading, auth, router]);
 
   const handleLogout = async () => {
     if (auth) {

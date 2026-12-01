@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { BadgeCheck, Globe, KeyRound, Loader2, Lock, Mail, Save, ShieldCheck } from 'lucide-react';
 import type { SystemSettings } from '@/lib/types';
-import { getAuthMethodModeLabel, normalizeAuthAccessPolicy } from '@/lib/login-security';
+import { DPO_CONTACT_EMAIL, getAuthMethodModeLabel, normalizeAuthAccessPolicy } from '@/lib/login-security';
 
 export function AuthAccessSettingsManagement() {
   const firestore = useFirestore();
@@ -22,8 +22,6 @@ export function AuthAccessSettingsManagement() {
 
   const [enableEmailPasswordLogin, setEnableEmailPasswordLogin] = useState(true);
   const [enableGoogleLogin, setEnableGoogleLogin] = useState(true);
-  const [allowExternalGoogleAccounts, setAllowExternalGoogleAccounts] = useState(false);
-  const [allowRegisteredExternalEmails, setAllowRegisteredExternalEmails] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -31,8 +29,6 @@ export function AuthAccessSettingsManagement() {
       const policy = normalizeAuthAccessPolicy(settings);
       setEnableEmailPasswordLogin(policy.enableEmailPasswordLogin);
       setEnableGoogleLogin(policy.enableGoogleLogin);
-      setAllowExternalGoogleAccounts(policy.allowExternalGoogleAccounts);
-      setAllowRegisteredExternalEmails(policy.allowRegisteredExternalEmails);
     }
   }, [settings]);
 
@@ -77,22 +73,17 @@ export function AuthAccessSettingsManagement() {
         {
           enableEmailPasswordLogin,
           enableGoogleLogin,
-          allowExternalGoogleAccounts,
-          allowRegisteredExternalEmails,
+          allowExternalGoogleAccounts: false,
+          allowRegisteredExternalEmails: false,
           updatedAt: serverTimestamp(),
           updatedBy: userProfile?.id || 'admin',
         },
         { merge: true },
       );
       const methodLabel = getAuthMethodModeLabel({ enableEmailPasswordLogin, enableGoogleLogin });
-      const domainSummary = allowRegisteredExternalEmails
-        ? 'Registered emails of any domain allowed.'
-        : allowExternalGoogleAccounts
-          ? 'Non-RSU accounts permitted via Google.'
-          : 'Restricted to @rsu.edu.ph accounts.';
       toast({
         title: 'Sign-in Access Policy Saved',
-        description: `Methods: ${methodLabel}. ${domainSummary}`,
+        description: `Methods: ${methodLabel}. Strictly restricted to official @rsu.edu.ph accounts.`,
       });
     } catch (error) {
       console.error('Failed to save sign-in access policy:', error);
@@ -107,11 +98,7 @@ export function AuthAccessSettingsManagement() {
   };
 
   const methodModeLabel = getAuthMethodModeLabel({ enableEmailPasswordLogin, enableGoogleLogin });
-  const policyLabel = allowRegisteredExternalEmails
-    ? 'Registered emails of any domain'
-    : allowExternalGoogleAccounts
-      ? 'RSU email or Google sign-in'
-      : 'Institutional @rsu.edu.ph only';
+  const policyLabel = 'Institutional @rsu.edu.ph only';
 
   return (
     <Card className="border-primary/20 shadow-xs">
@@ -186,53 +173,31 @@ export function AuthAccessSettingsManagement() {
         </div>
 
         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground pt-1">Domain Restrictions</p>
-        <div className="flex items-start justify-between gap-4 rounded-xl border p-4">
-          <div className="flex gap-3">
-            <div className="h-9 w-9 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <Globe className="h-4 w-4" />
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold">Allow non-RSU Google accounts</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                When ON, accounts that are not <strong>@rsu.edu.ph</strong> may still enter if they sign in through
-                Google. Email and password access remains limited to <strong>@rsu.edu.ph</strong>.
-              </p>
-            </div>
+        <div className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+          <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <Mail className="h-4 w-4" />
           </div>
-          <Switch
-            checked={allowExternalGoogleAccounts}
-            onCheckedChange={setAllowExternalGoogleAccounts}
-            disabled={isLoading || isSaving}
-            aria-label="Allow non-RSU Google accounts"
-          />
-        </div>
-
-        <div className="flex items-start justify-between gap-4 rounded-xl border p-4">
-          <div className="flex gap-3">
-            <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Mail className="h-4 w-4" />
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-bold">Strict Institutional Domain Lock (@rsu.edu.ph)</p>
+              <Badge variant="secondary" className="text-[10px] font-bold uppercase">
+                Enforced
+              </Badge>
             </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold">Allow all registered email addresses</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                When ON, any email domain is accepted as long as the account is already registered in the users
-                registry. Unregistered emails remain blocked. This takes priority over the Google exception above.
-              </p>
-            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Only official <strong>@rsu.edu.ph</strong> email addresses (plus the bootstrap system administrator) are
+              permitted to register, sign in, or maintain active sessions — including previously registered accounts.
+              Personnel without an official RSU email must visit or contact the <strong>Data Privacy Office</strong> (
+              <span className="font-semibold text-foreground">{DPO_CONTACT_EMAIL}</span>) to request an institutional
+              email account.
+            </p>
           </div>
-          <Switch
-            checked={allowRegisteredExternalEmails}
-            onCheckedChange={setAllowRegisteredExternalEmails}
-            disabled={isLoading || isSaving}
-            aria-label="Allow all registered email addresses"
-          />
         </div>
 
         <div className="flex items-start gap-2.5 rounded-lg bg-muted/50 p-3 text-[11px] text-muted-foreground">
           <KeyRound className="h-4 w-4 shrink-0 text-primary" />
           <p className="leading-relaxed">
-            With both options OFF, only official <strong>@rsu.edu.ph</strong> accounts (and the bootstrap system
-            administrator) can sign in. Changes apply to the next sign-in attempt.
+            Saving this policy also clears any legacy external-domain exceptions in <code>system/settings</code>.
           </p>
         </div>
       </CardContent>

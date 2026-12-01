@@ -40,8 +40,12 @@ import {
   type AuthFeedback,
   type LoginSecurityState,
   DEFAULT_AUTH_ACCESS_POLICY,
+  DPO_CONTACT_EMAIL,
   MAX_FAILED_CAPTCHA_ATTEMPTS_BEFORE_LOCKOUT,
   MAX_FAILED_PASSWORD_ATTEMPTS_BEFORE_CAPTCHA,
+  NON_RSU_SIGNOUT_STORAGE_KEY,
+  RSU_EMAIL_REQUIRED_QUERY_PARAM,
+  buildRsuEmailRequiredFeedback,
   clearLocalSecurityState,
   createEmptySecurityState,
   formatLockoutCountdown,
@@ -49,7 +53,9 @@ import {
   generateNumericCaptcha,
   getRemainingLockoutMs,
   isAccountLocked,
+  isAllowedPortalEmail,
   isInvalidCredentialErrorCode,
+  isRsuEmail,
   mergeSecurityStates,
   normalizeAuthAccessPolicy,
   normalizeLoginIdentifier,
@@ -262,9 +268,33 @@ export function AuthForm({ initialTab }: AuthFormProps) {
     [],
   );
 
-  // Automatically redirect if already logged in with a profile
+  // Surface non-RSU session revocation notice when redirected from protected pages
   useEffect(() => {
-    if (user && userProfile && !isUserLoading) {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const reason = url.searchParams.get('reason');
+    let hasStoredNotice = false;
+    try {
+      hasStoredNotice = sessionStorage.getItem(NON_RSU_SIGNOUT_STORAGE_KEY) === 'true';
+      if (hasStoredNotice) {
+        sessionStorage.removeItem(NON_RSU_SIGNOUT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore sessionStorage access errors
+    }
+
+    if (reason === RSU_EMAIL_REQUIRED_QUERY_PARAM || hasStoredNotice) {
+      setAuthFeedback(buildRsuEmailRequiredFeedback());
+      if (reason === RSU_EMAIL_REQUIRED_QUERY_PARAM) {
+        url.searchParams.delete('reason');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    }
+  }, []);
+
+  // Automatically redirect if already logged in with an allowed profile
+  useEffect(() => {
+    if (user && !user.isAnonymous && isAllowedPortalEmail(user.email) && userProfile && !isUserLoading) {
       router.push('/dashboard');
     }
   }, [user, userProfile, isUserLoading, router]);
@@ -380,13 +410,10 @@ export function AuthForm({ initialTab }: AuthFormProps) {
           return;
         }
 
-        const isInstitutional = normalizedEmail.endsWith('@rsu.edu.ph') || normalizedEmail === 'admin@eoms.com';
+        const isInstitutional = isAllowedPortalEmail(normalizedEmail);
         const providerId = additionalInfo?.providerId || (result as any).credential?.providerId || '';
         const isGoogle = providerId === 'google.com';
 
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        const isRegistered = userDoc.exists();
         const policy = await getAuthAccessPolicy(firestore);
         setAuthAccessPolicy(policy);
 
@@ -418,33 +445,17 @@ export function AuthForm({ initialTab }: AuthFormProps) {
           return;
         }
 
-        let isAccessAllowed = isInstitutional;
-        if (!isAccessAllowed) {
-          if (policy.allowRegisteredExternalEmails) {
-            // Any email domain is accepted, but only for accounts already in the registry.
-            isAccessAllowed = isRegistered;
-          } else if (policy.allowExternalGoogleAccounts) {
-            // Non-institutional accounts may enter only through Google sign-in.
-            isAccessAllowed = isGoogle;
-          }
-        }
-
-        if (!isAccessAllowed) {
+        if (!isInstitutional) {
           if (auth) {
             await auth.signOut();
           }
-          setAuthFeedback({
-            variant: 'error',
-            title: 'Access Denied',
-            message: policy.allowRegisteredExternalEmails
-              ? 'This email address is not registered in the system. Please contact the administrator to register your account.'
-              : policy.allowExternalGoogleAccounts
-                ? 'Please sign in with your official @rsu.edu.ph account or continue with Google.'
-                : 'Please connect using your official Romblon State University Google account (@rsu.edu.ph).',
-          });
+          setAuthFeedback(buildRsuEmailRequiredFeedback());
           setIsSubmitting(false);
           return;
         }
+
+        const userDocRef = doc(firestore, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
 
         clearLocalSecurityState(normalizedEmail);
         setSecurityState(resetLoginSecurityState());
@@ -604,6 +615,14 @@ export function AuthForm({ initialTab }: AuthFormProps) {
     }
 
     const targetEmail = normalizeLoginIdentifier(email);
+    if (!isAllowedPortalEmail(targetEmail)) {
+      setPassword('');
+      setCaptchaInput('');
+      setIsPasswordVisible(false);
+      setAuthFeedback(buildRsuEmailRequiredFeedback());
+      return;
+    }
+
     setIsSubmitting(true);
     setAuthFeedback(null);
 
@@ -754,14 +773,8 @@ export function AuthForm({ initialTab }: AuthFormProps) {
       return;
     }
     const normalizedEmail = email.trim().toLowerCase();
-    const isInstitutional = normalizedEmail.endsWith('@rsu.edu.ph');
-    const isDev = process.env.NODE_ENV !== 'production';
-    if (!isInstitutional && !isDev) {
-      setAuthFeedback({
-        variant: 'error',
-        title: 'Institutional Email Required',
-        message: 'Please register using your official university email (@rsu.edu.ph).',
-      });
+    if (!isRsuEmail(normalizedEmail)) {
+      setAuthFeedback(buildRsuEmailRequiredFeedback());
       return;
     }
     if (!privacyPolicyAgreed) {
@@ -775,7 +788,7 @@ export function AuthForm({ initialTab }: AuthFormProps) {
     setIsSubmitting(true);
     setAuthFeedback(null);
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
       await handleAuthResult(userCredential);
     } catch (error) {
       const errorCode = (error as AuthError).code;
@@ -786,12 +799,17 @@ export function AuthForm({ initialTab }: AuthFormProps) {
 
   const handleResetPasswordSubmit = async () => {
     if (!auth || !resetEmail) return;
+    if (!isAllowedPortalEmail(resetEmail)) {
+      setIsResetDialogOpen(false);
+      setAuthFeedback(buildRsuEmailRequiredFeedback());
+      return;
+    }
     setIsSendingReset(true);
     try {
-      await sendPasswordResetEmail(auth, resetEmail);
+      await sendPasswordResetEmail(auth, resetEmail.trim());
       toast({
         title: 'Reset Link Sent',
-        description: `A password reset email has been sent to ${resetEmail}. Please check your inbox.`,
+        description: `A password reset email has been sent to ${resetEmail.trim()}. Please check your inbox.`,
       });
       setIsResetDialogOpen(false);
       setResetEmail('');
@@ -834,11 +852,7 @@ export function AuthForm({ initialTab }: AuthFormProps) {
     }
 
     const provider = new GoogleAuthProvider();
-    const allowExternalAccounts =
-      latestPolicy.allowExternalGoogleAccounts || latestPolicy.allowRegisteredExternalEmails;
-    provider.setCustomParameters(
-      allowExternalAccounts ? { prompt: 'select_account' } : { prompt: 'select_account', hd: 'rsu.edu.ph' },
-    );
+    provider.setCustomParameters({ prompt: 'select_account', hd: 'rsu.edu.ph' });
 
     // Attempt popup first
     signInWithPopup(auth, provider)
@@ -920,7 +934,7 @@ export function AuthForm({ initialTab }: AuthFormProps) {
           <Input
             id="email-signin"
             type="email"
-            placeholder="Enter your email"
+            placeholder="name@rsu.edu.ph"
             required
             value={email}
             onChange={(e) => handleSignInEmailChange(e.target.value)}
@@ -1008,6 +1022,13 @@ export function AuthForm({ initialTab }: AuthFormProps) {
           'Sign In'
         )}
       </Button>
+
+      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-[11px] text-emerald-100 leading-relaxed">
+        Only official <strong className="text-white">@rsu.edu.ph</strong> email accounts are permitted (even if
+        previously registered). Need an RSU email? Visit or contact the{' '}
+        <strong className="text-white">Data Privacy Office</strong> (
+        <span className="underline">{DPO_CONTACT_EMAIL}</span>) to request one.
+      </div>
     </form>
   );
 
@@ -1020,9 +1041,11 @@ export function AuthForm({ initialTab }: AuthFormProps) {
           </span>
         </div>
         <p className="text-xs text-gray-300 leading-relaxed">
-          Account registration uses your official{' '}
-          <strong className="text-white">Romblon State University Email (@rsu.edu.ph)</strong> via Google
-          Authentication.
+          Only official <strong className="text-white">Romblon State University Email (@rsu.edu.ph)</strong> accounts
+          are accepted (including previously registered accounts). No RSU email yet? Visit or contact the{' '}
+          <strong className="text-white">Data Privacy Office</strong> (
+          <span className="underline text-emerald-200">{DPO_CONTACT_EMAIL}</span>) to request your RSU email before
+          registering.
         </p>
         <div className="space-y-1.5 pt-1 border-t border-gray-700/60 text-[11px] text-gray-300">
           <p className="font-bold text-white">What happens after connecting your RSU Google account:</p>

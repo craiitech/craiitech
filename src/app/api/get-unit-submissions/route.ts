@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminAuth, getAdminFirestore } from '@/firebase/admin';
 import { enforceRateLimit } from '@/lib/rate-limit';
+import { RSU_EMAIL_POLICY_HINT, RSU_EMAIL_POLICY_MESSAGE, isAllowedPortalEmail } from '@/lib/login-security';
 
 const SUBMISSIONS_IP_RATE_LIMIT = { name: 'unit-submissions-ip', limit: 60, windowSeconds: 60 };
 const SUBMISSIONS_USER_RATE_LIMIT = { name: 'unit-submissions-user', limit: 30, windowSeconds: 60 };
@@ -27,6 +28,9 @@ export async function GET(req: NextRequest) {
     }
 
     const decodedToken = await auth.verifyIdToken(idToken);
+    if (!isAllowedPortalEmail(decodedToken.email)) {
+      return NextResponse.json({ message: `${RSU_EMAIL_POLICY_MESSAGE} ${RSU_EMAIL_POLICY_HINT}` }, { status: 403 });
+    }
     const uid = decodedToken.uid;
     const userRateLimitResponse = await enforceRateLimit(req, SUBMISSIONS_USER_RATE_LIMIT, `user:${uid}`);
     if (userRateLimitResponse) return userRateLimitResponse;

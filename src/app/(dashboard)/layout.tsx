@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo, useCallback, useRef, useState, useEffect, Suspense } from 'react';
-import { useFirebase, useCollection, useMemoFirebase, useUser, type WithId } from '@/firebase';
+import { useFirebase, useCollection, useMemoFirebase, useUser, useAuth, type WithId } from '@/firebase';
 import { useYear } from '@/lib/year-provider';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -46,6 +46,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { VoiceProvider } from '@/components/voice/voice-provider';
 import { getNextCarActionInfo } from '@/lib/car-utils';
+import {
+  NON_RSU_SIGNOUT_STORAGE_KEY,
+  RSU_EMAIL_REQUIRED_QUERY_PARAM,
+  isAllowedPortalEmail,
+} from '@/lib/login-security';
 
 const CURRENT_SYSTEM_VERSION = '2.7.0';
 
@@ -182,6 +187,7 @@ function SidebarEomsPoints({
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const auth = useAuth();
   const { toast } = useToast();
   const isOnline = useNetworkStatus();
   const {
@@ -992,7 +998,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (isUserLoading) return;
     if (pathname === '/complete-registration' || pathname === '/awaiting-verification') return;
-    if (!user) {
+    if (!user || user.isAnonymous || !isAllowedPortalEmail(user.email)) {
+      if (user && !user.isAnonymous && !isAllowedPortalEmail(user.email)) {
+        if (typeof window !== 'undefined') {
+          try {
+            sessionStorage.setItem(NON_RSU_SIGNOUT_STORAGE_KEY, 'true');
+          } catch {
+            // Ignore sessionStorage errors
+          }
+        }
+        auth?.signOut().catch(() => {});
+        router.push(`/login?reason=${RSU_EMAIL_REQUIRED_QUERY_PARAM}`);
+        return;
+      }
       router.push('/login');
       return;
     }
@@ -1028,7 +1046,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     } else {
       router.push('/complete-registration');
     }
-  }, [user, userProfile, isUserLoading, isAdmin, userRole, pathname, router]);
+  }, [user, userProfile, isUserLoading, isAdmin, userRole, assignments, pathname, auth, router]);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {

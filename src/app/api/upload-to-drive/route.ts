@@ -5,6 +5,7 @@ import { URL } from 'url';
 import { extractDriveFolderId } from '@/lib/utils';
 import { getAdminAuth } from '@/firebase/admin';
 import { enforceRateLimit } from '@/lib/rate-limit';
+import { RSU_EMAIL_POLICY_HINT, RSU_EMAIL_POLICY_MESSAGE, isAllowedPortalEmail } from '@/lib/login-security';
 
 const UPLOAD_IP_RATE_LIMIT = { name: 'drive-upload-ip', limit: 12, windowSeconds: 600 };
 const UPLOAD_USER_RATE_LIMIT = { name: 'drive-upload-user', limit: 6, windowSeconds: 600 };
@@ -117,6 +118,15 @@ export async function POST(req: NextRequest) {
       const token = authHeader.split('Bearer ')[1];
       try {
         const decodedToken = await auth.verifyIdToken(token);
+        if (!isAllowedPortalEmail(decodedToken.email)) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `${RSU_EMAIL_POLICY_MESSAGE} ${RSU_EMAIL_POLICY_HINT}`,
+            },
+            { status: 403 },
+          );
+        }
         const userRateLimitResponse = await enforceRateLimit(req, UPLOAD_USER_RATE_LIMIT, `user:${decodedToken.uid}`);
         if (userRateLimitResponse) return userRateLimitResponse;
       } catch (authError) {

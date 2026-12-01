@@ -27,6 +27,13 @@ import { getApp } from 'firebase/app';
 import { InlinePrivacyNotice } from '@/components/common/inline-privacy-notice';
 import type { Campus, Unit, DeviceBinding, AttendanceActivity, ActivityAttendanceLog } from '@/lib/types';
 import {
+  DPO_CONTACT_EMAIL,
+  RSU_EMAIL_POLICY_HINT,
+  RSU_EMAIL_POLICY_MESSAGE,
+  isAllowedPortalEmail,
+  isRsuEmail,
+} from '@/lib/login-security';
+import {
   generatePayloadSignature,
   generateActivityCode,
   signOfflineLog,
@@ -426,6 +433,12 @@ export default function RsuAttendanceApp() {
       const app = getApp();
       const auth = getAuth(app);
       const unsubscribe = onAuthStateChanged(auth, (user) => {
+        if (user && !user.isAnonymous && !isAllowedPortalEmail(user.email)) {
+          signOut(auth).catch(() => {});
+          setFirebaseUser(null);
+          setAuthError(`${RSU_EMAIL_POLICY_MESSAGE} ${RSU_EMAIL_POLICY_HINT}`);
+          return;
+        }
         setFirebaseUser(user);
         if (user && role === 'employee' && !fullName) {
           setFullName(user.displayName || user.email?.split('@')[0] || '');
@@ -442,10 +455,15 @@ export default function RsuAttendanceApp() {
     e.preventDefault();
     setAuthError('');
     setIsAuthLoading(true);
+    if (!isAllowedPortalEmail(authEmail)) {
+      setAuthError(`${RSU_EMAIL_POLICY_MESSAGE} ${RSU_EMAIL_POLICY_HINT}`);
+      setIsAuthLoading(false);
+      return;
+    }
     try {
       const app = getApp();
       const auth = getAuth(app);
-      await signInWithEmailAndPassword(auth, authEmail, authPassword);
+      await signInWithEmailAndPassword(auth, authEmail.trim(), authPassword);
       setIsAuthLoading(false);
     } catch (err: any) {
       setAuthError(err.message || 'Login failed.');
@@ -457,10 +475,15 @@ export default function RsuAttendanceApp() {
     e.preventDefault();
     setAuthError('');
     setIsAuthLoading(true);
+    if (!isRsuEmail(authEmail)) {
+      setAuthError(`${RSU_EMAIL_POLICY_MESSAGE} ${RSU_EMAIL_POLICY_HINT}`);
+      setIsAuthLoading(false);
+      return;
+    }
     try {
       const app = getApp();
       const auth = getAuth(app);
-      await createUserWithEmailAndPassword(auth, authEmail, authPassword);
+      await createUserWithEmailAndPassword(auth, authEmail.trim(), authPassword);
       setIsAuthLoading(false);
     } catch (err: any) {
       setAuthError(err.message || 'Account creation failed.');
@@ -2115,6 +2138,14 @@ export default function RsuAttendanceApp() {
                   )}
                 </Button>
               </form>
+
+              <p className="text-[10px] text-center text-slate-400 leading-relaxed">
+                Only official <strong className="text-slate-200">@rsu.edu.ph</strong> emails are permitted (even if
+                previously registered). Visit or contact the{' '}
+                <strong className="text-slate-200">Data Privacy Office</strong> (
+                <span className="underline text-emerald-300">{DPO_CONTACT_EMAIL}</span>) to request an official RSU
+                email.
+              </p>
 
               <p className="text-[8px] text-center text-slate-500 uppercase tracking-wide">
                 After login, you will register your device for attendance QR code access.

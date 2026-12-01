@@ -5,8 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, writeBatch, serverTimestamp } from '@/firebase/firestore-wrapper';
+import {
+  NON_RSU_SIGNOUT_STORAGE_KEY,
+  RSU_EMAIL_REQUIRED_QUERY_PARAM,
+  isAllowedPortalEmail,
+} from '@/lib/login-security';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -35,9 +40,30 @@ export default function CompleteRegistrationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPrivacyDialogOpen, setIsPrivacyDialogOpen] = useState(false);
   const router = useRouter();
+  const auth = useAuth();
   const { user, userProfile, isUserLoading: isAuthLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  // Redirect unauthenticated or non-RSU users (including previously registered external emails)
+  useEffect(() => {
+    if (isAuthLoading) return;
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (user.isAnonymous || !isAllowedPortalEmail(user.email)) {
+      if (!user.isAnonymous && typeof window !== 'undefined') {
+        try {
+          sessionStorage.setItem(NON_RSU_SIGNOUT_STORAGE_KEY, 'true');
+        } catch {
+          // Ignore sessionStorage errors
+        }
+      }
+      auth?.signOut().catch(() => {});
+      router.push(`/login?reason=${RSU_EMAIL_REQUIRED_QUERY_PARAM}`);
+    }
+  }, [user, isAuthLoading, auth, router]);
 
   // Ensure we only fetch campuses once we have an auth user to avoid permission errors
   const campusesQuery = useMemoFirebase(

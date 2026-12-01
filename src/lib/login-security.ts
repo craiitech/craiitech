@@ -1,3 +1,14 @@
+export const BOOTSTRAP_ADMIN_EMAIL = 'admin@eoms.com';
+export const DPO_CONTACT_EMAIL = 'dpo@rsu.edu.ph';
+export const RSU_EMAIL_REQUIRED_QUERY_PARAM = 'rsu-email-required';
+export const NON_RSU_SIGNOUT_STORAGE_KEY = 'rsu_eoms_non_rsu_signout_notice';
+
+export const RSU_EMAIL_POLICY_TITLE = 'Official RSU Email Required';
+export const RSU_EMAIL_POLICY_MESSAGE =
+  'Only official Romblon State University (@rsu.edu.ph) email addresses are allowed to access this portal, including previously registered accounts. Please register and sign in using your official @rsu.edu.ph email address.';
+export const RSU_EMAIL_POLICY_HINT =
+  'If you do not yet have an official RSU email address, please visit or contact the Data Privacy Office (dpo@rsu.edu.ph) to request your @rsu.edu.ph email.';
+
 export const MAX_FAILED_PASSWORD_ATTEMPTS_BEFORE_CAPTCHA = 3;
 export const MAX_FAILED_CAPTCHA_ATTEMPTS_BEFORE_LOCKOUT = 5;
 export const ACCOUNT_LOCKOUT_DURATION_MS = 30 * 60 * 1000;
@@ -56,8 +67,34 @@ export function normalizeAuthAccessPolicy(
   return {
     enableEmailPasswordLogin,
     enableGoogleLogin,
-    allowExternalGoogleAccounts: data?.allowExternalGoogleAccounts === true,
-    allowRegisteredExternalEmails: data?.allowRegisteredExternalEmails === true,
+    // Strictly lock external-domain toggles off so non-@rsu.edu.ph accounts cannot bypass portal policy.
+    allowExternalGoogleAccounts: false,
+    allowRegisteredExternalEmails: false,
+  };
+}
+
+export function isRsuEmail(email: string | null | undefined): boolean {
+  if (typeof email !== 'string') return false;
+  const trimmed = email.trim().toLowerCase();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  const parts = trimmed.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  if (!local || !domain) return false;
+  return domain === 'rsu.edu.ph' || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.rsu\.edu\.ph$/.test(domain);
+}
+
+export function isAllowedPortalEmail(email: string | null | undefined): boolean {
+  if (isRsuEmail(email)) return true;
+  return typeof email === 'string' && normalizeLoginIdentifier(email) === BOOTSTRAP_ADMIN_EMAIL;
+}
+
+export function buildRsuEmailRequiredFeedback(): AuthFeedback {
+  return {
+    variant: 'error',
+    title: RSU_EMAIL_POLICY_TITLE,
+    message: RSU_EMAIL_POLICY_MESSAGE,
+    hint: RSU_EMAIL_POLICY_HINT,
   };
 }
 
