@@ -1,9 +1,20 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useFirestore, useUser, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { useYear } from '@/lib/year-provider';
 import { collection, query, where, doc, updateDoc, addDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  CoachMark,
+  GuidedEmptyState,
+  GuidedTourStep,
+  InlineHint,
+  OPERATIONAL_PLAN_TOUR_EVENT,
+  OperationalPlanTour,
+  SetupChecklist,
+  SetupChecklistStep,
+} from '@/components/operational-plan/proactive-guidance';
 import type {
   OperationalPlanItem,
   QualityObjectiveItem,
@@ -86,8 +97,52 @@ const MONTH_NAMES = [
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+const KPI_TOUR_STEPS: GuidedTourStep[] = [
+  {
+    id: 'context',
+    target: '[data-tour="kpi-context"]',
+    title: 'Scope the Tracker',
+    content:
+      'Choose the unit and cycle you want to monitor. First Cycle tracks baseline deliverables, while Final Cycle reveals remaining gaps that still need accomplishment reports.',
+    placement: 'bottom',
+  },
+  {
+    id: 'metrics',
+    target: '[data-tour="kpi-metrics"]',
+    title: 'Read the KPI Strip',
+    content:
+      'Overall implementation, 100% completed deliverables, active work, and below-target warnings are calculated live from your logged monthly progress.',
+    placement: 'bottom',
+  },
+  {
+    id: 'horizon',
+    target: '[data-tour="kpi-horizon"]',
+    title: 'Plan This Month & Next',
+    content:
+      'The horizon cards list deliverables scheduled for the current and upcoming month so you can log progress or prepare logistics in advance.',
+    placement: 'bottom',
+  },
+  {
+    id: 'table',
+    target: '[data-tour="kpi-table"]',
+    title: 'Log Progress Month by Month',
+    content:
+      'Click any month chip or the Update Progress button to record activities, actual output, attainment percentage, and evidence for that specific month.',
+    placement: 'top',
+  },
+  {
+    id: 'checklist',
+    target: '[data-tour="kpi-checklist"]',
+    title: 'Keep Every Deliverable Audit-Ready',
+    content:
+      'This pinned checklist tracks setup and monitoring steps. Click a step to jump to the matrix, open the next update, or review the ROAP register.',
+    placement: 'left',
+  },
+];
+
 export function UnitKpiTracker() {
   const firestore = useFirestore();
+  const router = useRouter();
   const { userProfile, isAdmin, isSupervisor } = useUser();
   const { toast } = useToast();
   const { selectedYear } = useYear();
@@ -573,10 +628,91 @@ export function UnitKpiTracker() {
     }
   };
 
+  const currentMonthLogged = useMemo(
+    () =>
+      currentMonthItems.length > 0 &&
+      currentMonthItems.every((item) => Boolean(item.monthlyAccomplishments?.[currentCalendarMonth])),
+    [currentMonthItems, currentCalendarMonth],
+  );
+
+  const filteredUnitRisks = useMemo(
+    () => (unitRisks || []).filter((risk) => (riskFilterType === 'all' ? true : risk.type === riskFilterType)),
+    [unitRisks, riskFilterType],
+  );
+
+  const setupSteps: SetupChecklistStep[] = [
+    {
+      id: 'context',
+      title: 'Confirm unit, cycle & active month',
+      description: 'Select the unit and cycle so the tracker loads the right deliverables and reporting period.',
+      complete: Boolean(selectedUnitId && currentUnit),
+      actionLabel: 'Review',
+      onClick: () => {
+        document.querySelector('[data-tour="kpi-context"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      },
+    },
+    {
+      id: 'deliverables',
+      title: 'Schedule deliverables in the matrix',
+      description: 'Create action plans and choose their implementation months in Quality Objectives Monitoring.',
+      complete: unifiedQomItems.length > 0,
+      actionLabel: unifiedQomItems.length > 0 ? 'Review' : 'Open Matrix',
+      onClick: () => router.push('/operational-plan?tab=grid'),
+    },
+    {
+      id: 'current-month',
+      title: 'Log current month progress',
+      description: 'Record activities, output, attainment %, and evidence for every deliverable scheduled this month.',
+      complete: currentMonthLogged,
+      actionLabel: currentMonthLogged ? 'View' : 'Log',
+      onClick: () => {
+        const firstItem = currentMonthItems[0];
+        if (firstItem) {
+          handleOpenUpdateModal(firstItem, currentCalendarMonth);
+        } else {
+          toast({
+            title: 'Nothing scheduled this month',
+            description: 'Edit the monitoring matrix to schedule an activity for the current month.',
+          });
+          router.push('/operational-plan?tab=grid');
+        }
+      },
+    },
+    {
+      id: 'warnings',
+      title: 'Resolve below-target months',
+      description: 'Catch up missed past months and clear deliverables that are still under the 100% target.',
+      complete: stats.total > 0 && stats.underWarning === 0 && missedPastMonthAlerts.length === 0,
+      actionLabel: 'Review',
+      onClick: () => {
+        const firstAlert = missedPastMonthAlerts[0];
+        if (firstAlert) {
+          handleOpenUpdateModal(firstAlert.item, firstAlert.missedMonths[0]);
+        } else {
+          setFilterStatus('warning');
+          document.querySelector('[data-tour="kpi-table"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      },
+    },
+    {
+      id: 'roap',
+      title: 'Review Risk & ROAP register',
+      description: 'Confirm unit risks and opportunities are registered with treatment plans linked to objectives.',
+      complete: (unitRisks?.length || 0) > 0,
+      actionLabel: 'Review',
+      onClick: () => {
+        document.querySelector('[data-tour="kpi-risks"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+    },
+  ];
+
   return (
     <div className="space-y-6">
       {/* 1. Header & Controls */}
-      <Card className="border shadow-xs bg-linear-to-r from-blue-50/50 via-background to-indigo-50/30 dark:from-blue-950/20 dark:to-indigo-950/10">
+      <Card
+        data-tour="kpi-context"
+        className="border shadow-xs bg-linear-to-r from-blue-50/50 via-background to-indigo-50/30 dark:from-blue-950/20 dark:to-indigo-950/10"
+      >
         <CardHeader className="py-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -653,7 +789,16 @@ export function UnitKpiTracker() {
 
             {/* Cycle Selector */}
             <div className="space-y-1">
-              <Label className="text-[11px] font-bold text-muted-foreground uppercase">Cycle</Label>
+              <div className="flex items-center gap-1.5">
+                <Label className="text-[11px] font-bold text-muted-foreground uppercase">Cycle</Label>
+                <CoachMark
+                  id="kpi-cycle"
+                  title="Cycle changes the monitoring lens"
+                  description="First Cycle monitors baseline plan deliverables. Final Cycle treats any deliverable still under 100% as a warning so gaps are documented before year-end."
+                  placement="bottom"
+                  align="start"
+                />
+              </div>
               <Select value={selectedCycle} onValueChange={(val: any) => setSelectedCycle(val)}>
                 <SelectTrigger className="text-xs font-semibold h-8">
                   <SelectValue />
@@ -671,7 +816,16 @@ export function UnitKpiTracker() {
 
             {/* Current Calendar Monitoring Period */}
             <div className="space-y-1">
-              <Label className="text-[11px] font-bold text-muted-foreground uppercase">Active Calendar Period</Label>
+              <div className="flex items-center gap-1.5">
+                <Label className="text-[11px] font-bold text-muted-foreground uppercase">Active Calendar Period</Label>
+                <CoachMark
+                  id="kpi-period"
+                  title="This is the live logging month"
+                  description="The horizon cards highlight deliverables scheduled for this month and the next one. Log current-month progress before the month closes."
+                  placement="bottom"
+                  align="start"
+                />
+              </div>
               <div className="text-xs font-mono font-bold py-1.5 px-3 bg-blue-50/60 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-900 rounded-md flex items-center justify-between">
                 <span>
                   Month {currentCalendarMonth}: {MONTH_NAMES[currentCalendarMonth - 1]}
@@ -682,6 +836,10 @@ export function UnitKpiTracker() {
               </div>
             </div>
           </div>
+          <InlineHint className="mt-2">
+            Unit, cycle, and active calendar month scope every KPI card and row below. Each monthly log is stored
+            separately, so editing one month never overwrites another.
+          </InlineHint>
         </CardContent>
       </Card>
 
@@ -743,7 +901,7 @@ export function UnitKpiTracker() {
       )}
 
       {/* 2. Visual KPI Metrics Cards Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div data-tour="kpi-metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Overall Implementation Gauge */}
         <Card className="shadow-xs border-l-4 border-l-blue-600">
           <CardHeader className="py-3 px-4 pb-2">
@@ -967,7 +1125,7 @@ export function UnitKpiTracker() {
       </Card>
 
       {/* 5. Monthly Activity Execution Horizon (Current & Next Succeeding Month Activities) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div data-tour="kpi-horizon" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Current Month Planned Activities */}
         <Card className="shadow-xs border-l-4 border-l-blue-600 bg-linear-to-br from-blue-50/30 to-background dark:from-blue-950/10">
           <CardHeader className="py-3 px-4 pb-2 border-b bg-muted/20">
@@ -988,9 +1146,19 @@ export function UnitKpiTracker() {
           </CardHeader>
           <CardContent className="p-3">
             {currentMonthItems.length === 0 ? (
-              <div className="text-xs text-muted-foreground text-center py-6">
-                No deliverables were specifically scheduled for Month {currentCalendarMonth} (
-                {MONTH_NAMES[currentCalendarMonth - 1]}).
+              <div className="text-xs text-muted-foreground text-center py-6 space-y-2">
+                <p>
+                  No deliverables were specifically scheduled for Month {currentCalendarMonth} (
+                  {MONTH_NAMES[currentCalendarMonth - 1]}).
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => router.push('/operational-plan?tab=grid')}
+                  className="text-[10px] h-7 font-bold"
+                >
+                  Edit Monthly Schedule
+                </Button>
               </div>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
@@ -1078,8 +1246,16 @@ export function UnitKpiTracker() {
           </CardHeader>
           <CardContent className="p-3">
             {nextMonthItems.length === 0 ? (
-              <div className="text-xs text-muted-foreground text-center py-6">
-                No deliverables are scheduled for next month ({MONTH_NAMES[nextCalendarMonth - 1]}).
+              <div className="text-xs text-muted-foreground text-center py-6 space-y-2">
+                <p>No deliverables are scheduled for next month ({MONTH_NAMES[nextCalendarMonth - 1]}).</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => router.push('/operational-plan?tab=grid')}
+                  className="text-[10px] h-7 font-bold"
+                >
+                  Edit Monthly Schedule
+                </Button>
               </div>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
@@ -1115,18 +1291,31 @@ export function UnitKpiTracker() {
       </div>
 
       {/* 5. Main Interactive Deliverables & Monthly Activity Table */}
-      <Card className="shadow-xs overflow-hidden">
+      <Card data-tour="kpi-table" className="shadow-xs overflow-hidden">
         <CardHeader className="py-4 border-b bg-muted/10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <CalendarCheck2 className="h-4 w-4 text-primary" />
-                Unit Deliverables &amp; Monthly Activity Accomplishments
-              </CardTitle>
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-base font-bold flex items-center gap-2">
+                  <CalendarCheck2 className="h-4 w-4 text-primary" />
+                  Unit Deliverables &amp; Monthly Activity Accomplishments
+                </CardTitle>
+                <CoachMark
+                  id="kpi-table-guide"
+                  title="One report per month"
+                  description="Click a highlighted month chip or Update Progress to record that specific month. Saved logs feed the KPI cards, warnings, and printed QOM form."
+                  placement="bottom"
+                  align="start"
+                />
+              </div>
               <CardDescription className="text-xs">
                 Click &quot;Update Progress&quot; on any deliverable to log monthly activities, adjust implementation %
                 towards 100%, and record evidence.
               </CardDescription>
+              <InlineHint className="mt-1">
+                Rows below 100% or with unlogged months are flagged automatically. Each update syncs to the monitoring
+                matrix.
+              </InlineHint>
             </div>
 
             {/* Quick Filter Buttons */}
@@ -1187,6 +1376,45 @@ export function UnitKpiTracker() {
             <div className="py-12 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading unit deliverables...
             </div>
+          ) : stats.total === 0 ? (
+            <GuidedEmptyState
+              icon={<Target className="h-6 w-6" />}
+              eyebrow="No deliverables yet"
+              title="Your implementation tracker is empty"
+              description="This tracker pulls deliverables from your Quality Objectives Monitoring matrix and tracks their monthly implementation progress toward 100%. Create your first action plan to see live KPIs here."
+              preview={
+                <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                  <div className="grid grid-cols-[1fr_auto_auto] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                    <span>Deliverable</span>
+                    <span>Progress</span>
+                    <span>Status</span>
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 px-3 py-2">
+                    <div>
+                      <div className="font-semibold text-foreground">Conduct Internal Quality Audit</div>
+                      <div className="text-muted-foreground">QA Unit · 100% target</div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-blue-100">
+                        <div className="h-full w-3/4 rounded-full bg-blue-600" />
+                      </div>
+                      <span className="font-mono font-bold text-blue-700">75%</span>
+                    </div>
+                    <Badge variant="outline" className="text-[9px]">
+                      In Progress
+                    </Badge>
+                  </div>
+                </div>
+              }
+              primaryAction={{
+                label: 'Open Quality Objectives Monitoring',
+                onClick: () => router.push('/operational-plan?tab=grid'),
+              }}
+              hints={[
+                'Deliverables added in the monitoring matrix appear here automatically.',
+                'Click "Update Progress" on any row to log monthly activities and evidence.',
+              ]}
+            />
           ) : filteredItems.length === 0 ? (
             <div className="py-12 text-center space-y-2 bg-muted/10">
               <FileSpreadsheet className="h-8 w-8 text-muted-foreground/40 mx-auto" />
@@ -1575,6 +1803,9 @@ export function UnitKpiTracker() {
                   <span>50% (Midway)</span>
                   <span className="font-bold text-emerald-600">100% (Fully Implemented)</span>
                 </div>
+                <InlineHint>
+                  Sliding to 100% marks the deliverable as Achieved. Intermediate values keep it In Progress.
+                </InlineHint>
               </div>
 
               {/* Monthly Activity / Accomplishment Notes */}
@@ -1587,6 +1818,9 @@ export function UnitKpiTracker() {
                   rows={3}
                   className="text-xs"
                 />
+                <InlineHint>
+                  Summarize what was done this month so reviewers understand the progress claimed.
+                </InlineHint>
               </div>
 
               {/* Actual Output */}
@@ -1598,6 +1832,7 @@ export function UnitKpiTracker() {
                   onChange={(e) => setUpdateOutput(e.target.value)}
                   className="h-8 text-xs"
                 />
+                <InlineHint>State a concrete output or result, not just the activity title.</InlineHint>
               </div>
 
               {/* Evidence Document Title & Link */}
@@ -1621,6 +1856,10 @@ export function UnitKpiTracker() {
                   />
                 </div>
               </div>
+              <InlineHint>
+                Paste a shared link to the evidence file. The link is saved with this month&apos;s report for audit
+                verification.
+              </InlineHint>
 
               {/* Remarks */}
               <div className="space-y-1.5">
@@ -1753,13 +1992,20 @@ export function UnitKpiTracker() {
       </Dialog>
 
       {/* 7. Unit Risks and Opportunities Register (ROAP) — Aligned with ISO 21001 Clause 6.1 */}
-      <Card className="shadow-sm border-border overflow-hidden">
+      <Card data-tour="kpi-risks" className="shadow-sm border-border overflow-hidden">
         <CardHeader className="py-4 border-b bg-muted/10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-amber-600" />
                 <CardTitle className="text-base font-bold">Unit Risks and Opportunities Register (ROAP)</CardTitle>
+                <CoachMark
+                  id="kpi-roap"
+                  title="Risks stay linked to objectives"
+                  description="This read-only view mirrors the unit's Risk & Opportunity Registry for the selected year. Register or update risks there so treatment plans, ratings, and owners stay current."
+                  placement="bottom"
+                  align="start"
+                />
                 <Badge
                   variant="outline"
                   className="text-[10px] font-mono bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300"
@@ -1809,15 +2055,55 @@ export function UnitKpiTracker() {
               Loading Unit Risk Register...
             </div>
           ) : !unitRisks || unitRisks.length === 0 ? (
+            <GuidedEmptyState
+              icon={<Shield className="h-6 w-6" />}
+              eyebrow="Clause 6.1 readiness"
+              title={`No registered risks or opportunities for AY ${selectedYear}`}
+              description="This register mirrors the unit's Risk & Opportunity Registry. Add risks, opportunities, ratings, treatment actions, and owners there so this section shows live ROAP coverage."
+              preview={
+                <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                  <div className="grid grid-cols-[auto_1fr_auto] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                    <span>Type</span>
+                    <span>Risk / Opportunity</span>
+                    <span>Rating</span>
+                  </div>
+                  <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-2">
+                    <Badge variant="outline" className="text-[9px]">
+                      Risk
+                    </Badge>
+                    <div>
+                      <div className="font-semibold text-foreground">Delayed procurement for lab equipment</div>
+                      <div className="text-muted-foreground">Lead: Supply Office · Treatment plan attached</div>
+                    </div>
+                    <Badge variant="outline" className="text-[9px]">
+                      Medium
+                    </Badge>
+                  </div>
+                </div>
+              }
+              primaryAction={{
+                label: 'Open Risk & Opportunity Registry',
+                onClick: () => router.push(`/risk-register?year=${selectedYear}&unitId=${selectedUnitId}`),
+              }}
+              hints={[
+                'Register both threats and opportunities; ratings drive treatment plan requirements.',
+                'Risk owners and target dates appear here automatically for monitoring.',
+              ]}
+            />
+          ) : filteredUnitRisks.length === 0 ? (
             <div className="p-8 text-center text-xs text-muted-foreground space-y-2">
               <Shield className="h-8 w-8 mx-auto text-muted-foreground/50" />
               <div className="font-semibold text-foreground">
-                No Registered Risks or Opportunities for AY {selectedYear}
+                No {riskFilterType === 'Risk' ? 'risks' : 'opportunities'} match this register filter.
               </div>
-              <p className="max-w-md mx-auto">
-                No risk or opportunity items have been added to this unit yet. Go to the Risk Register module to
-                identify risks, evaluate severity, and formulate treatment action plans.
-              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setRiskFilterType('all')}
+                className="text-xs font-bold h-7"
+              >
+                Show All Register Entries
+              </Button>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -1834,82 +2120,95 @@ export function UnitKpiTracker() {
                   </TableRow>
                 </TableHeader>
                 <TableBody className="text-xs">
-                  {unitRisks
-                    .filter((r) => (riskFilterType === 'all' ? true : r.type === riskFilterType))
-                    .map((risk) => (
-                      <TableRow key={risk.id} className="hover:bg-muted/20">
-                        <TableCell className="align-top">
-                          <Badge
-                            className={`text-[10px] font-bold ${
-                              risk.type === 'Risk'
-                                ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950 dark:text-rose-300'
-                                : 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300'
-                            }`}
-                            variant="outline"
-                          >
-                            {risk.type || 'Risk'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="align-top font-medium text-foreground">
-                          {risk.objective || 'General Operations'}
-                        </TableCell>
-                        <TableCell className="align-top">
-                          <div className="font-semibold text-foreground">{risk.description}</div>
-                          {risk.currentControls && (
-                            <div className="text-[11px] text-muted-foreground mt-0.5">
-                              Controls: {risk.currentControls}
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell className="align-top text-center">
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] font-bold ${
-                              risk.preTreatment?.rating === 'High' || risk.preTreatment?.rating === 'Very High'
-                                ? 'bg-rose-50 text-rose-700 border-rose-300'
-                                : risk.preTreatment?.rating === 'Medium'
-                                  ? 'bg-amber-50 text-amber-700 border-amber-300'
-                                  : 'bg-slate-50 text-slate-700'
-                            }`}
-                          >
-                            {risk.preTreatment?.rating || 'Medium'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="align-top">
-                          <div className="font-medium text-foreground">
-                            {risk.treatmentAction || 'Continuous monitoring & operational controls'}
+                  {filteredUnitRisks.map((risk) => (
+                    <TableRow key={risk.id} className="hover:bg-muted/20">
+                      <TableCell className="align-top">
+                        <Badge
+                          className={`text-[10px] font-bold ${
+                            risk.type === 'Risk'
+                              ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950 dark:text-rose-300'
+                              : 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300'
+                          }`}
+                          variant="outline"
+                        >
+                          {risk.type || 'Risk'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="align-top font-medium text-foreground">
+                        {risk.objective || 'General Operations'}
+                      </TableCell>
+                      <TableCell className="align-top">
+                        <div className="font-semibold text-foreground">{risk.description}</div>
+                        {risk.currentControls && (
+                          <div className="text-[11px] text-muted-foreground mt-0.5">
+                            Controls: {risk.currentControls}
                           </div>
-                          {risk.responsiblePersonName && (
-                            <div className="text-[10px] text-muted-foreground mt-0.5">
-                              Lead: {risk.responsiblePersonName}
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell className="align-top font-mono text-[11px] text-muted-foreground">
-                          {formatRiskTargetDate(risk.targetDate)}
-                        </TableCell>
-                        <TableCell className="align-top text-center">
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] font-bold ${
-                              risk.status === 'Closed'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                                : risk.status === 'In Progress'
-                                  ? 'bg-blue-50 text-blue-700 border-blue-300'
-                                  : 'bg-slate-50 text-slate-700'
-                            }`}
-                          >
-                            {risk.status || 'Open'}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                        )}
+                      </TableCell>
+                      <TableCell className="align-top text-center">
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] font-bold ${
+                            risk.preTreatment?.rating === 'High' || risk.preTreatment?.rating === 'Very High'
+                              ? 'bg-rose-50 text-rose-700 border-rose-300'
+                              : risk.preTreatment?.rating === 'Medium'
+                                ? 'bg-amber-50 text-amber-700 border-amber-300'
+                                : 'bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          {risk.preTreatment?.rating || 'Medium'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="align-top">
+                        <div className="font-medium text-foreground">
+                          {risk.treatmentAction || 'Continuous monitoring & operational controls'}
+                        </div>
+                        {risk.responsiblePersonName && (
+                          <div className="text-[10px] text-muted-foreground mt-0.5">
+                            Lead: {risk.responsiblePersonName}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="align-top font-mono text-[11px] text-muted-foreground">
+                        {formatRiskTargetDate(risk.targetDate)}
+                      </TableCell>
+                      <TableCell className="align-top text-center">
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] font-bold ${
+                            risk.status === 'Closed'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                              : risk.status === 'In Progress'
+                                ? 'bg-blue-50 text-blue-700 border-blue-300'
+                                : 'bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          {risk.status || 'Open'}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </div>
           )}
         </CardContent>
       </Card>
+
+      <SetupChecklist
+        steps={setupSteps}
+        title="Implementation Tracker Checklist"
+        description="Keep every deliverable audit-ready by completing these monitoring steps."
+        storageKey="rsu_op_kpi_checklist_collapsed_v1"
+        dataTour="kpi-checklist"
+        onReplayTour={() => window.dispatchEvent(new CustomEvent(OPERATIONAL_PLAN_TOUR_EVENT))}
+      />
+      <OperationalPlanTour
+        steps={KPI_TOUR_STEPS}
+        eventName={OPERATIONAL_PLAN_TOUR_EVENT}
+        storageKey="rsu_op_kpi_tour_v1"
+        autoStart
+      />
     </div>
   );
 }

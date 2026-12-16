@@ -67,6 +67,16 @@ import {
 } from '@/lib/cmo-2015-indicators';
 import { syncActionPlanToGadPlan, syncMonthlyLogToGadCorner } from '@/lib/gad-eoms-sync';
 import {
+  CoachMark,
+  GuidedEmptyState,
+  GuidedTourStep,
+  InlineHint,
+  OPERATIONAL_PLAN_TOUR_EVENT,
+  OperationalPlanTour,
+  SetupChecklist,
+  SetupChecklistStep,
+} from '@/components/operational-plan/proactive-guidance';
+import {
   Lock,
   Unlock,
   CheckCircle2,
@@ -103,6 +113,49 @@ import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, L
 
 const MONTH_NAMES = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May.', 'Jun.', 'Jul.', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
 const MONTH_ABBRS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const GRID_TOUR_STEPS: GuidedTourStep[] = [
+  {
+    id: 'modes',
+    target: '[data-tour="op-tabs"]',
+    title: 'Choose Your Monitoring Workspace',
+    content:
+      'Start in Quality Objectives Monitoring to build and submit your unit plan. Use the other tabs to track deliverables, open the guided compliance wizard, or check university-wide submissions.',
+    placement: 'bottom',
+  },
+  {
+    id: 'context',
+    target: '[data-tour="op-context"]',
+    title: 'Confirm Unit, Cycle & Fiscal Year',
+    content:
+      'Your unit and fiscal year scope the document. Use First Cycle for the baseline plan, and switch to Final Cycle when it is time to log accomplishments and learnings.',
+    placement: 'bottom',
+  },
+  {
+    id: 'matrix',
+    target: ['[data-tour="op-add-plan"]', '[data-tour="op-matrix"]'],
+    title: 'Build Your Action Plan Matrix',
+    content:
+      'Add an action plan or program with its objective, in-charge personnel, and scheduled months. Once saved, it appears as a month-by-month row you can monitor.',
+    placement: 'bottom',
+  },
+  {
+    id: 'analysis',
+    target: '[data-tour="op-analysis"]',
+    title: 'Explain Results & Submit',
+    content:
+      'Record root causes for any below-target performance, save your monitoring notes, then submit the baseline to the VP for approval.',
+    placement: 'top',
+  },
+  {
+    id: 'checklist',
+    target: '[data-tour="op-checklist"]',
+    title: 'Track Setup Progress',
+    content:
+      'This collapsible checklist stays pinned in the corner and updates as you set up your plan. Click any step to jump straight to it, or replay this walkthrough anytime.',
+    placement: 'left',
+  },
+];
+
 const GAD_SECTORS_LIST: GADSector[] = [
   'Solo Parent',
   'PWD',
@@ -1445,6 +1498,107 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
     printOperationalPlanForm(planDoc, rawOpItems || [], currentCampus);
   };
 
+  const hasLoggedAccomplishment = useMemo(() => {
+    return unifiedMonitoringItems.some((item) => {
+      const hasMonthlyEntries = Object.keys(item.monthlyAccomplishments || {}).length > 0;
+      const hasActualMonths = (item.actualMonths || []).length > 0;
+      return hasMonthlyEntries || hasActualMonths || item.status === 'Achieved';
+    });
+  }, [unifiedMonitoringItems]);
+
+  const hasFormMetadata = Boolean(
+    planDoc?.preparedByName || planDoc?.baselineData || planDoc?.unitQualityObjective || planDoc?.policyIndicator,
+  );
+
+  const setupSteps: SetupChecklistStep[] = [
+    {
+      id: 'context',
+      title: 'Select unit & monitoring cycle',
+      description: 'Choose the campus/unit and whether you are preparing the baseline or final cycle.',
+      complete: Boolean(selectedUnitId && currentUnit),
+      actionLabel: 'Review',
+      onClick: () => {
+        document.querySelector('[data-tour="op-context"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      },
+    },
+    {
+      id: 'metadata',
+      title: 'Complete form metadata',
+      description: 'Set baseline data, policy indicator, and signatories for official printouts.',
+      complete: hasFormMetadata,
+      actionLabel: 'Open',
+      onClick: () => setIsMetadataDialogOpen(true),
+    },
+    {
+      id: 'action-plan',
+      title: 'Add your first action plan',
+      description: 'Define an objective, in-charge personnel, and scheduled months for your matrix.',
+      complete: unifiedMonitoringItems.length > 0,
+      actionLabel: unifiedMonitoringItems.length > 0 ? 'View' : 'Add',
+      onClick: () => {
+        if (canEditBaseline || canEditAccomplishment) {
+          handleOpenActionPlanDialog();
+        } else {
+          document.querySelector('[data-tour="op-matrix"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          toast({
+            title: 'Action Plan Matrix',
+            description: 'This document is locked. Review the matrix or contact the VP office for revisions.',
+          });
+        }
+      },
+    },
+    {
+      id: 'accomplishment',
+      title: 'Log a monthly accomplishment',
+      description: 'Record actual output, attainment %, evidence link, and participants for a month.',
+      complete: hasLoggedAccomplishment,
+      actionLabel: hasLoggedAccomplishment ? 'View' : 'Log',
+      onClick: () => {
+        const firstItem = unifiedMonitoringItems[0];
+        if (firstItem) {
+          handleOpenMonthlyLogDialog(firstItem, currentMonthNum);
+        } else {
+          toast({
+            title: 'Add an action plan first',
+            description: 'Create at least one action plan before logging a monthly accomplishment.',
+          });
+          if (canEditBaseline || canEditAccomplishment) handleOpenActionPlanDialog();
+        }
+      },
+    },
+    {
+      id: 'submit',
+      title: 'Submit baseline to VP',
+      description: 'Review the matrix and narrative analysis, then submit for supervisor approval.',
+      complete: isSubmitted || isApproved,
+      actionLabel: isApproved ? 'Locked' : isSubmitted ? 'Pending' : 'Submit',
+      onClick: () => {
+        const submitTarget = document.querySelector('[data-tour="op-submit"]');
+        if (submitTarget) {
+          submitTarget.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        } else {
+          document.querySelector('[data-tour="op-context"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        toast({
+          title: isApproved
+            ? 'Baseline Approved & Locked'
+            : isSubmitted
+              ? 'Awaiting VP Review'
+              : unifiedMonitoringItems.length === 0
+                ? 'Add an action plan before submitting'
+                : 'Ready to Submit to VP',
+          description: isApproved
+            ? 'Approved quality objectives are locked; continue logging monthly accomplishments.'
+            : isSubmitted
+              ? 'Your baseline is queued for supervisor review.'
+              : unifiedMonitoringItems.length === 0
+                ? 'At least one action plan is required before the draft can be submitted.'
+                : 'Confirm the matrix details, then click Submit to VP in the header.',
+        });
+      },
+    },
+  ];
+
   return (
     <div className="space-y-6">
       {/* 1. Header Toolbar & Controls */}
@@ -1492,6 +1646,13 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               >
                 <Settings className="h-3.5 w-3.5" /> Form Metadata
               </Button>
+              <CoachMark
+                id="op-form-metadata"
+                title="Printed form header"
+                description="Set baseline data, policy indicator, and signatories once here so every printed QAO-01-025 and monitoring form is audit-ready."
+                placement="bottom"
+                align="center"
+              />
 
               {canManageVpGoals && (
                 <Button
@@ -1506,15 +1667,25 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               )}
 
               {isDraft && (
-                <Button
-                  size="sm"
-                  onClick={handleSubmitPlan}
-                  disabled={isSubmitting || unifiedMonitoringItems.length === 0}
-                  className="font-bold text-xs gap-1.5 shadow-sm bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                  Submit to VP
-                </Button>
+                <span className="inline-flex items-center gap-1.5">
+                  <Button
+                    data-tour="op-submit"
+                    size="sm"
+                    onClick={handleSubmitPlan}
+                    disabled={isSubmitting || unifiedMonitoringItems.length === 0}
+                    className="font-bold text-xs gap-1.5 shadow-sm bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                    Submit to VP
+                  </Button>
+                  <CoachMark
+                    id="op-submit"
+                    title="Submit baseline to VP"
+                    description="Submitting locks the draft for supervisor review. Add at least one action plan and save your monitoring notes first."
+                    placement="bottom"
+                    align="end"
+                  />
+                </span>
               )}
 
               {isSubmitted && canApprove && (
@@ -1543,7 +1714,10 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
           </div>
         </CardHeader>
         <CardContent className="pt-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/40 border">
+          <div
+            data-tour="op-context"
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/40 border"
+          >
             {/* Unit Selector */}
             <div className="space-y-1.5">
               <Label className="text-xs font-bold text-muted-foreground uppercase">Campus / Unit</Label>
@@ -1565,11 +1739,21 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   {currentUnit?.name || userProfile?.unitName || 'Office'}
                 </div>
               )}
+              <InlineHint>Scopes the plan and printed forms to this unit.</InlineHint>
             </div>
 
             {/* Cycle Selector */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-muted-foreground uppercase">Monitoring Cycle</Label>
+              <div className="flex items-center gap-1.5">
+                <Label className="text-xs font-bold text-muted-foreground uppercase">Monitoring Cycle</Label>
+                <CoachMark
+                  id="op-cycle"
+                  title="Baseline vs. accomplishment"
+                  description="First Cycle builds and submits the baseline plan. Final Cycle monitors accomplishments and learnings against it."
+                  placement="bottom"
+                  align="start"
+                />
+              </div>
               <Select value={selectedCycle} onValueChange={(val: any) => setSelectedCycle(val)}>
                 <SelectTrigger className="bg-background text-xs font-bold">
                   <SelectValue />
@@ -1583,6 +1767,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   </SelectItem>
                 </SelectContent>
               </Select>
+              <InlineHint>First sets the baseline; Final records actual results.</InlineHint>
             </div>
 
             {/* Fiscal Year Display */}
@@ -1929,7 +2114,10 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
 
       {/* 4. Main Quality Objectives Monitoring Table */}
       <Card className="shadow-xs overflow-hidden">
-        <CardHeader className="py-3 bg-muted/20 border-b flex flex-row items-center justify-between">
+        <CardHeader
+          data-tour="op-matrix"
+          className="py-3 bg-muted/20 border-b flex flex-row flex-wrap items-center justify-between gap-2"
+        >
           <div>
             <CardTitle className="text-sm font-bold flex items-center gap-2">
               Action Plans / Programs Monitoring Matrix ({filteredMonitoringItems.length} of{' '}
@@ -1939,15 +2127,28 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               Directly monitor planned (Red) and actual conducted (Blue) activities month-by-month. Every update
               automatically synchronizes with the Operational Plan.
             </CardDescription>
+            <InlineHint className="mt-1">
+              Click any month cell in a row to log that month&apos;s accomplishment, evidence, and attainment.
+            </InlineHint>
           </div>
           {(canEditBaseline || canEditAccomplishment) && (
-            <Button
-              size="sm"
-              onClick={() => handleOpenActionPlanDialog()}
-              className="text-xs font-bold gap-1 shadow-xs bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add Action Plan / Program
-            </Button>
+            <span className="inline-flex items-center gap-1.5">
+              <Button
+                data-tour="op-add-plan"
+                size="sm"
+                onClick={() => handleOpenActionPlanDialog()}
+                className="text-xs font-bold gap-1 shadow-xs bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Action Plan / Program
+              </Button>
+              <CoachMark
+                id="op-add-action-plan"
+                title="Start with one deliverable"
+                description="Each action plan becomes a matrix row. Pick its scheduled months now, then log accomplishments in those cells throughout the year."
+                placement="bottom"
+                align="end"
+              />
+            </span>
           )}
         </CardHeader>
 
@@ -2090,24 +2291,66 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               <Loader2 className="h-4 w-4 animate-spin" /> Loading Quality Objectives Monitoring matrix...
             </div>
           ) : unifiedMonitoringItems.length === 0 ? (
-            <div className="py-12 text-center space-y-3 bg-muted/10">
-              <FileSpreadsheet className="h-10 w-10 text-muted-foreground/40 mx-auto" />
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-muted-foreground">No action plans created yet.</p>
-                <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                  Click &quot;Add Action Plan / Program&quot; to begin building your unit&apos;s Quality Objectives
-                  Monitoring.
-                </p>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handleOpenActionPlanDialog()}
-                className="text-xs font-bold"
-              >
-                <Plus className="h-3.5 w-3.5 mr-1" /> Add First Action Plan
-              </Button>
-            </div>
+            <GuidedEmptyState
+              icon={<FileSpreadsheet className="h-6 w-6" />}
+              eyebrow="Start here"
+              title="No action plans created yet"
+              description="This matrix turns your unit quality objectives into a month-by-month operational plan. Add your first action plan, choose the months it will be implemented, then log actual accomplishments as the year progresses."
+              preview={
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground">
+                    <span>How your matrix will look</span>
+                    <Badge variant="outline" className="text-[9px] uppercase">
+                      Illustrative row
+                    </Badge>
+                  </div>
+                  <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                    <div className="grid grid-cols-[1fr_auto_auto] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                      <span>Action Plan / Program</span>
+                      <span>Planned months</span>
+                      <span>Status</span>
+                    </div>
+                    <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 px-3 py-2">
+                      <div>
+                        <div className="font-semibold text-foreground">Conduct Internal Quality Audit</div>
+                        <div className="text-muted-foreground">QA Unit · 100% target</div>
+                      </div>
+                      <div className="flex gap-1">
+                        {['Jan', 'Feb', 'Mar'].map((month) => (
+                          <span
+                            key={month}
+                            className="rounded bg-rose-100 px-1.5 py-0.5 font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                          >
+                            {month}
+                          </span>
+                        ))}
+                      </div>
+                      <Badge variant="outline" className="text-[9px]">
+                        Ongoing
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              }
+              primaryAction={
+                canEditBaseline || canEditAccomplishment
+                  ? {
+                      label: 'Add First Action Plan',
+                      onClick: () => handleOpenActionPlanDialog(),
+                      icon: <Plus className="mr-1 h-3.5 w-3.5" />,
+                    }
+                  : undefined
+              }
+              secondaryAction={
+                onNavigateToWizard
+                  ? { label: 'Open Guided Compliance Wizard', onClick: () => onNavigateToWizard(3) }
+                  : undefined
+              }
+              hints={[
+                'Use the same unit and cycle you will submit to the VP so entries stay synchronized.',
+                'After adding a plan, click any scheduled month cell to log its accomplishment and evidence.',
+              ]}
+            />
           ) : (
             <div className="overflow-x-auto">
               <Table className="text-xs border-collapse">
@@ -2640,7 +2883,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
         </Alert>
       )}
 
-      <Card className="shadow-xs border">
+      <Card data-tour="op-analysis" className="shadow-xs border">
         <CardHeader className="py-3 bg-muted/20 border-b flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-xs font-bold uppercase tracking-wider">
@@ -2650,15 +2893,23 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               Document root causes, mitigation, and problems encountered as required by ISO 9001:2015 Clause 9.1.
             </CardDescription>
           </div>
-          <Button
-            size="sm"
-            onClick={handleSaveAnalysis}
-            disabled={isSavingAnalysis}
-            className="text-xs font-bold gap-1 shadow-xs bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            {isSavingAnalysis ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-            Save Monitoring Notes
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              onClick={handleSaveAnalysis}
+              disabled={isSavingAnalysis}
+              className="text-xs font-bold gap-1 shadow-xs bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              {isSavingAnalysis ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              Save Monitoring Notes
+            </Button>
+            <CoachMark
+              id="op-analysis-submit"
+              title="Narrative completes the audit trail"
+              description="Reviewers read this section alongside the matrix. Save notes before submitting so root causes and corrective actions are captured for ISO 9001:2015 Clause 9.1."
+              placement="left"
+            />
+          </div>
         </CardHeader>
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
@@ -2670,6 +2921,10 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               placeholder="Detail reasons if actual activities conducted fell below the planned targets (e.g. procurement delays, typhoon interruptions, calendar rescheduling)..."
               className="text-xs"
             />
+            <InlineHint>
+              Required when any planned month falls below 100%. Document root causes and corrective actions for ISO
+              9001:2015 Clause 9.1.
+            </InlineHint>
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-bold">Problems encountered</Label>
@@ -2680,6 +2935,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               placeholder="Record operational roadblocks, resource limitations, or risk issues encountered during implementation..."
               className="text-xs"
             />
+            <InlineHint>List operational roadblocks and planned catch-up actions for reviewers.</InlineHint>
           </div>
         </CardContent>
       </Card>
@@ -2727,6 +2983,9 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   ))}
                 </SelectContent>
               </Select>
+              <InlineHint>
+                Optional. Link this deliverable to a VP strategic goal to show institutional alignment.
+              </InlineHint>
             </div>
 
             <div className="space-y-1.5">
@@ -2739,6 +2998,9 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                 placeholder="e.g. To ensure institutional systems are certified by assessment bodies"
                 className="text-xs"
               />
+              <InlineHint>
+                Write the intended outcome, e.g. &quot;To ensure that...&quot; rather than a task.
+              </InlineHint>
             </div>
 
             <div className="space-y-1.5">
@@ -2752,6 +3014,9 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                 placeholder="e.g. ROR & Quality Objective Monitoring, Surveillance Audit, IQA Training"
                 className="text-xs font-semibold"
               />
+              <InlineHint>
+                Appears as the matrix row label and syncs to Form QAO-01-025. Keep it concise and action-oriented.
+              </InlineHint>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2763,6 +3028,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   placeholder="e.g. QA UNIT, Dean, Registrar"
                   className="text-xs"
                 />
+                <InlineHint>Accountable office or personnel for this deliverable.</InlineHint>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold">Target Success Indicator</Label>
@@ -2772,6 +3038,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   placeholder="e.g. 100% completed with audit report"
                   className="text-xs"
                 />
+                <InlineHint>Use a measurable target: % or count plus the expected output.</InlineHint>
               </div>
             </div>
 
@@ -2784,6 +3051,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   placeholder="e.g. Human Resource / Budget / Supplies & Materials"
                   className="text-xs"
                 />
+                <InlineHint>List personnel, funds, or materials required to implement the plan.</InlineHint>
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold">Budget Allocation (₱)</Label>
@@ -2794,6 +3062,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   placeholder="0"
                   className="text-xs font-mono"
                 />
+                <InlineHint>Enter 0 if no budget is needed. Used for GAD costing when applicable.</InlineHint>
               </div>
             </div>
 
@@ -2824,6 +3093,10 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   );
                 })}
               </div>
+              <InlineHint>
+                Selected months appear as planned cells in the matrix. Click a planned month later to log its actual
+                accomplishment.
+              </InlineHint>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t">
@@ -2857,6 +3130,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   placeholder="e.g. Conducted as planned"
                   className="text-xs"
                 />
+                <InlineHint>Short status note shown on the matrix row for quick review.</InlineHint>
               </div>
             </div>
 
@@ -2920,6 +3194,10 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                         ))}
                       </SelectContent>
                     </Select>
+                    <InlineHint>
+                      Optional shortcut: choose a CHED CMO No. 1, s. 2015 mandate preset to pre-fill the issue, cause,
+                      objective, pillar, and descriptor, then adjust as needed.
+                    </InlineHint>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3180,6 +3458,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                     placeholder="e.g. Conducted internal quality audit for 14 academic programs..."
                     className="text-xs"
                   />
+                  <InlineHint>Describe what was actually produced or completed this month.</InlineHint>
                 </div>
 
                 <div className="space-y-2">
@@ -3194,6 +3473,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                     value={[logAttainment]}
                     onValueChange={(val) => setLogAttainment(val[0])}
                   />
+                  <InlineHint>0% = not started, 100% = fully accomplished. This updates overall progress.</InlineHint>
                 </div>
 
                 {/* Gender (GAD) Component Checkbox & Male/Female SDD Participant Inputs */}
@@ -3260,6 +3540,10 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                           <span className="text-[9px] text-violet-300">Participants</span>
                         </div>
                       </div>
+                      <InlineHint>
+                        Enter participants who actually joined this month; counts feed the GAD Corner sex-disaggregated
+                        data report.
+                      </InlineHint>
 
                       {/* Optional 7 Marginalized Sectors Breakdown Toggle */}
                       <div>
@@ -3353,6 +3637,9 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                             placeholder="0.00"
                             className="h-8 text-xs font-mono bg-background"
                           />
+                          <InlineHint>
+                            Actual GAD cost spent this month; enter 0 for in-kind or no-cost activities.
+                          </InlineHint>
                         </div>
                       </div>
 
@@ -3391,6 +3678,9 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                     placeholder="https://drive.google.com/..."
                     className="text-xs"
                   />
+                  <InlineHint>
+                    Paste a shared Google Drive or evidence link so auditors can verify this accomplishment.
+                  </InlineHint>
                 </div>
 
                 <div className="space-y-1.5">
@@ -3401,6 +3691,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                     placeholder="e.g. On schedule, complete attendance sheets attached"
                     className="text-xs"
                   />
+                  <InlineHint>Optional context on delays, adjustments, or follow-up actions.</InlineHint>
                 </div>
               </>
             )}
@@ -3444,6 +3735,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                 placeholder="2021: 100%"
                 className="text-xs"
               />
+              <InlineHint>Use the format YYYY: XX% (e.g. 2021: 100%). Appears on printed form headers.</InlineHint>
             </div>
 
             <div className="space-y-1.5">
@@ -3454,6 +3746,9 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                 onChange={(e) => setMetaPolicyIndicator(e.target.value)}
                 className="text-xs"
               />
+              <InlineHint>
+                Quote the university quality objective exactly as it should appear on official forms.
+              </InlineHint>
             </div>
 
             <div className="space-y-1.5">
@@ -3464,6 +3759,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                 onChange={(e) => setMetaUnitQualityObjective(e.target.value)}
                 className="text-xs"
               />
+              <InlineHint>State your unit&apos;s commitment; this pre-fills new action plans.</InlineHint>
             </div>
 
             <div className="pt-2 border-t grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3553,6 +3849,10 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
               placeholder="e.g. Please adjust the timeline for the IQA training and align the indicator with ISO 21001 requirements..."
               className="text-xs"
             />
+            <InlineHint tone="warning">
+              Be specific about the action plan, indicator, or timeline to change. The note is returned to the unit and
+              the document status becomes Needs Revision.
+            </InlineHint>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" size="sm" onClick={() => setIsFeedbackDialogOpen(false)}>
@@ -3575,6 +3875,18 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
         open={isVpGoalsDialogOpen}
         onOpenChange={setIsVpGoalsDialogOpen}
         forcedVpCode={userVpContext.isVpOffice && !isAdmin ? userVpContext.vpCode : undefined}
+      />
+
+      <SetupChecklist
+        steps={setupSteps}
+        dataTour="op-checklist"
+        onReplayTour={() => window.dispatchEvent(new CustomEvent(OPERATIONAL_PLAN_TOUR_EVENT))}
+      />
+      <OperationalPlanTour
+        steps={GRID_TOUR_STEPS}
+        eventName={OPERATIONAL_PLAN_TOUR_EVENT}
+        storageKey="rsu_operational_plan_tour_v1"
+        autoStart
       />
     </div>
   );

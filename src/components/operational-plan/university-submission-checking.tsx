@@ -49,6 +49,16 @@ import { submissionTypes } from '@/lib/constants';
 import { SubmissionDashboard } from '@/components/submissions/submission-dashboard';
 import { backfillDigitalPlanSubmissions } from '@/lib/digital-submission-sync';
 import { useToast } from '@/hooks/use-toast';
+import {
+  CoachMark,
+  GuidedEmptyState,
+  GuidedTourStep,
+  InlineHint,
+  OPERATIONAL_PLAN_TOUR_EVENT,
+  OperationalPlanTour,
+  SetupChecklist,
+  SetupChecklistStep,
+} from '@/components/operational-plan/proactive-guidance';
 
 const safeFormatDate = (date: any) => {
   if (!date) return 'N/A';
@@ -60,6 +70,48 @@ const safeFormatDate = (date: any) => {
     return 'Invalid Date';
   }
 };
+
+const USC_TOUR_STEPS: GuidedTourStep[] = [
+  {
+    id: 'views',
+    target: '[data-tour="usc-subtabs"]',
+    title: 'Two Ways to Check Submissions',
+    content:
+      'Visual Insights summarizes submission health and trends across units. Detailed Audit Log lists every record so you can inspect status, remarks, versions, and evidence.',
+    placement: 'bottom',
+  },
+  {
+    id: 'year',
+    target: '[data-tour="usc-year"]',
+    title: 'Scope by Reporting Year',
+    content: 'Choose AY to load submissions, cycles, risk registrations, and visual insights for that reporting year.',
+    placement: 'bottom',
+  },
+  {
+    id: 'filters',
+    target: '[data-tour="usc-filters"]',
+    title: 'Narrow Down the Audit Log',
+    content:
+      'In Detailed Audit Log, combine search, campus, unit, workflow status, document version, and cycle filters to isolate specific records.',
+    placement: 'bottom',
+  },
+  {
+    id: 'audit-card',
+    target: '[data-tour="usc-audit-card"]',
+    title: 'Inspect or Act on a Record',
+    content:
+      'Click VIEW to open a submission, hover remarks to read the conversation history, or use the trash icon (admin only) to permanently remove a record.',
+    placement: 'top',
+  },
+  {
+    id: 'checklist',
+    target: '[data-tour="usc-checklist"]',
+    title: 'Submission Checking Checklist',
+    content:
+      'The pinned checklist guides you from year selection through visual review, audit filtering, and document synchronization.',
+    placement: 'left',
+  },
+];
 
 export function UniversitySubmissionChecking() {
   const { user, isAdmin, userRole, isUserLoading } = useUser();
@@ -81,6 +133,9 @@ export function UniversitySubmissionChecking() {
   const [isBackfilling, setIsBackfilling] = useState(false);
   const [confirmationText, setConfirmationText] = useState('');
   const [challengeText, setChallengeText] = useState('');
+  const [outerTab, setOuterTab] = useState<'visual-insights' | 'detailed-audit-log'>('visual-insights');
+  const [hasVisitedDetailed, setHasVisitedDetailed] = useState(false);
+  const [hasBackfilled, setHasBackfilled] = useState(false);
 
   const submissionsQuery = useMemoFirebase(
     () => (firestore && user ? collection(firestore, 'submissions') : null),
@@ -258,6 +313,7 @@ export function UniversitySubmissionChecking() {
         title: 'Backfill Complete',
         description: `Scanned ${result.plans} digital documents. Created ${result.created} and updated ${result.updated} submission records.`,
       });
+      setHasBackfilled(true);
     } catch (error) {
       toast({
         title: 'Backfill Failed',
@@ -269,11 +325,109 @@ export function UniversitySubmissionChecking() {
     }
   };
 
+  const openDetailedAudit = () => {
+    setHasVisitedDetailed(true);
+    setOuterTab('detailed-audit-log');
+  };
+
+  const clearAuditFilters = () => {
+    setActiveDetailedTab('all');
+    setSearchTerm('');
+    setStatusFilter('all');
+    setCampusFilter('all');
+    setUnitFilter('all');
+    setModeFilter('all');
+    setCycleFilter('all');
+  };
+
+  const hasAuditFilters = Boolean(
+    searchTerm ||
+    activeDetailedTab !== 'all' ||
+    statusFilter !== 'all' ||
+    campusFilter !== 'all' ||
+    unitFilter !== 'all' ||
+    modeFilter !== 'all' ||
+    cycleFilter !== 'all',
+  );
+
+  const setupSteps: SetupChecklistStep[] = [
+    {
+      id: 'year',
+      title: 'Choose reporting year & scope',
+      description: 'Select the academic year to load submissions, cycles, and risk registrations for review.',
+      complete: Boolean(yearFilter),
+      actionLabel: 'Review',
+      onClick: () => {
+        document.querySelector('[data-tour="usc-year"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      },
+    },
+    {
+      id: 'visual-insights',
+      title: 'Review Visual Insights',
+      description: 'Scan the summary dashboard for submission health, status mix, and unit-level trends.',
+      complete: !isLoadingSubmissions && !isLoadingCycles && !isLoadingUnits,
+      actionLabel: 'Open',
+      onClick: () => {
+        setOuterTab('visual-insights');
+        document.querySelector('[data-tour="usc-subtabs"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      },
+    },
+    {
+      id: 'audit-log',
+      title: 'Open the Detailed Audit Log',
+      description: 'Inspect record-level statuses, drafts, data-entry flags, and comment conversations.',
+      complete: hasVisitedDetailed,
+      actionLabel: hasVisitedDetailed ? 'View' : 'Open',
+      onClick: openDetailedAudit,
+    },
+    {
+      id: 'filter',
+      title: 'Filter or search the audit log',
+      description: 'Narrow records by campus, unit, workflow status, document version, cycle, or keyword.',
+      complete: hasAuditFilters,
+      actionLabel: hasAuditFilters ? 'Review' : 'Filter',
+      onClick: () => {
+        openDetailedAudit();
+        window.setTimeout(() => {
+          document.querySelector('[data-tour="usc-filters"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      },
+    },
+    isAdmin
+      ? {
+          id: 'backfill',
+          title: 'Synchronize digital documents',
+          description:
+            'Run Backfill Digital Docs to create or update submission records from existing digital operational plans.',
+          complete: hasBackfilled,
+          actionLabel: hasBackfilled ? 'Done' : 'Sync',
+          onClick: () => {
+            if (!isBackfilling) void handleBackfill();
+          },
+        }
+      : {
+          id: 'verify',
+          title: 'Verify audited records',
+          description: 'Confirm matching submission records and open any record that needs review or follow-up.',
+          complete: tableSubmissionsData.length > 0,
+          actionLabel: 'Review',
+          onClick: openDetailedAudit,
+        },
+  ];
+
   return (
     <TooltipProvider>
-      <Tabs defaultValue="visual-insights" className="space-y-4">
+      <Tabs
+        value={outerTab}
+        onValueChange={(value) => {
+          const nextTab = value as 'visual-insights' | 'detailed-audit-log';
+          setOuterTab(nextTab);
+          if (nextTab === 'detailed-audit-log') setHasVisitedDetailed(true);
+        }}
+        className="space-y-4"
+      >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <ScrollArea className="w-full md:w-auto">
+          <ScrollArea className="w-full md:w-auto" data-tour="usc-subtabs">
             <TabsList className="flex md:inline-flex bg-muted/50 p-1 border rounded-md whitespace-nowrap min-w-max w-max">
               <TabsTrigger
                 value="visual-insights"
@@ -291,38 +445,62 @@ export function UniversitySubmissionChecking() {
           </ScrollArea>
           <div className="flex items-center gap-2">
             {isAdmin && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 gap-2 text-[10px] font-black uppercase tracking-widest"
-                onClick={handleBackfill}
-                disabled={isBackfilling}
-              >
-                {isBackfilling ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <RefreshCw className="h-3.5 w-3.5 text-primary" />
-                )}
-                Backfill Digital Docs
-              </Button>
+              <span className="inline-flex items-center gap-1">
+                <Button
+                  data-tour="usc-backfill"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 gap-2 text-[10px] font-black uppercase tracking-widest"
+                  onClick={handleBackfill}
+                  disabled={isBackfilling}
+                >
+                  {isBackfilling ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                  )}
+                  Backfill Digital Docs
+                </Button>
+                <CoachMark
+                  id="usc-backfill"
+                  title="Sync existing digital plans"
+                  description="Backfill scans digital plans and creates or updates matching submission records so the audit log reflects records created before submission sync existed."
+                  placement="bottom"
+                  align="center"
+                />
+              </span>
             )}
-            <label className="text-[10px] font-bold uppercase text-muted-foreground">View Year</label>
-            <Select value={yearFilter} onValueChange={setYearFilter}>
-              <SelectTrigger className="w-[140px] h-9 bg-card font-semibold shadow-sm">
-                <CalendarIcon className="mr-2 h-3.5 w-3.5 opacity-50" />
-                <SelectValue placeholder="All Years" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Years</SelectItem>
-                {availableYears.map((y) => (
-                  <SelectItem key={y} value={y}>
-                    AY {y}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div data-tour="usc-year" className="flex items-center gap-2">
+              <label className="text-[10px] font-bold uppercase text-muted-foreground">View Year</label>
+              <Select value={yearFilter} onValueChange={setYearFilter}>
+                <SelectTrigger className="w-[140px] h-9 bg-card font-semibold shadow-sm">
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5 opacity-50" />
+                  <SelectValue placeholder="All Years" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Years</SelectItem>
+                  {availableYears.map((y) => (
+                    <SelectItem key={y} value={y}>
+                      AY {y}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <CoachMark
+                id="usc-year"
+                title="Set the reporting year scope"
+                description="All insights, submission categories, cycles, and risk registration badges follow this academic year selection."
+                placement="bottom"
+                align="end"
+              />
+            </div>
           </div>
         </div>
+
+        <InlineHint tone="info">
+          Use Visual Insights to scan trends and submission health, then open Detailed Audit Log to verify individual
+          records, remarks, and document versions.
+        </InlineHint>
 
         <TabsContent value="visual-insights" className="animate-in fade-in duration-500">
           <SubmissionDashboard
@@ -336,8 +514,20 @@ export function UniversitySubmissionChecking() {
         </TabsContent>
 
         <TabsContent value="detailed-audit-log" className="animate-in fade-in duration-500 space-y-4">
-          <Card className="border-primary/10 shadow-sm bg-muted/10">
+          <Card data-tour="usc-filters" className="border-primary/10 shadow-sm bg-muted/10">
             <CardContent className="p-4 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                  Filter &amp; Search Audit Records
+                </p>
+                <CoachMark
+                  id="usc-filters"
+                  title="Combine filters to isolate records"
+                  description="Stack campus, unit, workflow status, document version, cycle, and keyword filters to find exactly which submissions need attention."
+                  placement="bottom"
+                  align="end"
+                />
+              </div>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -441,6 +631,10 @@ export function UniversitySubmissionChecking() {
                   </Select>
                 </div>
               </div>
+              <InlineHint>
+                Search matches report type, document control number, unit name, or submitter. Cycle and version filters
+                help separate baseline plans from final reports.
+              </InlineHint>
             </CardContent>
           </Card>
 
@@ -459,7 +653,7 @@ export function UniversitySubmissionChecking() {
             </ScrollArea>
 
             <TabsContent value={activeDetailedTab} className="mt-4">
-              <Card className="shadow-md border-primary/10 overflow-hidden">
+              <Card data-tour="usc-audit-card" className="shadow-md border-primary/10 overflow-hidden">
                 <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-4 border-b bg-muted/5">
                   <div className="space-y-1">
                     <CardTitle className="text-lg uppercase font-black tracking-tight text-slate-900 dark:text-slate-100">
@@ -666,6 +860,13 @@ export function UniversitySubmissionChecking() {
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-right pr-6 space-x-2 whitespace-nowrap">
+                                  <CoachMark
+                                    id="usc-view"
+                                    title="Open the full submission"
+                                    description="VIEW opens the submission detail page to inspect responses, uploaded evidence, and approval history."
+                                    placement="left"
+                                    align="center"
+                                  />
                                   <Button
                                     variant="default"
                                     size="sm"
@@ -692,18 +893,37 @@ export function UniversitySubmissionChecking() {
                       </Table>
                     </div>
                   ) : (
-                    <div className="py-24 text-center text-muted-foreground flex flex-col items-center gap-3 border-t border-dashed bg-muted/5">
-                      <FileText className="h-12 w-12 opacity-10" />
-                      <p className="font-bold text-xs uppercase tracking-widest">No matching records</p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-8 text-[10px] font-bold"
-                        onClick={() => setActiveDetailedTab('all')}
-                      >
-                        View all categories
-                      </Button>
-                    </div>
+                    <GuidedEmptyState
+                      icon={<FileText className="h-6 w-6" />}
+                      eyebrow="No records found"
+                      title="No matching records"
+                      description="No submissions match the current year, category, or filter combination. Reset the audit filters to widen the search."
+                      preview={
+                        <div className="space-y-1.5 text-[10px]">
+                          <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2 py-1">
+                            <span className="font-bold">QAO-01-025 • First Cycle</span>
+                            <span className="text-primary">Submitted</span>
+                          </div>
+                          <div className="flex items-center justify-between rounded-md border bg-muted/30 px-2 py-1">
+                            <span className="font-bold">RSU-QAO-QOM-001 • Final Cycle</span>
+                            <span className="text-emerald-600 dark:text-emerald-400">Approved</span>
+                          </div>
+                        </div>
+                      }
+                      primaryAction={{
+                        label: 'Reset Filters & Show All',
+                        onClick: clearAuditFilters,
+                      }}
+                      secondaryAction={{
+                        label: 'Open Visual Insights',
+                        onClick: () => setOuterTab('visual-insights'),
+                      }}
+                      hints={[
+                        'Set View Year to All Years if records were submitted under another academic year.',
+                        'Switch the document category tab back to All Documents to clear the type restriction.',
+                      ]}
+                      className="border-t border-dashed bg-muted/5 py-14"
+                    />
                   )}
                 </CardContent>
               </Card>
@@ -721,12 +941,16 @@ export function UniversitySubmissionChecking() {
               Type <strong className="text-destructive">{challengeText}</strong> to proceed.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="py-2">
+          <div className="py-2 space-y-2">
             <Input
               value={confirmationText}
               onChange={(e) => setConfirmationText(e.target.value)}
               placeholder={`Type "${challengeText}"`}
             />
+            <InlineHint tone="warning">
+              Deletion permanently removes this submission record and cannot be undone. Type the exact challenge code to
+              enable Delete Record.
+            </InlineHint>
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel className="font-bold text-[10px] uppercase">Abort</AlertDialogCancel>
@@ -740,6 +964,21 @@ export function UniversitySubmissionChecking() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <SetupChecklist
+        steps={setupSteps}
+        title="Submission Checking Checklist"
+        description="Verify submitted documents, audit records, and digital sync for the selected reporting year."
+        storageKey="rsu_op_usc_checklist_collapsed_v1"
+        dataTour="usc-checklist"
+        onReplayTour={() => window.dispatchEvent(new CustomEvent(OPERATIONAL_PLAN_TOUR_EVENT))}
+      />
+      <OperationalPlanTour
+        steps={USC_TOUR_STEPS}
+        eventName={OPERATIONAL_PLAN_TOUR_EVENT}
+        storageKey="rsu_op_usc_tour_v1"
+        autoStart
+      />
     </TooltipProvider>
   );
 }

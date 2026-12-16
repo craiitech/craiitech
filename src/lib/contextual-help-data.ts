@@ -416,6 +416,192 @@ export const helpContent: Record<string, PageHelp> = {
     ],
   },
 
+  // --- OPERATIONAL PLAN / UNIT EOMS DIGITAL DOCUMENT ---
+  '/operational-plan?tab=kpis': {
+    title: 'Unit EOMS Digital Document: KPI Monitoring',
+    description:
+      'Track monthly KPI progress against approved quality objectives, logging actual outputs, MOV evidence, and risk treatments.',
+    steps: [
+      {
+        title: 'Confirm Unit & Period',
+        desc: 'Verify the unit scope and reporting year used for objective targets and monthly accomplishment logs.',
+      },
+      {
+        title: 'Read KPI Metrics',
+        desc: 'Review planned versus actual attainment, monthly schedule coverage, and pending reporting months.',
+      },
+      {
+        title: 'Log Monthly Progress',
+        desc: 'Open the current or past month to record activities executed, actual output, attainment %, MOV link, and remarks.',
+      },
+      {
+        title: 'Monitor Warnings & Risks',
+        desc: 'Resolve off-track warnings and review unit risks/opportunities linked to quality objectives and ROAP actions.',
+      },
+    ],
+    buttons: [
+      {
+        label: 'Edit Monthly Schedule',
+        labelShort: 'Schedule',
+        action: 'Returns to the Operational Plan grid so you can adjust scheduled months for an objective.',
+      },
+      {
+        label: 'Update Progress',
+        labelShort: 'Log',
+        action: 'Opens the monthly accomplishment log for the selected objective and month.',
+      },
+      {
+        label: 'Log Risk / ROAP',
+        labelShort: 'Risk',
+        action: 'Opens the risk register filtered to this unit and year to add or update risk treatments.',
+      },
+    ],
+    nextStep: 'Use the pinned KPI checklist to confirm targets, schedules, and monthly logs before submission review.',
+  },
+  '/operational-plan?tab=wizard': {
+    title: 'Unit EOMS Digital Document: Guided Compliance Wizard',
+    description:
+      'Complete six linked stages to prepare SWOT, interested parties, operational tasks, monthly schedule, risks, and official form submission.',
+    steps: [
+      {
+        title: 'SWOT Analysis',
+        desc: 'Document internal strengths/weaknesses and external opportunities/threats, then save to the SWOT register.',
+      },
+      {
+        title: 'Interested Parties',
+        desc: 'Identify stakeholder groups and record their needs and expectations for Clause 4.2 compliance.',
+      },
+      {
+        title: 'Operational Tasks',
+        desc: 'Add quality objectives with action plans, accountable personnel, timeline, resources, and success indicators.',
+      },
+      {
+        title: 'Monthly Schedule',
+        desc: 'Assign implementation months and target outputs for each operational task so progress can be logged monthly.',
+      },
+      {
+        title: 'Risk & Opportunity',
+        desc: 'Register risks or opportunities, rate magnitude, and complete the mandatory ROAP treatment for High/Medium ratings.',
+      },
+      {
+        title: 'Submit Official Forms',
+        desc: 'Review generated forms QAO-01-025, QAO-01-001, and QAO-00-027, then submit the plan to the VP for approval.',
+      },
+    ],
+    buttons: [
+      {
+        label: 'Generate Form',
+        labelShort: 'Generate',
+        action: 'Creates or refreshes the official printed form for the current wizard step.',
+      },
+      {
+        label: 'Next Step',
+        labelShort: 'Next',
+        action: 'Validates the current stage and moves to the next linked compliance step.',
+      },
+      {
+        label: 'Submit Plan',
+        labelShort: 'Submit',
+        action: 'Finalizes the plan and sends it for vice president review and approval.',
+      },
+    ],
+    nextStep:
+      'Follow the pinned Wizard Checklist to see which of the six compliance stages are complete and jump directly to unfinished steps.',
+  },
+  '/operational-plan?tab=university-submissions': {
+    title: 'Unit EOMS Digital Document: University Submission Checking',
+    description:
+      'Audit submitted unit documents, compare visual submission health, filter the detailed audit log, and synchronize digital plan records.',
+    steps: [
+      {
+        title: 'Set Reporting Year',
+        desc: 'Choose the academic year scope used for visual insights, submission records, cycles, and risk registration badges.',
+      },
+      {
+        title: 'Review Visual Insights',
+        desc: 'Scan submission status mix, unit rankings, and trends to spot missing or delayed reports.',
+      },
+      {
+        title: 'Inspect Detailed Audit Log',
+        desc: 'Switch to the audit log and filter by campus, unit, workflow status, document version, cycle, or keyword.',
+      },
+      {
+        title: 'Act on Records',
+        desc: 'Click VIEW to open a submission, read remarks conversations, or delete a record as an administrator.',
+      },
+      {
+        title: 'Sync Digital Documents',
+        desc: 'Admins can run Backfill Digital Docs to create or update submission records from existing digital plans.',
+      },
+    ],
+    buttons: [
+      {
+        label: 'Backfill Digital Docs',
+        labelShort: 'Backfill',
+        action:
+          'Admin-only sync that scans digital plans and updates matching submission records for the selected year.',
+      },
+      {
+        label: 'Sort',
+        labelShort: 'Sort',
+        action: 'Toggles the audit log between most recent and oldest submission dates.',
+      },
+      {
+        label: 'VIEW',
+        labelShort: 'View',
+        action: 'Opens the full submission detail page for verification, evidence, and approval history.',
+      },
+    ],
+    nextStep:
+      'Use the pinned Submission Checking Checklist to track year selection, visual review, audit filtering, and document synchronization.',
+  },
+  '/operational-plan': {
+    title: 'Unit EOMS Digital Document',
+    description:
+      'Prepare, monitor, and submit your unit quality objectives, operational plan, and monthly accomplishments in one workspace.',
+    steps: [
+      {
+        title: 'Confirm Unit & Cycle',
+        desc: 'Select the campus/unit and choose First Cycle for the baseline plan or Final Cycle for accomplishments.',
+      },
+      {
+        title: 'Complete Form Metadata',
+        desc: 'Set the baseline data, policy indicator, and signatories that appear on printed QAO forms.',
+      },
+      {
+        title: 'Add Action Plans',
+        desc: 'Create quality objectives with in-charge personnel, scheduled months, and success indicators.',
+      },
+      {
+        title: 'Log Monthly Accomplishments',
+        desc: 'Click a month cell to record actual output, attainment %, evidence link, and GAD participant data.',
+      },
+      {
+        title: 'Submit to VP',
+        desc: 'Review the matrix and narrative analysis, then submit the baseline for supervisor approval.',
+      },
+    ],
+    buttons: [
+      {
+        label: 'Add Action Plan',
+        labelShort: 'Add',
+        action: 'Creates a new row synced to Form QAO-01-025 and the Operational Plan.',
+      },
+      {
+        label: 'Form Metadata',
+        labelShort: 'Header',
+        action: 'Edits baseline data, policy indicator, unit objective, and signatories.',
+      },
+      {
+        label: 'Submit to VP',
+        labelShort: 'Submit',
+        action: 'Sends the draft baseline to the Vice President for review and locking.',
+      },
+    ],
+    nextStep:
+      'Use the pinned Setup Checklist on the lower corner to track progress, or replay the walkthrough at any time.',
+  },
+
   // --- SUBMISSIONS ---
   '/submissions': {
     title: 'EOMS Submission Hub',

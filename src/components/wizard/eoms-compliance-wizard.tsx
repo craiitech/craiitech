@@ -38,6 +38,16 @@ import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import {
+  CoachMark,
+  GuidedEmptyState,
+  GuidedTourStep,
+  InlineHint,
+  OPERATIONAL_PLAN_TOUR_EVENT,
+  OperationalPlanTour,
+  SetupChecklist,
+  SetupChecklistStep,
+} from '@/components/operational-plan/proactive-guidance';
 import { printSwotAnalysisForm } from './print-swot-form';
 import { printInterestedPartiesForm } from './print-interested-parties';
 import { printOperationalPlanForm } from '@/components/operational-plan/print-qao-01-025';
@@ -97,6 +107,49 @@ const MONTHS_LIST = [
   { num: 10, name: 'Oct' },
   { num: 11, name: 'Nov' },
   { num: 12, name: 'Dec' },
+];
+
+const WIZARD_TOUR_STEPS: GuidedTourStep[] = [
+  {
+    id: 'stepper',
+    target: '[data-tour="wizard-stepper"]',
+    title: 'Six Linked Compliance Stages',
+    content:
+      'The wizard connects SWOT, interested parties, the operational plan, monthly monitoring, risk treatment, and the official print hub. Click any stage to jump there, and finish stages with a Required badge first.',
+    placement: 'bottom',
+  },
+  {
+    id: 'cycle',
+    target: '[data-tour="wizard-cycle"]',
+    title: 'Choose the Planning Cycle',
+    content:
+      '1st Cycle prepares the planning baseline. Final Cycle loads that baseline so you can encode terminal accomplishments, remaining gaps, and final results.',
+    placement: 'bottom',
+  },
+  {
+    id: 'step-card',
+    target: '[data-tour="wizard-step-card"]',
+    title: 'Work Through the Active Stage',
+    content:
+      'Each stage shows its form reference, existing records, and status inquiry. Status inquiries let you retain a complete baseline or explicitly choose to encode updates.',
+    placement: 'bottom',
+  },
+  {
+    id: 'next',
+    target: ['[data-tour="wizard-next"]', '[data-tour="wizard-submit"]', '[data-tour="wizard-step-card"]'],
+    title: 'Move Forward Without Missing Requirements',
+    content:
+      'Use Next to progress through stages. The wizard prevents skipping until mandatory SWAT and stakeholder baselines exist.',
+    placement: 'bottom',
+  },
+  {
+    id: 'checklist',
+    target: '[data-tour="wizard-checklist"]',
+    title: 'Track Compliance Progress',
+    content:
+      'The pinned checklist summarizes all six stages. Click any step to jump to that stage or open the next required entry form.',
+    placement: 'left',
+  },
 ];
 
 export interface EomsComplianceWizardProps {
@@ -1230,10 +1283,72 @@ export function EomsComplianceWizard({
     }
   };
 
+  const hasMonthlySchedule = useMemo(() => (qomItems || []).some((q) => (q.activeMonths || []).length > 0), [qomItems]);
+
+  const setupSteps: SetupChecklistStep[] = [
+    {
+      id: 'swot',
+      title: 'Encode SWOT focus areas',
+      description: 'Record at least one internal and external context focus area for the unit.',
+      complete: swotItemsCount > 0,
+      actionLabel: swotItemsCount > 0 ? 'Review' : 'Add',
+      onClick: () => {
+        navigateToStep(1);
+        if (swotItemsCount === 0 && !isApproved) setIsSwotModalOpen(true);
+      },
+    },
+    {
+      id: 'interested-parties',
+      title: 'Register interested parties',
+      description: 'Map each stakeholder group to its stated needs and implied expectations.',
+      complete: ipItemsCount > 0,
+      actionLabel: ipItemsCount > 0 ? 'Review' : 'Add',
+      onClick: () => {
+        navigateToStep(2);
+        if (ipItemsCount === 0 && !isApproved) setIsIpModalOpen(true);
+      },
+    },
+    {
+      id: 'operational-plan',
+      title: 'Define operational tasks',
+      description: 'Translate objectives into tasks with timelines, owners, budgets, and indicators.',
+      complete: sortedOpItems.length > 0,
+      actionLabel: sortedOpItems.length > 0 ? 'Review' : 'Add',
+      onClick: () => {
+        navigateToStep(3);
+        if (sortedOpItems.length === 0 && !isApproved) handleOpenAddOpModal();
+      },
+    },
+    {
+      id: 'monthly-monitoring',
+      title: 'Schedule monthly objectives',
+      description: 'Assign active months to each task and log monthly accomplishments toward 100%.',
+      complete: hasMonthlySchedule,
+      actionLabel: hasMonthlySchedule ? 'Review' : 'Schedule',
+      onClick: () => navigateToStep(4),
+    },
+    {
+      id: 'risk-roap',
+      title: 'Assess risks & treatment',
+      description: 'Evaluate risks or opportunities and complete mandatory ROAP actions for High/Medium ratings.',
+      complete: (allRisks?.length || 0) > 0,
+      actionLabel: (allRisks?.length || 0) > 0 ? 'Review' : 'Assess',
+      onClick: () => navigateToStep(5),
+    },
+    {
+      id: 'submit-suite',
+      title: 'Submit the complete EOMS package',
+      description: 'Confirm all generated forms, then submit the linked suite for VP review and approval.',
+      complete: planDoc?.status === 'Submitted' || isApproved,
+      actionLabel: isApproved ? 'Locked' : planDoc?.status === 'Submitted' ? 'Pending' : 'Review',
+      onClick: () => navigateToStep(6),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       {/* 1. Stepper Header (6 Steps) */}
-      <Card className="border-2 border-primary/20 shadow-xs">
+      <Card data-tour="wizard-stepper" className="border-2 border-primary/20 shadow-xs">
         <CardHeader className="py-3.5 bg-primary/5 border-b">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-0.5">
@@ -1242,6 +1357,13 @@ export function EomsComplianceWizard({
                 <CardTitle className="text-sm font-black uppercase tracking-tight">
                   Comprehensive EOMS Compliance Suite (ISO 21001:2018)
                 </CardTitle>
+                <CoachMark
+                  id="wizard-overview"
+                  title="One guided flow, six official forms"
+                  description="Complete stages in order or jump between them from the stepper. Required badges mark stages that need baseline entries before you can proceed or submit."
+                  placement="bottom"
+                  align="start"
+                />
               </div>
               <CardDescription className="text-xs">
                 Context (SWOT) ──&gt; Stakeholders (Interested Parties) ──&gt; Operational Plan ──&gt; Monitoring ──&gt;
@@ -1250,7 +1372,7 @@ export function EomsComplianceWizard({
                   '. First Cycle records are loaded as the baseline for implementation updates and final reporting.'}
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div data-tour="wizard-cycle" className="flex items-center gap-2">
               <Badge variant="outline" className="font-mono text-xs font-bold px-2.5 py-1 bg-background">
                 AY {selectedYear}
               </Badge>
@@ -1272,6 +1394,13 @@ export function EomsComplianceWizard({
                   <Lock className="h-3 w-3" /> Approved &amp; Locked
                 </Badge>
               )}
+              <CoachMark
+                id="wizard-cycle"
+                title="Planning cycle changes loaded data"
+                description="1st Cycle starts the planning baseline. Final Cycle loads first-cycle records as the baseline so you can encode accomplishments, terminal results, and lessons learned."
+                placement="bottom"
+                align="end"
+              />
             </div>
           </div>
         </CardHeader>
@@ -1418,7 +1547,7 @@ export function EomsComplianceWizard({
       {/* STEP 1: SWOT ANALYSIS (FORM QAO-01-001)                  */}
       {/* ======================================================== */}
       {currentStep === 1 && (
-        <Card className="shadow-xs animate-in fade-in duration-300">
+        <Card data-tour="wizard-step-card" className="shadow-xs animate-in fade-in duration-300">
           <CardHeader className="flex flex-row items-center justify-between py-4 border-b">
             <div>
               <CardTitle className="text-base font-bold flex items-center gap-2">
@@ -1516,18 +1645,39 @@ export function EomsComplianceWizard({
 
           <CardContent className="p-0">
             {!swotItems || swotItems.length === 0 ? (
-              <div className="py-12 text-center space-y-3 bg-muted/10">
-                <Compass className="h-8 w-8 text-muted-foreground/40 mx-auto" />
-                <p className="text-xs font-bold text-muted-foreground">No focus areas recorded yet.</p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsSwotModalOpen(true)}
-                  className="text-xs font-bold"
-                >
-                  <Plus className="h-3.5 w-3.5 mr-1" /> Add Focus Area (e.g. Instruction, Research, Facilities)
-                </Button>
-              </div>
+              <GuidedEmptyState
+                icon={<Compass className="h-6 w-6" />}
+                eyebrow="Clause 4.1 baseline"
+                title="No SWOT focus areas recorded yet"
+                description="Start your EOMS context analysis by encoding one focus area. Internal strengths and weaknesses describe the unit itself, while opportunities and threats capture the wider environment."
+                preview={
+                  <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                    <div className="grid grid-cols-[1fr_1fr_1fr] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                      <span>Focus Area</span>
+                      <span>Internal S / W</span>
+                      <span>External O / T</span>
+                    </div>
+                    <div className="grid grid-cols-[1fr_1fr_1fr] gap-2 px-3 py-2">
+                      <span className="font-semibold text-foreground">Instruction &amp; Curriculum</span>
+                      <span className="text-muted-foreground">Strong faculty; limited lab slots</span>
+                      <span className="text-muted-foreground">Industry links; accreditation shifts</span>
+                    </div>
+                  </div>
+                }
+                primaryAction={
+                  !isApproved
+                    ? {
+                        label: 'Add First Focus Area',
+                        onClick: () => setIsSwotModalOpen(true),
+                        icon: <Plus className="mr-1 h-3.5 w-3.5" />,
+                      }
+                    : undefined
+                }
+                hints={[
+                  'At least one focus area is mandatory before you can retain a baseline or move to Step 2.',
+                  'You can return to add more focus areas as you refine the unit context.',
+                ]}
+              />
             ) : (
               <Table className="text-xs">
                 <TableHeader className="bg-muted/50">
@@ -1574,7 +1724,12 @@ export function EomsComplianceWizard({
           </CardContent>
           <CardFooter className="py-3 px-4 bg-muted/20 border-t flex items-center justify-between">
             <span className="text-xs text-muted-foreground">{swotItems?.length || 0} focus areas evaluated</span>
-            <Button size="sm" onClick={() => navigateToStep(2)} className="text-xs font-bold gap-1 shadow-xs">
+            <Button
+              data-tour="wizard-next"
+              size="sm"
+              onClick={() => navigateToStep(2)}
+              className="text-xs font-bold gap-1 shadow-xs"
+            >
               Next: Step 2 Interested Parties <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </CardFooter>
@@ -1585,7 +1740,7 @@ export function EomsComplianceWizard({
       {/* STEP 2: NEEDS OF INTERESTED PARTIES (FORM QAO-01-003)    */}
       {/* ======================================================== */}
       {currentStep === 2 && (
-        <Card className="shadow-xs animate-in fade-in duration-300">
+        <Card data-tour="wizard-step-card" className="shadow-xs animate-in fade-in duration-300">
           <CardHeader className="flex flex-row items-center justify-between py-4 border-b">
             <div>
               <CardTitle className="text-base font-bold flex items-center gap-2">
@@ -1685,18 +1840,39 @@ export function EomsComplianceWizard({
 
           <CardContent className="p-0">
             {!ipItems || ipItems.length === 0 ? (
-              <div className="py-12 text-center space-y-3 bg-muted/10">
-                <Users2 className="h-8 w-8 text-muted-foreground/40 mx-auto" />
-                <p className="text-xs font-bold text-muted-foreground">No interested parties registered yet.</p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsIpModalOpen(true)}
-                  className="text-xs font-bold"
-                >
-                  <Plus className="h-3.5 w-3.5 mr-1" /> Add First Stakeholder (e.g. Learners / Students)
-                </Button>
-              </div>
+              <GuidedEmptyState
+                icon={<Users2 className="h-6 w-6" />}
+                eyebrow="Clause 4.2 baseline"
+                title="No interested parties registered yet"
+                description="Identify a key stakeholder group and pair what they need from your unit with what they implicitly expect. These paired entries later inform your operational objectives."
+                preview={
+                  <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                    <div className="grid grid-cols-[auto_1fr_1fr] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                      <span>Group</span>
+                      <span>Need (Stated Service)</span>
+                      <span>Expectation (Implied)</span>
+                    </div>
+                    <div className="grid grid-cols-[auto_1fr_1fr] gap-2 px-3 py-2">
+                      <span className="font-semibold text-foreground">Learners</span>
+                      <span className="text-muted-foreground">Quality instruction and safe labs</span>
+                      <span className="text-muted-foreground">Competent faculty and timely records</span>
+                    </div>
+                  </div>
+                }
+                primaryAction={
+                  !isApproved
+                    ? {
+                        label: 'Add First Stakeholder Group',
+                        onClick: () => setIsIpModalOpen(true),
+                        icon: <Plus className="mr-1 h-3.5 w-3.5" />,
+                      }
+                    : undefined
+                }
+                hints={[
+                  'At least one stakeholder group is required before proceeding to the Operational Plan.',
+                  'Group similar stakeholders (e.g. Students, Faculty, Regulators, Industry Partners) rather than listing individuals.',
+                ]}
+              />
             ) : (
               <Table className="text-xs">
                 <TableHeader className="bg-muted/50">
@@ -1778,7 +1954,12 @@ export function EomsComplianceWizard({
             <Button size="sm" variant="outline" onClick={() => navigateToStep(1)} className="text-xs font-bold gap-1">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Step 1 SWOT
             </Button>
-            <Button size="sm" onClick={() => navigateToStep(3)} className="text-xs font-bold gap-1 shadow-xs">
+            <Button
+              data-tour="wizard-next"
+              size="sm"
+              onClick={() => navigateToStep(3)}
+              className="text-xs font-bold gap-1 shadow-xs"
+            >
               Next: Step 3 Operational Plan <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </CardFooter>
@@ -1789,7 +1970,7 @@ export function EomsComplianceWizard({
       {/* STEP 3: OPERATIONAL PLAN (FORM QAO-01-025)               */}
       {/* ======================================================== */}
       {currentStep === 3 && (
-        <Card className="shadow-xs animate-in fade-in duration-300">
+        <Card data-tour="wizard-step-card" className="shadow-xs animate-in fade-in duration-300">
           <CardHeader className="flex flex-row items-center justify-between py-4 border-b">
             <div>
               <CardTitle className="text-base font-bold flex items-center gap-2">
@@ -1809,18 +1990,42 @@ export function EomsComplianceWizard({
           </CardHeader>
           <CardContent className="p-0">
             {sortedOpItems.length === 0 ? (
-              <div className="py-12 text-center space-y-3 bg-muted/10">
-                <FileSpreadsheet className="h-8 w-8 text-muted-foreground/40 mx-auto" />
-                <p className="text-xs font-bold text-muted-foreground">No operational tasks defined yet.</p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleOpenAddOpModal()}
-                  className="text-xs font-bold"
-                >
-                  <Plus className="h-3.5 w-3.5 mr-1" /> Add First Operational Task
-                </Button>
-              </div>
+              <GuidedEmptyState
+                icon={<FileSpreadsheet className="h-6 w-6" />}
+                eyebrow="Form QAO-01-025"
+                title="No operational tasks defined yet"
+                description="Turn the SWOT and stakeholder findings into actionable work. Each objective can contain multiple tasks with timelines, responsible offices, resources, budget, and a measurable success indicator."
+                preview={
+                  <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                    <div className="grid grid-cols-[1fr_auto_auto] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                      <span>Task / Activity</span>
+                      <span>Timeline</span>
+                      <span>Budget</span>
+                    </div>
+                    <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2">
+                      <div>
+                        <div className="font-semibold text-foreground">Conduct intensive review classes</div>
+                        <div className="text-muted-foreground">Target: ≥ 85% licensure passing rate</div>
+                      </div>
+                      <span className="text-muted-foreground">Q1 – Q2</span>
+                      <span className="font-mono text-muted-foreground">₱50,000</span>
+                    </div>
+                  </div>
+                }
+                primaryAction={
+                  !isApproved
+                    ? {
+                        label: 'Add First Operational Task',
+                        onClick: () => handleOpenAddOpModal(),
+                        icon: <Plus className="mr-1 h-3.5 w-3.5" />,
+                      }
+                    : undefined
+                }
+                hints={[
+                  'Tasks added under the same objective are grouped together and printed on Form QAO-01-025.',
+                  'Use measurable success indicators so Steps 4 and 5 can track performance and risk.',
+                ]}
+              />
             ) : (
               <Table className="text-xs">
                 <TableHeader className="bg-amber-100/60 dark:bg-amber-950/30">
@@ -1958,7 +2163,12 @@ export function EomsComplianceWizard({
             <Button size="sm" variant="outline" onClick={() => setCurrentStep(2)} className="text-xs font-bold gap-1">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Step 2
             </Button>
-            <Button size="sm" onClick={() => setCurrentStep(4)} className="text-xs font-bold gap-1 shadow-xs">
+            <Button
+              data-tour="wizard-next"
+              size="sm"
+              onClick={() => setCurrentStep(4)}
+              className="text-xs font-bold gap-1 shadow-xs"
+            >
               Next: Step 4 Monthly Setting <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </CardFooter>
@@ -1979,7 +2189,7 @@ export function EomsComplianceWizard({
             ) || [];
 
           return (
-            <Card className="shadow-xs animate-in fade-in duration-300">
+            <Card data-tour="wizard-step-card" className="shadow-xs animate-in fade-in duration-300">
               <CardHeader className="py-4 border-b">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
@@ -2043,9 +2253,45 @@ export function EomsComplianceWizard({
               </CardHeader>
               <CardContent className="p-0">
                 {!qomItems || qomItems.length === 0 ? (
-                  <div className="py-12 text-center text-xs text-muted-foreground">
-                    No tasks available. Please create at least one task in Step 3 first.
-                  </div>
+                  <GuidedEmptyState
+                    icon={<CalendarCheck2 className="h-6 w-6" />}
+                    eyebrow="Form RSU-QAO-QOM-001"
+                    title="No scheduled tasks to monitor yet"
+                    description="Monthly monitoring rows appear automatically after you define operational tasks in Step 3. Return to Step 3 to add a task, then set its active months here."
+                    preview={
+                      <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                        <div className="grid grid-cols-[1fr_auto_auto] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                          <span>Objective / Task</span>
+                          <span>Months</span>
+                          <span>Progress</span>
+                        </div>
+                        <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 px-3 py-2">
+                          <span className="font-semibold text-foreground">Conduct intensive review classes</span>
+                          <span className="flex gap-1">
+                            {['Jan', 'Feb', 'Mar'].map((m) => (
+                              <span key={m} className="rounded bg-primary/15 px-1 font-bold text-primary">
+                                {m}
+                              </span>
+                            ))}
+                          </span>
+                          <span className="font-mono font-bold text-blue-700">40%</span>
+                        </div>
+                      </div>
+                    }
+                    primaryAction={{
+                      label: 'Go to Step 3 to Add a Task',
+                      onClick: () => navigateToStep(3),
+                    }}
+                    secondaryAction={
+                      onNavigateBackToMonitoring
+                        ? { label: 'Open Monitoring Matrix', onClick: onNavigateBackToMonitoring }
+                        : undefined
+                    }
+                    hints={[
+                      'Click a month cell in the matrix to toggle whether the task is scheduled that month.',
+                      'Click Update Progress on a row to log monthly notes, output, attainment %, and evidence.',
+                    ]}
+                  />
                 ) : (
                   <div className="overflow-x-auto">
                     <Table className="text-xs">
@@ -2226,7 +2472,12 @@ export function EomsComplianceWizard({
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Back to Step 3
                 </Button>
-                <Button size="sm" onClick={() => setCurrentStep(5)} className="text-xs font-bold gap-1 shadow-xs">
+                <Button
+                  data-tour="wizard-next"
+                  size="sm"
+                  onClick={() => setCurrentStep(5)}
+                  className="text-xs font-bold gap-1 shadow-xs"
+                >
                   Next: Step 5 Risk &amp; ROAP <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </CardFooter>
@@ -2238,7 +2489,7 @@ export function EomsComplianceWizard({
       {/* STEP 5: RISK REGISTRY & CONDITIONAL ROAP                 */}
       {/* ======================================================== */}
       {currentStep === 5 && (
-        <Card className="shadow-xs animate-in fade-in duration-300">
+        <Card data-tour="wizard-step-card" className="shadow-xs animate-in fade-in duration-300">
           <CardHeader className="flex flex-row items-center justify-between py-4 border-b">
             <div>
               <CardTitle className="text-base font-bold flex items-center gap-2">
@@ -2265,18 +2516,44 @@ export function EomsComplianceWizard({
           </CardHeader>
           <CardContent className="p-0">
             {!allRisks || allRisks.length === 0 ? (
-              <div className="py-12 text-center space-y-2 bg-muted/10">
-                <ShieldAlert className="h-8 w-8 text-amber-500/40 mx-auto" />
-                <p className="text-xs font-bold text-muted-foreground">No risks or opportunities evaluated yet.</p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsRiskModalOpen(true)}
-                  className="text-xs font-bold"
-                >
-                  <Plus className="h-3.5 w-3.5 mr-1" /> Add Risk / Opportunity
-                </Button>
-              </div>
+              <GuidedEmptyState
+                icon={<ShieldAlert className="h-6 w-6" />}
+                eyebrow="ISO 21001 Clause 6.1 & 8.1"
+                title="No risks or opportunities evaluated yet"
+                description="Test your Step 3 objectives against possible threats and favorable opportunities. High and Medium ratings automatically require a documented Treatment Action Plan (ROAP)."
+                preview={
+                  <div className="overflow-hidden rounded-lg border bg-muted/15 text-[10px]">
+                    <div className="grid grid-cols-[1fr_auto_auto] gap-2 border-b bg-muted/40 px-3 py-1.5 font-bold text-muted-foreground">
+                      <span>Risk / Opportunity</span>
+                      <span>Rating</span>
+                      <span>Action Required</span>
+                    </div>
+                    <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 px-3 py-2">
+                      <span className="font-semibold text-foreground">Delayed lab equipment procurement</span>
+                      <span className="font-mono text-muted-foreground">Medium</span>
+                      <span className="font-bold text-amber-700">ROAP Mandatory</span>
+                    </div>
+                  </div>
+                }
+                primaryAction={
+                  !isApproved
+                    ? {
+                        label: 'Add First Risk / Opportunity',
+                        onClick: () => {
+                          if (sortedOpItems.length > 0 && !riskObjective) {
+                            setRiskObjective(sortedOpItems[0].objective);
+                          }
+                          setIsRiskModalOpen(true);
+                        },
+                        icon: <Plus className="mr-1 h-3.5 w-3.5" />,
+                      }
+                    : undefined
+                }
+                hints={[
+                  'Link each risk or opportunity to a Step 3 objective so impacts are traceable.',
+                  'Low ratings do not require a ROAP, while High and Medium ratings mandate one.',
+                ]}
+              />
             ) : (
               <Table className="text-xs">
                 <TableHeader className="bg-amber-50/60 dark:bg-amber-950/20">
@@ -2366,6 +2643,7 @@ export function EomsComplianceWizard({
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Step 4
             </Button>
             <Button
+              data-tour="wizard-next"
               size="sm"
               onClick={() => setCurrentStep(6)}
               className="text-xs font-bold gap-1 shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -2381,13 +2659,23 @@ export function EomsComplianceWizard({
       {/* ======================================================== */}
       {currentStep === 6 && (
         <div className="space-y-6 animate-in fade-in duration-300">
-          <Card className="shadow-xs border-2 border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/10">
+          <Card
+            data-tour="wizard-step-card"
+            className="shadow-xs border-2 border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/10"
+          >
             <CardHeader className="py-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <CardTitle className="text-base font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
                     <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                     Step 6: Complete 6-in-1 EOMS Official Document Hub
+                    <CoachMark
+                      id="wizard-print-hub"
+                      title="Preview, print, or submit the full suite"
+                      description="Each card prints its official ISO form using current records. Submitting locks the linked SWAT, stakeholder, plan, monitoring, and risk forms for VP review."
+                      placement="bottom"
+                      align="start"
+                    />
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Your complete compliance suite is generated automatically. Print, preview, or export all 6 official
@@ -2396,6 +2684,7 @@ export function EomsComplianceWizard({
                 </div>
                 {!isApproved && (
                   <Button
+                    data-tour="wizard-submit"
                     onClick={handleSubmitAll}
                     disabled={isSubmitting || sortedOpItems.length === 0}
                     className="font-bold text-xs gap-1.5 shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -2660,6 +2949,9 @@ export function EomsComplianceWizard({
                 value={swotFocusArea}
                 onChange={(e) => setSwotFocusArea(e.target.value)}
               />
+              <InlineHint>
+                Use a distinct focus area such as Instruction, Research, Facilities, or Community Engagement.
+              </InlineHint>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
@@ -2701,6 +2993,10 @@ export function EomsComplianceWizard({
                 />
               </div>
             </div>
+            <InlineHint>
+              Strengths and weaknesses are internal factors within the unit&apos;s control; opportunities and threats
+              arise from the external environment.
+            </InlineHint>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsSwotModalOpen(false)}>
@@ -2731,6 +3027,9 @@ export function EomsComplianceWizard({
                 onChange={(e) => setIpPartyName(e.target.value)}
                 className="text-xs"
               />
+              <InlineHint>
+                Name a stakeholder group rather than an individual so needs and expectations stay representative.
+              </InlineHint>
             </div>
 
             <div className="space-y-2.5">
@@ -2744,6 +3043,10 @@ export function EomsComplianceWizard({
                     Define 1 Need and 1 Expectation per row. Click &quot;Add Another Pair&quot; to link additional
                     paired requirements.
                   </p>
+                  <InlineHint>
+                    Needs are services the group explicitly requires; expectations are implied requirements they assume
+                    the unit will meet.
+                  </InlineHint>
                 </div>
                 <Button
                   type="button"
@@ -2934,6 +3237,10 @@ export function EomsComplianceWizard({
                       ))}
                     </SelectContent>
                   </Select>
+                  <InlineHint>
+                    Optional. Linking a VP strategic goal inherits its framework alignment badges onto this objective
+                    and its tasks.
+                  </InlineHint>
                   {opVpGoalId !== 'none' &&
                     (() => {
                       const g = vpGoals?.find((x) => x.id === opVpGoalId);
@@ -2999,6 +3306,9 @@ export function EomsComplianceWizard({
                     onChange={(e) => setOpObjective(e.target.value)}
                     className="bg-background font-medium"
                   />
+                  <InlineHint>
+                    Write a measurable outcome; tasks added below are grouped under this objective on Form QAO-01-025.
+                  </InlineHint>
                 </div>
               </div>
             )}
@@ -3146,6 +3456,10 @@ export function EomsComplianceWizard({
                             />
                           </div>
                         </div>
+                        <InlineHint>
+                          Use consistent periods (e.g. Jan 15–Apr 30 or Q1–Q2) so timelines align with the monthly
+                          schedule in Step 4.
+                        </InlineHint>
 
                         <div className="space-y-1">
                           <Label className="font-semibold text-xs">Persons / Offices Responsible</Label>
@@ -3175,6 +3489,10 @@ export function EomsComplianceWizard({
                             />
                           </div>
                         </div>
+                        <InlineHint>
+                          Enter 0 if no budget is required; resource and budget values print on Form QAO-01-025 and feed
+                          GAD costing when applicable.
+                        </InlineHint>
 
                         <div className="space-y-1">
                           <Label className="font-semibold text-xs">Success Indicator (Measurable Target) *</Label>
@@ -3183,6 +3501,9 @@ export function EomsComplianceWizard({
                             value={taskItem.successIndicator}
                             onChange={(e) => handleUpdateOpTask(tIdx, 'successIndicator', e.target.value)}
                           />
+                          <InlineHint>
+                            Include a measurable target (percentage, count, or result) plus the expected evidence.
+                          </InlineHint>
                         </div>
                       </div>
                     )}
@@ -3261,6 +3582,7 @@ export function EomsComplianceWizard({
                   ))}
                 </SelectContent>
               </Select>
+              <InlineHint>Choose the Step 3 objective this risk or opportunity could affect.</InlineHint>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
@@ -3301,6 +3623,9 @@ export function EomsComplianceWizard({
                 onChange={(e) => setRiskDescription(e.target.value)}
                 rows={2}
               />
+              <InlineHint>
+                Describe one specific event, condition, or opportunity rather than a general concern.
+              </InlineHint>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
@@ -3334,6 +3659,10 @@ export function EomsComplianceWizard({
                 </Select>
               </div>
             </div>
+            <InlineHint>
+              Magnitude = Likelihood × Consequence. High and Medium ratings automatically require the Risk Action Plan
+              below.
+            </InlineHint>
 
             {requiresRoap && (
               <div className="p-3.5 rounded-xl border-2 border-amber-400 bg-amber-50/50 dark:bg-amber-950/20 space-y-2.5 animate-in fade-in">
@@ -3341,6 +3670,10 @@ export function EomsComplianceWizard({
                   <ShieldAlert className="h-4 w-4 text-amber-600" />
                   Mandatory Risk Action Plan (Form QAO-00-027 / ROAP)
                 </div>
+                <InlineHint>
+                  This treatment plan is mandatory for High/Medium ratings and is saved into Form QAO-00-027 for
+                  monitoring.
+                </InlineHint>
                 <div className="space-y-1">
                   <Label className="font-bold">Treatment Action Plan *</Label>
                   <Textarea
@@ -3448,6 +3781,9 @@ export function EomsComplianceWizard({
                   </Select>
                 </div>
               </div>
+              <InlineHint>
+                Each month stores its own report; changing the month keeps the other months&apos; entries intact.
+              </InlineHint>
 
               {/* Attainment slider */}
               <div className="space-y-2 p-3 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900 rounded-lg">
@@ -3480,6 +3816,9 @@ export function EomsComplianceWizard({
                   max={100}
                   step={5}
                 />
+                <InlineHint>
+                  0% = not started, 100% = fully implemented and automatically marks the month Achieved.
+                </InlineHint>
               </div>
 
               <div className="space-y-1">
@@ -3491,6 +3830,9 @@ export function EomsComplianceWizard({
                   rows={2}
                   className="text-xs"
                 />
+                <InlineHint>
+                  Summarize what was actually done this month so reviewers can verify the progress.
+                </InlineHint>
               </div>
 
               <div className="space-y-1">
@@ -3501,6 +3843,7 @@ export function EomsComplianceWizard({
                   onChange={(e) => setQomUpdateOutput(e.target.value)}
                   className="h-8 text-xs"
                 />
+                <InlineHint>State a concrete output or result, not just the activity title.</InlineHint>
               </div>
 
               <div className="space-y-1">
@@ -3511,6 +3854,7 @@ export function EomsComplianceWizard({
                   onChange={(e) => setQomUpdateMov(e.target.value)}
                   className="h-8 text-xs font-mono"
                 />
+                <InlineHint>Paste a shared evidence link for audit verification and MOV tracking.</InlineHint>
               </div>
 
               <div className="space-y-1">
@@ -3521,6 +3865,7 @@ export function EomsComplianceWizard({
                   onChange={(e) => setQomUpdateRemarks(e.target.value)}
                   className="h-8 text-xs"
                 />
+                <InlineHint>Optional: record constraints, catch-up plans, or corrective actions.</InlineHint>
               </div>
             </div>
           )}
@@ -3563,6 +3908,21 @@ export function EomsComplianceWizard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <SetupChecklist
+        steps={setupSteps}
+        title="EOMS Compliance Wizard Checklist"
+        description="Complete these linked stages to generate and submit your official document suite."
+        storageKey="rsu_op_wizard_checklist_collapsed_v1"
+        dataTour="wizard-checklist"
+        onReplayTour={() => window.dispatchEvent(new CustomEvent(OPERATIONAL_PLAN_TOUR_EVENT))}
+      />
+      <OperationalPlanTour
+        steps={WIZARD_TOUR_STEPS}
+        eventName={OPERATIONAL_PLAN_TOUR_EVENT}
+        storageKey="rsu_op_wizard_tour_v1"
+        autoStart
+      />
     </div>
   );
 }

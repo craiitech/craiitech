@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { OperationalPlanWorkspace } from '@/components/operational-plan/operational-plan-workspace';
 import { EomsComplianceWizard } from '@/components/wizard/eoms-compliance-wizard';
 import { UnitKpiTracker } from '@/components/operational-plan/unit-kpi-tracker';
@@ -15,6 +15,7 @@ import { Info, ArrowRight, ClipboardList, FileSpreadsheet, Target, School, Loade
 
 export default function OperationalPlanPage() {
   const { systemSettings, activeAssignment, isAdmin, isVp, isUserLoading } = useUser();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const defaultTab = requestedTab || 'grid';
@@ -26,6 +27,15 @@ export default function OperationalPlanPage() {
     }
   }, [requestedTab]);
 
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    const params = new URLSearchParams(searchParams.toString());
+    if (value === 'grid') params.delete('tab');
+    else params.set('tab', value);
+    const query = params.toString();
+    router.replace(query ? `/operational-plan?${query}` : '/operational-plan', { scroll: false });
+  };
+
   const [wizardTarget, setWizardTarget] = useState<{
     step: 1 | 2 | 3 | 4 | 5 | 6;
     itemId?: string;
@@ -34,7 +44,7 @@ export default function OperationalPlanPage() {
 
   const handleNavigateToWizard = (step: 1 | 2 | 3 | 4 | 5 | 6, itemId?: string, month?: number) => {
     setWizardTarget({ step, itemId, month });
-    setActiveTab('wizard');
+    handleTabChange('wizard');
   };
 
   const isLegacyMode = systemSettings?.operationalPlanMode === 'legacy_link';
@@ -92,16 +102,20 @@ export default function OperationalPlanPage() {
       )}
 
       {/* Mode Switcher Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <div className="flex items-center justify-between border-b pb-2">
-          <TabsList className="bg-muted p-1 rounded-xl overflow-x-auto max-w-full justify-start">
+          <TabsList data-tour="op-tabs" className="bg-muted p-1 rounded-xl overflow-x-auto max-w-full justify-start">
             <TabsTrigger value="grid" className="text-xs font-bold gap-1.5 px-4 whitespace-nowrap">
               <FileSpreadsheet className="h-3.5 w-3.5 text-blue-600" /> Quality Objectives Monitoring
             </TabsTrigger>
             <TabsTrigger value="kpis" className="text-xs font-bold gap-1.5 px-4 whitespace-nowrap">
               <Target className="h-3.5 w-3.5 text-emerald-600" /> Unit Deliverables &amp; Implementation Tracker
             </TabsTrigger>
-            <TabsTrigger value="wizard" className="text-xs font-bold gap-1.5 px-4 whitespace-nowrap">
+            <TabsTrigger
+              value="wizard"
+              data-tour="op-wizard-tab"
+              className="text-xs font-bold gap-1.5 px-4 whitespace-nowrap"
+            >
               <ClipboardList className="h-3.5 w-3.5 text-primary" /> Guided Compliance Wizard (All-in-One)
             </TabsTrigger>
             <TabsTrigger value="university-submissions" className="text-xs font-bold gap-1.5 px-4 whitespace-nowrap">
@@ -124,7 +138,7 @@ export default function OperationalPlanPage() {
             targetItemId={wizardTarget?.itemId}
             targetMonth={wizardTarget?.month}
             onClearTarget={() => setWizardTarget(null)}
-            onNavigateBackToMonitoring={() => setActiveTab('grid')}
+            onNavigateBackToMonitoring={() => handleTabChange('grid')}
           />
         </TabsContent>
 
