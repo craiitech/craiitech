@@ -119,7 +119,7 @@ const GRID_TOUR_STEPS: GuidedTourStep[] = [
     target: '[data-tour="op-tabs"]',
     title: 'Choose Your Monitoring Workspace',
     content:
-      'Start in Quality Objectives Monitoring to build and submit your unit plan. Use the other tabs to track deliverables, open the guided compliance wizard, or check university-wide submissions.',
+      'Use Yearly EOMS Visualization to review yearly performance and risks, or work in Quality Objectives Monitoring to build and submit your unit plan. Other tabs track deliverables, guide compliance, and check university submissions.',
     placement: 'bottom',
   },
   {

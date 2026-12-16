@@ -1,36 +1,81 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { OperationalPlanWorkspace } from '@/components/operational-plan/operational-plan-workspace';
 import { EomsComplianceWizard } from '@/components/wizard/eoms-compliance-wizard';
 import { UnitKpiTracker } from '@/components/operational-plan/unit-kpi-tracker';
 import { UniversitySubmissionChecking } from '@/components/operational-plan/university-submission-checking';
+import { EomsYearlyOverview } from '@/components/operational-plan/eoms-yearly-overview';
 import { useUser } from '@/firebase';
+import { useYear } from '@/lib/year-provider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Link from 'next/link';
-import { Info, ArrowRight, ClipboardList, FileSpreadsheet, Target, School, Loader2 } from 'lucide-react';
+import { Info, ArrowRight, ClipboardList, FileSpreadsheet, Target, School, Loader2, Gauge } from 'lucide-react';
+
+const ALLOWED_TABS = ['overview', 'grid', 'kpis', 'wizard', 'university-submissions'];
 
 export default function OperationalPlanPage() {
   const { systemSettings, activeAssignment, isAdmin, isVp, isUserLoading } = useUser();
+  const { selectedYear, setSelectedYear } = useYear();
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const defaultTab = requestedTab || 'grid';
-  const [activeTab, setActiveTab] = useState(defaultTab);
+  const requestedYear = searchParams.get('year');
+  const requestedYearNumber = requestedYear ? Number(requestedYear) : null;
+  const hasValidRequestedYear =
+    requestedYearNumber !== null &&
+    Number.isInteger(requestedYearNumber) &&
+    requestedYearNumber >= 2000 &&
+    requestedYearNumber <= 2100;
+  const [activeTab, setActiveTab] = useState(
+    requestedTab && ALLOWED_TABS.includes(requestedTab) ? requestedTab : 'overview',
+  );
+  const lastRequestedYearRef = useRef<string | null>(null);
+  const lastSelectedYearRef = useRef(selectedYear);
 
   useEffect(() => {
-    if (requestedTab && ['grid', 'kpis', 'wizard', 'university-submissions'].includes(requestedTab)) {
+    if (requestedTab && ALLOWED_TABS.includes(requestedTab)) {
       setActiveTab(requestedTab);
+    } else if (!requestedTab) {
+      setActiveTab('overview');
     }
   }, [requestedTab]);
+
+  useEffect(() => {
+    if (!hasValidRequestedYear || requestedYearNumber === null || !requestedYear) return;
+    if (lastRequestedYearRef.current === requestedYear) return;
+    lastRequestedYearRef.current = requestedYear;
+    if (requestedYearNumber !== selectedYear) {
+      setSelectedYear(requestedYearNumber);
+    }
+  }, [requestedYear, hasValidRequestedYear, requestedYearNumber, selectedYear, setSelectedYear]);
+
+  useEffect(() => {
+    if (hasValidRequestedYear && requestedYearNumber === selectedYear) {
+      lastSelectedYearRef.current = selectedYear;
+      lastRequestedYearRef.current = requestedYear;
+      return;
+    }
+    const selectedChanged = lastSelectedYearRef.current !== selectedYear;
+    if (selectedChanged || !hasValidRequestedYear) {
+      lastSelectedYearRef.current = selectedYear;
+      lastRequestedYearRef.current = String(selectedYear);
+      const params = new URLSearchParams(searchParams.toString());
+      if (params.get('year') !== String(selectedYear)) {
+        params.set('year', String(selectedYear));
+        router.replace(`/operational-plan?${params.toString()}`, { scroll: false });
+      }
+    }
+  }, [selectedYear, hasValidRequestedYear, requestedYearNumber, requestedYear, searchParams, router]);
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
     const params = new URLSearchParams(searchParams.toString());
-    if (value === 'grid') params.delete('tab');
+    params.set('year', String(selectedYear));
+    if (value === 'overview') params.delete('tab');
     else params.set('tab', value);
     const query = params.toString();
     router.replace(query ? `/operational-plan?${query}` : '/operational-plan', { scroll: false });
@@ -105,6 +150,9 @@ export default function OperationalPlanPage() {
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <div className="flex items-center justify-between border-b pb-2">
           <TabsList data-tour="op-tabs" className="bg-muted p-1 rounded-xl overflow-x-auto max-w-full justify-start">
+            <TabsTrigger value="overview" className="text-xs font-bold gap-1.5 px-4 whitespace-nowrap">
+              <Gauge className="h-3.5 w-3.5 text-amber-600" /> Yearly EOMS Visualization
+            </TabsTrigger>
             <TabsTrigger value="grid" className="text-xs font-bold gap-1.5 px-4 whitespace-nowrap">
               <FileSpreadsheet className="h-3.5 w-3.5 text-blue-600" /> Quality Objectives Monitoring
             </TabsTrigger>
@@ -123,6 +171,10 @@ export default function OperationalPlanPage() {
             </TabsTrigger>
           </TabsList>
         </div>
+
+        <TabsContent value="overview" className="space-y-4">
+          <EomsYearlyOverview />
+        </TabsContent>
 
         <TabsContent value="grid" className="space-y-4">
           <OperationalPlanWorkspace onNavigateToWizard={handleNavigateToWizard} />

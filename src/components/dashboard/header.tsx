@@ -165,7 +165,7 @@ export function Header({
           </Button>
         )}
 
-        {pathname === '/dashboard' && availableYears.length > 0 && (
+        {(pathname === '/dashboard' || pathname.startsWith('/operational-plan')) && availableYears.length > 0 && (
           <div className="hidden sm:flex items-center gap-2 mr-2">
             <Calendar className="h-4 w-4 text-muted-foreground" />
             <Select value={String(selectedYear)} onValueChange={(v) => setSelectedYear(Number(v))}>

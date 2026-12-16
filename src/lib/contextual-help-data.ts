@@ -14,6 +14,53 @@ export interface PageHelp {
   alert?: string;
 }
 
+const operationalPlanOverviewHelp: PageHelp = {
+  title: 'Unit EOMS Digital Document: Yearly EOMS Visualization',
+  description:
+    'Review yearly unit submission performance, operational problems, and risk posture, then drill into the tabs that share the same reporting year.',
+  steps: [
+    {
+      title: 'Set the Shared Reporting Year',
+      desc: 'Use the Reporting Year selector here or in the top header. Every Operational Plan tab and the URL year parameter follow this selection.',
+    },
+    {
+      title: 'Scan Summary Indicators',
+      desc: 'Check units reporting, EOMS document completion, approval rate, watchlist volume, open risks, and high open risks for the selected year.',
+    },
+    {
+      title: 'Compare Year-over-Year Trends',
+      desc: 'Use the read-only multi-year charts to compare completion, approval, submission problems, and risk volume across all available years.',
+    },
+    {
+      title: 'Inspect Unit Performance',
+      desc: 'Search the unit table to see first/final cycle submissions, missing documents, rejections, late filings, risks, and delayed objectives, then open the related workspace.',
+    },
+    {
+      title: 'Work the Watchlist & Priority Risks',
+      desc: 'Filter missing documents, rejections, late filings, delayed objectives, and high or escalated risks; use Review to jump to the selected year in the relevant module.',
+    },
+  ],
+  buttons: [
+    {
+      label: 'Reporting Year',
+      labelShort: 'Year',
+      action: 'Changes the selected year globally across the header, overview charts, and all Operational Plan tabs.',
+    },
+    {
+      label: 'Search Units',
+      labelShort: 'Search',
+      action: 'Filters the unit performance table by unit or campus name.',
+    },
+    {
+      label: 'Review',
+      labelShort: 'Open',
+      action: 'Opens the relevant Operational Plan tab or Risk Register filtered to the selected reporting year.',
+    },
+  ],
+  nextStep:
+    'Use the unit table and watchlist to prioritize follow-ups, then switch tabs to act on them for the same year.',
+};
+
 export const helpContent: Record<string, PageHelp> = {
   '/dashboard': {
     title: 'Dashboard: Executive Summary',
@@ -417,6 +464,8 @@ export const helpContent: Record<string, PageHelp> = {
   },
 
   // --- OPERATIONAL PLAN / UNIT EOMS DIGITAL DOCUMENT ---
+  '/operational-plan': operationalPlanOverviewHelp,
+  '/operational-plan?tab=overview': operationalPlanOverviewHelp,
   '/operational-plan?tab=kpis': {
     title: 'Unit EOMS Digital Document: KPI Monitoring',
     description:
@@ -515,7 +564,7 @@ export const helpContent: Record<string, PageHelp> = {
     steps: [
       {
         title: 'Set Reporting Year',
-        desc: 'Choose the academic year scope used for visual insights, submission records, cycles, and risk registration badges.',
+        desc: 'Use the shared Reporting Year selector in the header or overview so visual insights, submission records, cycles, and risk badges stay aligned.',
       },
       {
         title: 'Review Visual Insights',
@@ -555,8 +604,8 @@ export const helpContent: Record<string, PageHelp> = {
     nextStep:
       'Use the pinned Submission Checking Checklist to track year selection, visual review, audit filtering, and document synchronization.',
   },
-  '/operational-plan': {
-    title: 'Unit EOMS Digital Document',
+  '/operational-plan?tab=grid': {
+    title: 'Unit EOMS Digital Document: Quality Objectives Monitoring',
     description:
       'Prepare, monitor, and submit your unit quality objectives, operational plan, and monthly accomplishments in one workspace.',
     steps: [

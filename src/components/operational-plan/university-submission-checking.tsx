@@ -49,6 +49,7 @@ import { submissionTypes } from '@/lib/constants';
 import { SubmissionDashboard } from '@/components/submissions/submission-dashboard';
 import { backfillDigitalPlanSubmissions } from '@/lib/digital-submission-sync';
 import { useToast } from '@/hooks/use-toast';
+import { useYear } from '@/lib/year-provider';
 import {
   CoachMark,
   GuidedEmptyState,
@@ -84,7 +85,8 @@ const USC_TOUR_STEPS: GuidedTourStep[] = [
     id: 'year',
     target: '[data-tour="usc-year"]',
     title: 'Scope by Reporting Year',
-    content: 'Choose AY to load submissions, cycles, risk registrations, and visual insights for that reporting year.',
+    content:
+      'Use the shared Reporting Year selector (also available in the top header) to load submissions, cycles, risk registrations, and visual insights for that year.',
     placement: 'bottom',
   },
   {
@@ -118,10 +120,11 @@ export function UniversitySubmissionChecking() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  const { selectedYear, setSelectedYear } = useYear();
+  const yearFilter = String(selectedYear);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeDetailedTab, setActiveDetailedTab] = useState<string>('all');
-  const [yearFilter, setYearFilter] = useState<string>(new Date().getFullYear().toString());
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [campusFilter, setCampusFilter] = useState<string>('all');
   const [unitFilter, setUnitFilter] = useState<string>('all');
@@ -169,9 +172,8 @@ export function UniversitySubmissionChecking() {
 
   const risksQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    const currentYear = Number(yearFilter) || new Date().getFullYear();
-    return query(collection(firestore, 'risks'), where('year', '==', currentYear));
-  }, [firestore, user, yearFilter]);
+    return query(collection(firestore, 'risks'), where('year', '==', selectedYear));
+  }, [firestore, user, selectedYear]);
   const { data: allRisks } = useCollection<Risk>(risksQuery);
 
   const campusMap = useMemo(() => new Map(campuses?.map((c) => [c.id, c.name])), [campuses]);
@@ -187,16 +189,19 @@ export function UniversitySubmissionChecking() {
   }, [rawSubmissions]);
 
   const availableYears = useMemo(() => {
-    const years = Array.from(new Set(normalizedSubmissions.map((s) => String(s.year))));
-    if (years.length === 0) return [new Date().getFullYear().toString()];
-    return years.sort((a, b) => b.localeCompare(a));
-  }, [normalizedSubmissions]);
+    const years = new Set<string>();
+    normalizedSubmissions.forEach((s) => years.add(String(s.year)));
+    (cycles || []).forEach((c) => {
+      if (Number.isFinite(Number(c.year))) years.add(String(c.year));
+    });
+    years.add(String(selectedYear));
+    return Array.from(years).sort((a, b) => Number(b) - Number(a));
+  }, [normalizedSubmissions, cycles, selectedYear]);
 
   const availableCyclesForYear = useMemo(() => {
-    if (!cycles || yearFilter === 'all') return [];
-    const year = parseInt(yearFilter);
-    return cycles.filter((c) => c.year === year).map((c) => c.name);
-  }, [cycles, yearFilter]);
+    if (!cycles) return [];
+    return cycles.filter((c) => Number(c.year) === Number(selectedYear)).map((c) => c.name);
+  }, [cycles, selectedYear]);
 
   const filteredUnitsList = useMemo(() => {
     if (!allUnits) return [];
@@ -206,7 +211,7 @@ export function UniversitySubmissionChecking() {
 
   const dashboardSubmissions = useMemo(() => {
     let filtered = [...normalizedSubmissions];
-    if (yearFilter !== 'all') filtered = filtered.filter((s) => String(s.year) === yearFilter);
+    filtered = filtered.filter((s) => String(s.year) === yearFilter);
     if (campusFilter !== 'all') filtered = filtered.filter((s) => s.campusId === campusFilter);
     if (unitFilter !== 'all') filtered = filtered.filter((s) => s.unitId === unitFilter);
     return filtered;
@@ -234,7 +239,7 @@ export function UniversitySubmissionChecking() {
       );
     }
 
-    if (yearFilter !== 'all') filtered = filtered.filter((s) => String(s.year) === yearFilter);
+    filtered = filtered.filter((s) => String(s.year) === yearFilter);
     if (campusFilter !== 'all') filtered = filtered.filter((s) => s.campusId === campusFilter);
     if (unitFilter !== 'all') filtered = filtered.filter((s) => s.unitId === unitFilter);
     if (statusFilter !== 'all') filtered = filtered.filter((s) => s.statusId === statusFilter);
@@ -354,8 +359,8 @@ export function UniversitySubmissionChecking() {
     {
       id: 'year',
       title: 'Choose reporting year & scope',
-      description: 'Select the academic year to load submissions, cycles, and risk registrations for review.',
-      complete: Boolean(yearFilter),
+      description: 'Use the shared reporting year selector so submissions, cycles, and risk badges stay aligned.',
+      complete: Boolean(selectedYear),
       actionLabel: 'Review',
       onClick: () => {
         document.querySelector('[data-tour="usc-year"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -472,13 +477,12 @@ export function UniversitySubmissionChecking() {
             )}
             <div data-tour="usc-year" className="flex items-center gap-2">
               <label className="text-[10px] font-bold uppercase text-muted-foreground">View Year</label>
-              <Select value={yearFilter} onValueChange={setYearFilter}>
+              <Select value={yearFilter} onValueChange={(value) => setSelectedYear(Number(value))}>
                 <SelectTrigger className="w-[140px] h-9 bg-card font-semibold shadow-sm">
                   <CalendarIcon className="mr-2 h-3.5 w-3.5 opacity-50" />
-                  <SelectValue placeholder="All Years" />
+                  <SelectValue placeholder="Select Year" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Years</SelectItem>
                   {availableYears.map((y) => (
                     <SelectItem key={y} value={y}>
                       AY {y}
@@ -618,7 +622,7 @@ export function UniversitySubmissionChecking() {
                   <Select
                     value={cycleFilter}
                     onValueChange={setCycleFilter}
-                    disabled={yearFilter === 'all' || availableCyclesForYear.length === 0}
+                    disabled={availableCyclesForYear.length === 0}
                   >
                     <SelectTrigger className="h-9 text-xs bg-white">
                       <SelectValue placeholder="All Cycles" />
@@ -919,7 +923,7 @@ export function UniversitySubmissionChecking() {
                         onClick: () => setOuterTab('visual-insights'),
                       }}
                       hints={[
-                        'Set View Year to All Years if records were submitted under another academic year.',
+                        'Change the shared Reporting Year selector (top header or overview) to check another academic year.',
                         'Switch the document category tab back to All Documents to clear the type restriction.',
                       ]}
                       className="border-t border-dashed bg-muted/5 py-14"
