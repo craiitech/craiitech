@@ -50,6 +50,8 @@ import {
   SidebarMenuBadge,
 } from '../ui/sidebar';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
+import { INDEX_DETENT } from '@/components/motion/motion-primitives';
 import type { CampusSetting } from '@/lib/types';
 import { useNetworkStatus } from '@/hooks/use-network-status';
 import { useToast } from '@/hooks/use-toast';
@@ -759,7 +761,15 @@ export function SidebarNav({
                       const isDisabled = (!isOnline || isForcedOffline) && !isAllowedOffline;
 
                       return (
-                        <SidebarMenuItem key={route.href}>
+                        <SidebarMenuItem key={route.href} className="relative">
+                          {route.active && (
+                            <motion.span
+                              layoutId="rsuActiveNavRail"
+                              transition={INDEX_DETENT}
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -left-1.5 top-1.5 bottom-1.5 z-10 w-[3px] rounded-r bg-amber-400"
+                            />
+                          )}
                           {route.href === '/visitor-logbook' ? (
                             <SidebarMenuButton
                               isActive={route.active}

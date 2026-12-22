@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Inter, Plus_Jakarta_Sans, IBM_Plex_Sans, Atkinson_Hyperlegible_Next, JetBrains_Mono } from 'next/font/google';
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/context/theme-provider';
+import { AppMotionProvider } from '@/components/motion/motion-provider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -111,8 +112,10 @@ export default function RootLayout({
           suppressHydrationWarning
         />
         <ThemeProvider>
-          <FirebaseClientProvider>{children}</FirebaseClientProvider>
-          <Toaster />
+          <AppMotionProvider>
+            <FirebaseClientProvider>{children}</FirebaseClientProvider>
+            <Toaster />
+          </AppMotionProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { LedgerNumber, LedgerRule } from '@/components/motion/motion-primitives';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -689,6 +690,7 @@ export function UnifiedHomeDashboard({
         </Card>
 
         {/* Interactive Executive Pulse Scorecards */}
+        <LedgerRule className="mb-1" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
           <button
             type="button"
@@ -697,7 +699,7 @@ export function UnifiedHomeDashboard({
           >
             <span className="text-xs font-medium text-muted-foreground">Active Programs</span>
             <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              {executivePulse.totalPrograms}
+              <LedgerNumber value={executivePulse.totalPrograms} scopeKey={selectedYear} />
             </span>
             <Badge variant="outline" className="text-[11px] font-medium px-2.5 py-0 bg-background/80">
               Catalog
@@ -715,7 +717,7 @@ export function UnifiedHomeDashboard({
           >
             <span className="text-xs font-medium text-muted-foreground">COPC Compliance</span>
             <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              {executivePulse.copcRate}%
+              <LedgerNumber value={executivePulse.copcRate} suffix="%" scopeKey={selectedYear} />
             </span>
             <Badge
               variant="outline"
@@ -759,7 +761,7 @@ export function UnifiedHomeDashboard({
           >
             <span className="text-xs font-medium text-muted-foreground">AACCUP Accredited</span>
             <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              {executivePulse.accreditedRate}%
+              <LedgerNumber value={executivePulse.accreditedRate} suffix="%" scopeKey={selectedYear} />
             </span>
             <Badge
               variant="outline"
@@ -836,7 +838,7 @@ export function UnifiedHomeDashboard({
           >
             <span className="text-xs font-medium text-muted-foreground">CAR Resolution</span>
             <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              {executivePulse.carResolutionRate}%
+              <LedgerNumber value={executivePulse.carResolutionRate} suffix="%" scopeKey={selectedYear} />
             </span>
             <Badge
               variant="outline"
@@ -889,7 +891,7 @@ export function UnifiedHomeDashboard({
                 executivePulse.warningCount === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive',
               )}
             >
-              {executivePulse.warningCount}
+              <LedgerNumber value={executivePulse.warningCount} scopeKey={selectedYear} />
             </span>
             <Badge
               variant="outline"

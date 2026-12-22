@@ -47,6 +47,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { DrfDetails, UnitFormRequest, UnitFormRequestStatus } from '@/lib/types';
 import { printDrfForm } from './drf-print-template';
+import { StepSlide } from '@/components/motion/motion-primitives';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { getOfficialServerTime } from '@/lib/actions';
@@ -134,6 +135,7 @@ export function FormRegistrationDialog({
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState(1);
+  const [stepDirection, setStepDirection] = useState(1);
   const [lockedStep, setLockedStep] = useState(1);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
@@ -262,6 +264,7 @@ export function FormRegistrationDialog({
 
   const goToStep = (target: number) => {
     if (target <= lockedStep && target >= 1) {
+      setStepDirection(target >= step ? 1 : -1);
       setStep(target);
     }
   };
@@ -453,6 +456,7 @@ export function FormRegistrationDialog({
         }
       }
       const next = Math.min(step + 1, 3);
+      setStepDirection(1);
       setLockedStep((prev) => Math.max(prev, next));
       setStep(next);
     } else if (step === 1) {
@@ -1253,9 +1257,11 @@ export function FormRegistrationDialog({
         {isInline ? (
           <div className="p-6 pb-12 space-y-6">
             {reviewerFeedbackBanner}
-            {step === 1 && renderStep1()}
-            {step === 2 && renderStep2()}
-            {step === 3 && renderStep3()}
+            <StepSlide stepKey={step} direction={stepDirection}>
+              {step === 1 && renderStep1()}
+              {step === 2 && renderStep2()}
+              {step === 3 && renderStep3()}
+            </StepSlide>
             <div className="px-1">
               <StepGuidance step={step} isDraft={isDraftValue} />
             </div>
@@ -1264,9 +1270,11 @@ export function FormRegistrationDialog({
           <ScrollArea className="flex-1">
             <div className="p-8 pb-12 space-y-6">
               {reviewerFeedbackBanner}
-              {step === 1 && renderStep1()}
-              {step === 2 && renderStep2()}
-              {step === 3 && renderStep3()}
+              <StepSlide stepKey={step} direction={stepDirection}>
+                {step === 1 && renderStep1()}
+                {step === 2 && renderStep2()}
+                {step === 3 && renderStep3()}
+              </StepSlide>
               <div className="px-1">
                 <StepGuidance step={step} isDraft={isDraftValue} />
               </div>

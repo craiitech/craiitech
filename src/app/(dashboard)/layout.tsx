@@ -45,6 +45,7 @@ import { useNetworkStatus } from '@/hooks/use-network-status';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { VoiceProvider } from '@/components/voice/voice-provider';
+import { AppMotionProvider } from '@/components/motion/motion-provider';
 import { getNextCarActionInfo } from '@/lib/car-utils';
 import {
   NON_RSU_SIGNOUT_STORAGE_KEY,
@@ -1146,158 +1147,160 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <WebLlmProvider>
-      <ActivityLogProvider>
-        <YearProvider>
-          <div className={cn('flex min-h-screen w-full', accessibilityClasses)}>
-            <SidebarProvider>
-              <Sidebar variant="sidebar" collapsible="icon">
-                <SidebarHeader className="p-4">
-                  <div className="relative flex flex-col items-center justify-center text-center p-4 rounded-xl bg-sidebar-accent/70 border border-sidebar-border shadow-sm group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:border-none transition-all overflow-hidden">
-                    <div className="w-full pb-2.5 mb-3 border-b border-sidebar-border/80 text-center group-data-[collapsible=icon]:hidden relative z-10">
-                      <p className="font-display text-xs font-semibold tracking-wide text-sidebar-foreground">
-                        RSU-UAQA Portal
-                      </p>
-                    </div>
-                    <div className="relative z-10">
-                      {displayAvatar ? (
-                        <Avatar className="h-16 w-16 transition-all group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 border-2 border-sidebar-border shadow-sm">
-                          <AvatarImage src={displayAvatar} alt={displayName || 'User'} />
-                          <AvatarFallback>{fallbackAvatar}</AvatarFallback>
-                        </Avatar>
-                      ) : (
-                        <Logo className="h-12 w-12 transition-all group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8" />
-                      )}
-                    </div>
-                    <div className="mt-3 text-center group-data-[collapsible=icon]:hidden relative z-10">
-                      <p className="font-bold text-sm leading-tight text-sidebar-foreground">{displayName}</p>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/70 mt-1">
-                        {displayRole}
-                      </p>
-                      <div className="mt-2 space-y-1">
-                        {userProfile?.unitId && (
-                          <div className="flex items-center justify-center gap-1.5 text-[10px] text-sidebar-foreground/80 font-semibold uppercase tracking-tight">
-                            <Building2 className="h-3 w-3 text-sidebar-foreground/60 shrink-0" />
-                            <span className="truncate max-w-[150px]">
-                              {allUnits?.find((u) => u.id === userProfile.unitId)?.name || 'Loading Unit...'}
-                            </span>
-                          </div>
-                        )}
-                        {userProfile?.campusId && (
-                          <div className="flex items-center justify-center gap-1.5 text-[9px] text-sidebar-foreground/70 font-medium">
-                            <School className="h-3 w-3 shrink-0 opacity-60" />
-                            <span className="truncate max-w-[150px]">
-                              {allCampuses?.find((c) => c.id === userProfile.campusId)?.name || 'Loading Site...'}
-                            </span>
-                          </div>
+    <AppMotionProvider forceReducedMotion={Boolean(userProfile?.accessibility?.reducedMotion)}>
+      <WebLlmProvider>
+        <ActivityLogProvider>
+          <YearProvider>
+            <div className={cn('flex min-h-screen w-full', accessibilityClasses)}>
+              <SidebarProvider>
+                <Sidebar variant="sidebar" collapsible="icon">
+                  <SidebarHeader className="p-4">
+                    <div className="relative flex flex-col items-center justify-center text-center p-4 rounded-xl bg-sidebar-accent/70 border border-sidebar-border shadow-sm group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:border-none transition-all overflow-hidden">
+                      <div className="w-full pb-2.5 mb-3 border-b border-sidebar-border/80 text-center group-data-[collapsible=icon]:hidden relative z-10">
+                        <p className="font-display text-xs font-semibold tracking-wide text-sidebar-foreground">
+                          RSU-UAQA Portal
+                        </p>
+                      </div>
+                      <div className="relative z-10">
+                        {displayAvatar ? (
+                          <Avatar className="h-16 w-16 transition-all group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 border-2 border-sidebar-border shadow-sm">
+                            <AvatarImage src={displayAvatar} alt={displayName || 'User'} />
+                            <AvatarFallback>{fallbackAvatar}</AvatarFallback>
+                          </Avatar>
+                        ) : (
+                          <Logo className="h-12 w-12 transition-all group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8" />
                         )}
                       </div>
-                      <SidebarEomsPoints
-                        eomsSubmissions={eomsSubmissions}
-                        cycles={cycles}
-                        userProfile={userProfile}
-                        allUnits={allUnits}
-                      />
-                    </div>
-                  </div>
-                </SidebarHeader>
-                <SidebarContent className="p-4 pt-2">
-                  <SidebarNav
-                    notificationCount={notificationCount}
-                    commNotificationCount={commNotificationsCount}
-                    formRequestNotificationsCount={formRequestNotificationsCount}
-                    manualsNotificationCount={revisionRequestsNotificationsCount}
-                    qaReportsNotificationCount={qaReportsNotificationCount}
-                    pendingUserApprovalsCount={pendingUserApprovalsCount}
-                  />
-                </SidebarContent>
-              </Sidebar>
-              <SidebarInset className="overflow-hidden h-dvh max-h-dvh flex flex-col">
-                <VoiceProvider suppressPrompt={isEvalPending} onPromptOpenChange={setIsVoicePromptOpen}>
-                  <Header
-                    notificationCount={notificationCount}
-                    totalNotificationsCount={totalNotificationsCount}
-                    notificationsList={notificationsList}
-                    isGuidanceVisible={isGuidanceVisible}
-                    onToggleGuidance={handleToggleGuidance}
-                    availableYears={availableYears}
-                  />
-                  <main className="flex-1 flex flex-col lg:flex-row bg-background/90 min-h-0 overflow-hidden">
-                    <div className="relative flex-1 min-w-0 h-full">
-                      <div
-                        id="dashboard-main-scroll-region"
-                        ref={mainScrollRef}
-                        className="dashboard-scroll-pane h-full w-full overflow-y-auto overflow-x-auto"
-                      >
-                        <div ref={mainContentRef} className="p-4 lg:p-8 min-h-full">
-                          {children}
+                      <div className="mt-3 text-center group-data-[collapsible=icon]:hidden relative z-10">
+                        <p className="font-bold text-sm leading-tight text-sidebar-foreground">{displayName}</p>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/70 mt-1">
+                          {displayRole}
+                        </p>
+                        <div className="mt-2 space-y-1">
+                          {userProfile?.unitId && (
+                            <div className="flex items-center justify-center gap-1.5 text-[10px] text-sidebar-foreground/80 font-semibold uppercase tracking-tight">
+                              <Building2 className="h-3 w-3 text-sidebar-foreground/60 shrink-0" />
+                              <span className="truncate max-w-[150px]">
+                                {allUnits?.find((u) => u.id === userProfile.unitId)?.name || 'Loading Unit...'}
+                              </span>
+                            </div>
+                          )}
+                          {userProfile?.campusId && (
+                            <div className="flex items-center justify-center gap-1.5 text-[9px] text-sidebar-foreground/70 font-medium">
+                              <School className="h-3 w-3 shrink-0 opacity-60" />
+                              <span className="truncate max-w-[150px]">
+                                {allCampuses?.find((c) => c.id === userProfile.campusId)?.name || 'Loading Site...'}
+                              </span>
+                            </div>
+                          )}
                         </div>
+                        <SidebarEomsPoints
+                          eomsSubmissions={eomsSubmissions}
+                          cycles={cycles}
+                          userProfile={userProfile}
+                          allUnits={allUnits}
+                        />
                       </div>
-                      <WorkspaceScrollRail
-                        scrollContainerRef={mainScrollRef}
-                        contentRef={mainContentRef}
-                        controlsId="dashboard-main-scroll-region"
-                      />
                     </div>
+                  </SidebarHeader>
+                  <SidebarContent className="p-4 pt-2">
+                    <SidebarNav
+                      notificationCount={notificationCount}
+                      commNotificationCount={commNotificationsCount}
+                      formRequestNotificationsCount={formRequestNotificationsCount}
+                      manualsNotificationCount={revisionRequestsNotificationsCount}
+                      qaReportsNotificationCount={qaReportsNotificationCount}
+                      pendingUserApprovalsCount={pendingUserApprovalsCount}
+                    />
+                  </SidebarContent>
+                </Sidebar>
+                <SidebarInset className="overflow-hidden h-dvh max-h-dvh flex flex-col">
+                  <VoiceProvider suppressPrompt={isEvalPending} onPromptOpenChange={setIsVoicePromptOpen}>
+                    <Header
+                      notificationCount={notificationCount}
+                      totalNotificationsCount={totalNotificationsCount}
+                      notificationsList={notificationsList}
+                      isGuidanceVisible={isGuidanceVisible}
+                      onToggleGuidance={handleToggleGuidance}
+                      availableYears={availableYears}
+                    />
+                    <main className="flex-1 flex flex-col lg:flex-row bg-background/90 min-h-0 overflow-hidden">
+                      <div className="relative flex-1 min-w-0 h-full">
+                        <div
+                          id="dashboard-main-scroll-region"
+                          ref={mainScrollRef}
+                          className="dashboard-scroll-pane h-full w-full overflow-y-auto overflow-x-auto"
+                        >
+                          <div ref={mainContentRef} className="p-4 lg:p-8 min-h-full">
+                            {children}
+                          </div>
+                        </div>
+                        <WorkspaceScrollRail
+                          scrollContainerRef={mainScrollRef}
+                          contentRef={mainContentRef}
+                          controlsId="dashboard-main-scroll-region"
+                        />
+                      </div>
 
-                    {hasHydrated && isGuidanceVisible && (
-                      <Suspense fallback={<div className="w-80 shrink-0" />}>
-                        <PageGuidance className="hidden lg:block h-full lg:py-8 lg:pr-8 lg:pl-2" />
-                      </Suspense>
-                    )}
-                  </main>
-                  <Chatbot />
-                  <GuidedTour />
-                </VoiceProvider>
-              </SidebarInset>
-            </SidebarProvider>
-          </div>
+                      {hasHydrated && isGuidanceVisible && (
+                        <Suspense fallback={<div className="w-80 shrink-0" />}>
+                          <PageGuidance className="hidden lg:block h-full lg:py-8 lg:pr-8 lg:pl-2" />
+                        </Suspense>
+                      )}
+                    </main>
+                    <Chatbot />
+                    <GuidedTour />
+                  </VoiceProvider>
+                </SidebarInset>
+              </SidebarProvider>
+            </div>
 
-          {!isEvalPending && !isSubmissionGuideOpen && <InstallPwaDialog />}
-          <EomsSubmissionGuideDialog
-            isOpen={isSubmissionGuideOpen}
-            onClose={handleCloseSubmissionGuide}
-            cycles={cycles}
-            unitName={allUnits?.find((u) => u.id === userProfile?.unitId)?.name}
-            onNavigate={(href) => router.push(href)}
-          />
-          <NotificationDigestDialog
-            isOpen={isNotificationDigestOpen}
-            onOpenChange={setIsNotificationDigestOpen}
-            notifications={notificationsList}
-            userProfile={userProfile}
-            userRole={displayRole}
-            unitName={allUnits?.find((u) => u.id === userProfile?.unitId)?.name}
-            campusName={allCampuses?.find((c) => c.id === userProfile?.campusId)?.name}
-            cycles={cycles}
-            eomsSubmissions={eomsSubmissions}
-            currentSystemVersion={CURRENT_SYSTEM_VERSION}
-            hasUnreadUpdates={userProfile?.lastSeenVersion !== CURRENT_SYSTEM_VERSION}
-            onAcknowledgeUpdates={handleAcknowledgeUpdates}
-            onAcknowledge={handleAcknowledgeDigest}
-            onMarkAllAsRead={() => markAllAsRead(notificationsList.map((n) => n.id))}
-          />
-          <ModalAlertDialog
-            isOpen={modalState.isOpen}
-            title={modalState.title}
-            description={modalState.description}
-            confirmLabel={modalState.confirmLabel}
-            cancelLabel={modalState.cancelLabel}
-            variant={modalState.variant}
-            actionUrl={modalState.actionUrl}
-            category={modalState.category}
-            onConfirm={modalState.onConfirm}
-            onCancel={modalState.onCancel}
-            onClose={closeModalAlert}
-          />
-          {showEvalGate && (
-            <SoftwareEvaluationGate
-              required={!isAdmin && accountAgeDays > 30}
-              onDismiss={() => setIsEvalSkipped(true)}
+            {!isEvalPending && !isSubmissionGuideOpen && <InstallPwaDialog />}
+            <EomsSubmissionGuideDialog
+              isOpen={isSubmissionGuideOpen}
+              onClose={handleCloseSubmissionGuide}
+              cycles={cycles}
+              unitName={allUnits?.find((u) => u.id === userProfile?.unitId)?.name}
+              onNavigate={(href) => router.push(href)}
             />
-          )}
-        </YearProvider>
-      </ActivityLogProvider>
-    </WebLlmProvider>
+            <NotificationDigestDialog
+              isOpen={isNotificationDigestOpen}
+              onOpenChange={setIsNotificationDigestOpen}
+              notifications={notificationsList}
+              userProfile={userProfile}
+              userRole={displayRole}
+              unitName={allUnits?.find((u) => u.id === userProfile?.unitId)?.name}
+              campusName={allCampuses?.find((c) => c.id === userProfile?.campusId)?.name}
+              cycles={cycles}
+              eomsSubmissions={eomsSubmissions}
+              currentSystemVersion={CURRENT_SYSTEM_VERSION}
+              hasUnreadUpdates={userProfile?.lastSeenVersion !== CURRENT_SYSTEM_VERSION}
+              onAcknowledgeUpdates={handleAcknowledgeUpdates}
+              onAcknowledge={handleAcknowledgeDigest}
+              onMarkAllAsRead={() => markAllAsRead(notificationsList.map((n) => n.id))}
+            />
+            <ModalAlertDialog
+              isOpen={modalState.isOpen}
+              title={modalState.title}
+              description={modalState.description}
+              confirmLabel={modalState.confirmLabel}
+              cancelLabel={modalState.cancelLabel}
+              variant={modalState.variant}
+              actionUrl={modalState.actionUrl}
+              category={modalState.category}
+              onConfirm={modalState.onConfirm}
+              onCancel={modalState.onCancel}
+              onClose={closeModalAlert}
+            />
+            {showEvalGate && (
+              <SoftwareEvaluationGate
+                required={!isAdmin && accountAgeDays > 30}
+                onDismiss={() => setIsEvalSkipped(true)}
+              />
+            )}
+          </YearProvider>
+        </ActivityLogProvider>
+      </WebLlmProvider>
+    </AppMotionProvider>
   );
 }

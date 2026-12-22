@@ -32,6 +32,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LEDGER_EASE, REGISTER_TIMING } from '@/components/motion/motion-primitives';
 import { DataPrivacyDialog } from './data-privacy-dialog';
 import { NumericCaptcha } from './numeric-captcha';
 import { logUserActivity } from '@/lib/activity-logger';
@@ -1009,18 +1011,47 @@ export function AuthForm({ initialTab }: AuthFormProps) {
 
       <Button
         type="submit"
-        className="w-full bg-white dark:bg-slate-900 text-black dark:text-white hover:bg-gray-200 disabled:opacity-60"
+        className="w-full bg-white dark:bg-slate-900 text-black dark:text-white hover:bg-gray-200 disabled:opacity-60 overflow-hidden"
         disabled={isSubmitting || isCurrentTargetLocked}
       >
-        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {isCurrentTargetLocked ? (
-          <>
-            <Lock className="mr-2 h-4 w-4" />
-            Account Locked ({lockoutCountdown})
-          </>
-        ) : (
-          'Sign In'
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {isSubmitting ? (
+            <motion.span
+              key="verifying"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: REGISTER_TIMING.micro, ease: LEDGER_EASE }}
+              className="inline-flex items-center"
+            >
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Verifying...
+            </motion.span>
+          ) : isCurrentTargetLocked ? (
+            <motion.span
+              key="locked"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: REGISTER_TIMING.micro, ease: LEDGER_EASE }}
+              className="inline-flex items-center"
+            >
+              <Lock className="mr-2 h-4 w-4" />
+              Account Locked ({lockoutCountdown})
+            </motion.span>
+          ) : (
+            <motion.span
+              key="idle"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: REGISTER_TIMING.micro, ease: LEDGER_EASE }}
+              className="inline-flex items-center"
+            >
+              Sign In
+            </motion.span>
+          )}
+        </AnimatePresence>
       </Button>
 
       <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-[11px] text-emerald-100 leading-relaxed">
@@ -1087,7 +1118,18 @@ export function AuthForm({ initialTab }: AuthFormProps) {
 
   return (
     <>
-      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900/95 p-8 text-white shadow-lg">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={
+          authFeedback?.variant === 'error' ? { opacity: 1, y: 0, x: [0, -6, 6, -4, 4, 0] } : { opacity: 1, y: 0, x: 0 }
+        }
+        transition={{
+          opacity: { duration: 0.24, ease: LEDGER_EASE },
+          y: { duration: 0.24, ease: LEDGER_EASE },
+          x: { duration: 0.24 },
+        }}
+        className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900/95 p-8 text-white shadow-lg"
+      >
         <div className="flex justify-end">
           <Button
             variant="ghost"
@@ -1182,7 +1224,7 @@ export function AuthForm({ initialTab }: AuthFormProps) {
             .
           </p>
         )}
-      </div>
+      </motion.div>
 
       {/* Reset Password Dialog */}
       <Dialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>

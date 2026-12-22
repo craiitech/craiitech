@@ -420,6 +420,12 @@
 
 @layer utilities {
   @media print {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
     body {
       background: white !important;
       color: black !important;
