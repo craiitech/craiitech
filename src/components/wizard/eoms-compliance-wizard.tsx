@@ -69,6 +69,7 @@ import type {
 import { cn, formatRiskTargetDate } from '@/lib/utils';
 import { ARCHIPELAGIC_PILLARS, getAgendaList } from '@/lib/constants';
 import { DIGITAL_SUITE_REPORT_TYPES, syncDigitalPlanToSubmissions } from '@/lib/digital-submission-sync';
+import { DigitalSubmitterChecklistDialog } from '@/components/submissions/digital-submitter-checklist-dialog';
 import {
   Compass,
   Users2,
@@ -330,6 +331,7 @@ export function EomsComplianceWizard({
 
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitChecklistOpen, setIsSubmitChecklistOpen] = useState(false);
 
   // Units and Campuses
   const allUnitsQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'units') : null), [firestore]);
@@ -1237,12 +1239,16 @@ export function EomsComplianceWizard({
     setIsSubmitting(true);
     try {
       const submittedAt = new Date();
+      const submitterName = `${userProfile.firstName} ${userProfile.lastName}`.trim();
       await updateDoc(doc(firestore, 'operationalPlans', planDocId), {
         status: 'Submitted',
         preparedById: userProfile.id,
-        preparedByName: `${userProfile.firstName} ${userProfile.lastName}`,
+        preparedByName: submitterName,
         preparedAt: serverTimestamp(),
         submittedAt,
+        submitterChecklistCompleted: true,
+        submitterChecklistCompletedAt: submittedAt,
+        submitterChecklistCompletedByName: submitterName,
         updatedAt: serverTimestamp(),
       });
 
@@ -1258,19 +1264,23 @@ export function EomsComplianceWizard({
           cycleId: selectedCycle,
           status: 'Submitted',
           preparedById: userProfile.id,
-          preparedByName: `${userProfile.firstName} ${userProfile.lastName}`,
+          preparedByName: submitterName,
           submittedAt,
+          submitterChecklistCompleted: true,
+          submitterChecklistCompletedAt: submittedAt,
+          submitterChecklistCompletedByName: submitterName,
         } as OperationalPlanDocument,
         reportTypes: DIGITAL_SUITE_REPORT_TYPES,
         status: 'submitted',
         effectiveDate: submittedAt,
         actor: {
           id: userProfile.id,
-          name: `${userProfile.firstName} ${userProfile.lastName}`,
+          name: submitterName,
           role: userRole || 'User',
         },
       });
 
+      setIsSubmitChecklistOpen(false);
       toast({
         title: 'Full EOMS Suite Submitted!',
         description:
@@ -2683,15 +2693,27 @@ export function EomsComplianceWizard({
                   </CardDescription>
                 </div>
                 {!isApproved && (
-                  <Button
-                    data-tour="wizard-submit"
-                    onClick={handleSubmitAll}
-                    disabled={isSubmitting || sortedOpItems.length === 0}
-                    className="font-bold text-xs gap-1.5 shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
-                  >
-                    {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                    Submit Entire EOMS Package to VP
-                  </Button>
+                  <>
+                    <Button
+                      data-tour="wizard-submit"
+                      onClick={() => setIsSubmitChecklistOpen(true)}
+                      disabled={isSubmitting || sortedOpItems.length === 0}
+                      className="font-bold text-xs gap-1.5 shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                      Submit Entire EOMS Package to VP
+                    </Button>
+                    <DigitalSubmitterChecklistDialog
+                      open={isSubmitChecklistOpen}
+                      onOpenChange={setIsSubmitChecklistOpen}
+                      unitName={currentUnit?.name || userProfile?.unitName || 'Unit'}
+                      year={selectedYear}
+                      cycleId={selectedCycle}
+                      scopeLabel="Full EOMS Compliance Package"
+                      isSubmitting={isSubmitting}
+                      onConfirm={handleSubmitAll}
+                    />
+                  </>
                 )}
               </div>
             </CardHeader>

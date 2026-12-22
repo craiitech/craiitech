@@ -41,7 +41,9 @@ import {
   Clock,
   Edit,
   Send,
+  Printer,
 } from 'lucide-react';
+import { printDrfForm } from './drf-print-template';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -375,24 +377,87 @@ export function FormRequestReviewDialog({
                   </section>
 
                   <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2 border-b pb-2">
-                      <ShieldCheck className="h-4 w-4" /> 1. Registration Evidence (Signed DRF)
-                    </h4>
-                    <div className="aspect-video w-full rounded-2xl border-2 border-slate-100 dark:border-slate-700 bg-muted overflow-hidden shadow-inner relative group">
-                      <iframe
-                        src={getEmbedUrl(request.scannedRegistrationFormLink)}
-                        className="absolute inset-0 w-full h-full border-none bg-white"
-                        allow="autoplay"
-                        title="DRF Evidence Preview"
-                      />
-                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button size="sm" className="h-8 font-black uppercase text-[9px] shadow-lg" asChild>
-                          <a href={request.scannedRegistrationFormLink} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="h-3.5 w-3.5 mr-1.5" /> Full Source
-                          </a>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                        <ShieldCheck className="h-4 w-4" /> 1. Registration Evidence (DRF QAO-00-008)
+                      </h4>
+                      {request.drfDetails && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 font-black uppercase text-[9px] tracking-wider"
+                          onClick={() => {
+                            const opened = printDrfForm(request.drfDetails!);
+                            if (!opened) {
+                              toast({
+                                title: 'Popup Blocked',
+                                description: 'Please allow popups for this site to print QAO-00-008.',
+                                variant: 'destructive',
+                              });
+                            }
+                          }}
+                        >
+                          <Printer className="h-3.5 w-3.5 mr-1.5" /> Print QAO-00-008
                         </Button>
-                      </div>
+                      )}
                     </div>
+
+                    {request.drfDetails && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 rounded-xl border bg-slate-50/70 dark:bg-slate-800/40 p-4 text-xs">
+                        <div>
+                          <p className="text-[9px] font-black uppercase text-muted-foreground">Document No.</p>
+                          <p className="font-mono font-bold">{request.drfDetails.documentNo || 'N/A'}</p>
+                        </div>
+                        <div className="sm:col-span-2 lg:col-span-2">
+                          <p className="text-[9px] font-black uppercase text-muted-foreground">Document Title</p>
+                          <p className="font-bold">{request.drfDetails.documentTitle || 'N/A'}</p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-black uppercase text-muted-foreground">Type of Document</p>
+                          <p className="font-semibold">
+                            {request.drfDetails.documentType === 'revision'
+                              ? `Revision (Rev. ${request.drfDetails.revisionNo || 'N/A'}${request.drfDetails.revisionScope ? ` · ${request.drfDetails.revisionScope}` : ''})`
+                              : 'New'}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-black uppercase text-muted-foreground">Number of Pages</p>
+                          <p className="font-semibold">{request.drfDetails.numberOfPages || 'N/A'}</p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-black uppercase text-muted-foreground">Unit Head Approval</p>
+                          <p className="font-semibold">{request.drfDetails.approvedByUnitHead || 'To be signed'}</p>
+                        </div>
+                        <div className="sm:col-span-2 lg:col-span-3">
+                          <p className="text-[9px] font-black uppercase text-muted-foreground">Purpose</p>
+                          <p className="whitespace-pre-wrap">{request.drfDetails.purpose || 'N/A'}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {request.scannedRegistrationFormLink ? (
+                      <div className="aspect-video w-full rounded-2xl border-2 border-slate-100 dark:border-slate-700 bg-muted overflow-hidden shadow-inner relative group">
+                        <iframe
+                          src={getEmbedUrl(request.scannedRegistrationFormLink)}
+                          className="absolute inset-0 w-full h-full border-none bg-white"
+                          allow="autoplay"
+                          title="DRF Evidence Preview"
+                        />
+                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button size="sm" className="h-8 font-black uppercase text-[9px] shadow-lg" asChild>
+                            <a href={request.scannedRegistrationFormLink} target="_blank" rel="noopener noreferrer">
+                              <ExternalLink className="h-3.5 w-3.5 mr-1.5" /> Full Source
+                            </a>
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-800">
+                        No scanned DRF PDF was attached for this preliminary draft. Use the digital QAO-00-008 summary
+                        above or click <strong>Print QAO-00-008</strong> to generate the official form copy.
+                      </div>
+                    )}
                   </section>
 
                   <Separator />

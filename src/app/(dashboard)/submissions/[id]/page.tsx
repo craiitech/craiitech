@@ -18,6 +18,7 @@ import type { Submission, User as AppUser, Campus, Unit, Comment, Risk, Signator
 import { createTrackingHistoryEntry } from '@/lib/tracking-history';
 import { TrackingHistoryDialog } from '@/components/common/tracking-history-dialog';
 import { syncDigitalSubmissionStatusToPlan } from '@/lib/digital-submission-sync';
+import { DigitalEntryPreview } from '@/components/submissions/digital-entry-preview';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -131,6 +132,39 @@ const approverChecklistItems = [
   },
 ];
 
+const digitalApproverChecklistItems = [
+  {
+    id: 'entriesVisible',
+    label: 'Are the encoded digital entries visible, complete, and readable for this report type?',
+    rejectionReason: 'Encoded digital entries are missing, unreadable, or incomplete.',
+  },
+  {
+    id: 'correctDocument',
+    label: 'Do the entries belong to the correct unit/office and match the specified report type?',
+    rejectionReason: 'The submitted digital entries do not match the specified unit or report type.',
+  },
+  {
+    id: 'correctYear',
+    label: 'Is the academic/calendar year correct?',
+    rejectionReason: 'The year specified in the digital submission is incorrect.',
+  },
+  {
+    id: 'correctCycle',
+    label: 'Is the submission cycle (First/Final) correct?',
+    rejectionReason: 'The submission cycle in the digital submission is incorrect.',
+  },
+  {
+    id: 'correctContents',
+    label: 'Are the contents complete, accurate, and aligned with unit/institutional objectives?',
+    rejectionReason: 'The digital contents are incomplete, inaccurate, or not aligned with cycle objectives.',
+  },
+  {
+    id: 'validAttribution',
+    label: 'Are the Preparer / Unit Head details and digital submission attestation valid and properly attributed?',
+    rejectionReason: 'Preparer attribution or digital submission attestation is incomplete or invalid.',
+  },
+];
+
 const getFormattedDate = (date: any) => {
   if (!date) return 'N/A';
   try {
@@ -232,12 +266,27 @@ export default function SubmissionDetailPage() {
   );
   const { data: submission, isLoading: isLoadingSubmission } = useDoc<Submission>(submissionDocRef);
 
+  const isDigitalSubmission = submission?.source === 'unit-eoms-digital-document' || Boolean(submission?.sourcePlanId);
+
+  const activeChecklistItems = useMemo(
+    () => (isDigitalSubmission ? digitalApproverChecklistItems : approverChecklistItems),
+    [isDigitalSubmission],
+  );
+
+  useEffect(() => {
+    const initialState: Record<string, boolean> = {};
+    activeChecklistItems.forEach((item) => {
+      initialState[item.id] = false;
+    });
+    setApproverChecklist(initialState);
+  }, [activeChecklistItems]);
+
   const isChecklistComplete = useMemo(() => {
     if (!submission) return false;
     if (submission.isDraft) return true;
     if (Object.keys(approverChecklist).length === 0) return false;
-    return approverChecklistItems.every((item) => approverChecklist[item.id] === true);
-  }, [approverChecklist, submission]);
+    return activeChecklistItems.every((item) => approverChecklist[item.id] === true);
+  }, [approverChecklist, submission, activeChecklistItems]);
 
   const canReject = useMemo(() => {
     if (!submission) return false;
@@ -381,7 +430,7 @@ export default function SubmissionDetailPage() {
 
     const reasons = submission?.isDraft
       ? []
-      : approverChecklistItems.filter((item) => !approverChecklist[item.id]).map((item) => `* ${item.rejectionReason}`);
+      : activeChecklistItems.filter((item) => !approverChecklist[item.id]).map((item) => `* ${item.rejectionReason}`);
 
     const isRor = normalizeReportType(submission?.reportType || '') === 'Risk and Opportunity Registry';
     if (isRor && existingRisks) {
@@ -804,21 +853,43 @@ export default function SubmissionDetailPage() {
             </Alert>
           )}
 
-          {/* Hard Copy Submission - Completed Alert */}
+          {/* Hard Copy or Digital Submission Status Alert */}
           {submission.dataEntryCompleted && (
             <Alert className="bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200 shadow-sm animate-in slide-in-from-top-2 duration-300">
               <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div>
-                <AlertTitle className="font-bold flex items-center gap-2">
-                  Hard Copy Data Encoded into System
+                <AlertTitle className="font-bold flex flex-wrap items-center gap-2">
+                  {submission.isHardCopySubmission
+                    ? 'Hard Copy Data Encoded into System'
+                    : 'Digital EOMS Submission (Database Record)'}
                   <Badge className="bg-emerald-600 text-white font-black text-[9px] uppercase tracking-wider">
-                    Data Encoded
+                    {submission.isHardCopySubmission ? 'Data Encoded' : 'Digital Entry'}
                   </Badge>
+                  {submission.submitterChecklistCompleted && (
+                    <Badge
+                      variant="outline"
+                      className="border-emerald-500/50 text-emerald-800 dark:text-emerald-200 font-bold text-[9px] uppercase tracking-wider"
+                    >
+                      Submitter Checklist Confirmed
+                    </Badge>
+                  )}
                 </AlertTitle>
                 <AlertDescription className="text-xs text-emerald-800 dark:text-emerald-300 mt-1">
-                  Data from this hard copy submission was encoded into the database
-                  {submission.dataEntryCompletedByName && ` by ${submission.dataEntryCompletedByName}`}
-                  {submission.dataEntryCompletedAt && ` on ${getFormattedDate(submission.dataEntryCompletedAt)}`}.
+                  {submission.isHardCopySubmission ? (
+                    <>
+                      Data from this hard copy submission was encoded into the database
+                      {submission.dataEntryCompletedByName && ` by ${submission.dataEntryCompletedByName}`}
+                      {submission.dataEntryCompletedAt && ` on ${getFormattedDate(submission.dataEntryCompletedAt)}`}.
+                    </>
+                  ) : (
+                    <>
+                      Entries for this report were submitted digitally from the Unit EOMS Digital Document workspace and
+                      are previewed directly below.
+                      {submission.submitterChecklistCompleted &&
+                        submission.submitterChecklistCompletedByName &&
+                        ` Unit checklist confirmed by ${submission.submitterChecklistCompletedByName}${submission.submitterChecklistCompletedAt ? ` on ${getFormattedDate(submission.submitterChecklistCompletedAt)}` : ''}.`}
+                    </>
+                  )}
                 </AlertDescription>
               </div>
             </Alert>
@@ -921,33 +992,35 @@ export default function SubmissionDetailPage() {
                   Last updated: {getFormattedDate(submission.submissionDate)}
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap items-center gap-2 bg-muted p-1 rounded-lg border">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-3 text-[10px] font-black uppercase text-primary"
-                  onClick={handleRotate}
-                >
-                  <RotateCw className="h-3 w-3 mr-1.5" /> Rotate
-                </Button>
-                <Separator orientation="vertical" className="h-4 mx-1" />
-                <Button
-                  variant={previewOrientation === 'landscape' ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 px-3 text-[10px] font-black uppercase"
-                  onClick={() => setPreviewOrientation('landscape')}
-                >
-                  <Monitor className="h-3 w-3 mr-1.5" /> Wide
-                </Button>
-                <Button
-                  variant={previewOrientation === 'portrait' ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 px-3 text-[10px] font-black uppercase"
-                  onClick={() => setPreviewOrientation('portrait')}
-                >
-                  <Smartphone className="h-3 w-3 mr-1.5" /> Tall
-                </Button>
-              </div>
+              {previewUrl && (
+                <div className="flex flex-wrap items-center gap-2 bg-muted p-1 rounded-lg border">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-3 text-[10px] font-black uppercase text-primary"
+                    onClick={handleRotate}
+                  >
+                    <RotateCw className="h-3 w-3 mr-1.5" /> Rotate
+                  </Button>
+                  <Separator orientation="vertical" className="h-4 mx-1" />
+                  <Button
+                    variant={previewOrientation === 'landscape' ? 'default' : 'ghost'}
+                    size="sm"
+                    className="h-7 px-3 text-[10px] font-black uppercase"
+                    onClick={() => setPreviewOrientation('landscape')}
+                  >
+                    <Monitor className="h-3 w-3 mr-1.5" /> Wide
+                  </Button>
+                  <Button
+                    variant={previewOrientation === 'portrait' ? 'default' : 'ghost'}
+                    size="sm"
+                    className="h-7 px-3 text-[10px] font-black uppercase"
+                    onClick={() => setPreviewOrientation('portrait')}
+                  >
+                    <Smartphone className="h-3 w-3 mr-1.5" /> Tall
+                  </Button>
+                </div>
+              )}
             </CardHeader>
             <CardContent className="pt-6">
               {previewUrl ? (
@@ -965,6 +1038,8 @@ export default function SubmissionDetailPage() {
                     title="Submission File Preview"
                   ></iframe>
                 </div>
+              ) : isDigitalSubmission ? (
+                <DigitalEntryPreview submission={submission} />
               ) : (
                 <div className="aspect-video w-full rounded-lg border bg-muted flex items-center justify-center text-muted-foreground">
                   No preview available.
@@ -1376,14 +1451,18 @@ export default function SubmissionDetailPage() {
                   <CardHeader className="bg-primary/5 border-b">
                     <CardTitle className="flex items-center gap-2">
                       <ShieldCheck className="text-primary" />
-                      Approver's Compliance Checklist
+                      {isDigitalSubmission
+                        ? "Approver's Digital Compliance Checklist"
+                        : "Approver's Compliance Checklist"}
                     </CardTitle>
                     <CardDescription>
-                      Please verify and confirm the following criteria before taking action.
+                      {isDigitalSubmission
+                        ? 'Verify the encoded digital entries above before taking action.'
+                        : 'Please verify and confirm the following criteria before taking action.'}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3 pt-6">
-                    {approverChecklistItems.map((item) => (
+                    {activeChecklistItems.map((item) => (
                       <div
                         key={item.id}
                         className="flex items-start space-x-3 p-2 rounded-md hover:bg-muted/30 transition-colors"

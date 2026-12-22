@@ -124,6 +124,12 @@ export async function syncDigitalPlanToSubmissions({
         submissionNeedsEntry: false,
       };
 
+      if (plan.submitterChecklistCompleted) {
+        updateData.submitterChecklistCompleted = true;
+        updateData.submitterChecklistCompletedAt = plan.submitterChecklistCompletedAt || submissionDate;
+        updateData.submitterChecklistCompletedByName = plan.submitterChecklistCompletedByName || actorName;
+      }
+
       if (status === 'submitted' || !existing.data.submissionDate) {
         updateData.submissionDate = submissionDate;
       }
@@ -166,6 +172,13 @@ export async function syncDigitalPlanToSubmissions({
       dataEntryCompleted: true,
       sourcePlanId: plan.id,
       source: 'unit-eoms-digital-document',
+      ...(plan.submitterChecklistCompleted
+        ? {
+            submitterChecklistCompleted: true,
+            submitterChecklistCompletedAt: plan.submitterChecklistCompletedAt || submissionDate,
+            submitterChecklistCompletedByName: plan.submitterChecklistCompletedByName || actorName,
+          }
+        : {}),
     };
 
     const newRef = doc(collection(firestore, 'submissions'), submissionDocId(plan, normalizedType));

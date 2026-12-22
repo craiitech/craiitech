@@ -37,13 +37,16 @@ import {
   Gavel,
   ClipboardCheck,
   MessageSquare,
+  Printer,
 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import type { UnitFormRequest, UnitFormRequestStatus } from '@/lib/types';
+import type { DrfDetails, UnitFormRequest, UnitFormRequestStatus } from '@/lib/types';
+import { printDrfForm } from './drf-print-template';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { getOfficialServerTime } from '@/lib/actions';
@@ -69,20 +72,54 @@ interface FormRegistrationDialogProps {
   onSuccess?: () => void;
 }
 
-const formRequestSchema = z.object({
-  scannedRegistrationFormLink: z.string().url('Please provide a valid Google Drive link for the DRF.'),
-  isDraft: z.boolean().default(false),
-  requestedForms: z
-    .array(
-      z.object({
-        name: z.string().min(1, 'Title is required'),
-        code: z.string().min(1, 'Code is required'),
-        link: z.string().url('Invalid Google Drive link for this form'),
-        revision: z.string().min(1, 'Revision is required'),
-      }),
-    )
-    .min(1, 'Please register at least one form in this request.'),
+const drfDetailsSchema = z.object({
+  documentNo: z.string().trim().min(1, 'Document No. is required.'),
+  documentTitle: z.string().trim().min(1, 'Document Title is required.'),
+  documentType: z.enum(['new', 'revision']).default('new'),
+  revisionNo: z.string().optional(),
+  revisionScope: z.enum(['complete', 'partial']).optional(),
+  numberOfPages: z.string().trim().min(1, 'Number of pages is required.'),
+  unitOffice: z.string().trim().min(1, 'Unit / Office is required.'),
+  preparedBy: z.string().trim().min(1, 'Prepared by is required.'),
+  approvedByUnitHead: z.string().optional(),
+  purpose: z.string().trim().min(1, 'Purpose is required.'),
 });
+
+const formRequestSchema = z
+  .object({
+    scannedRegistrationFormLink: z.string().optional().default(''),
+    isDraft: z.boolean().default(false),
+    drfDetails: drfDetailsSchema,
+    requestedForms: z
+      .array(
+        z.object({
+          name: z.string().min(1, 'Title is required'),
+          code: z.string().min(1, 'Code is required'),
+          link: z.string().url('Invalid Google Drive link for this form'),
+          revision: z.string().min(1, 'Revision is required'),
+        }),
+      )
+      .min(1, 'Please register at least one form in this request.'),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isDraft) {
+      const link = (data.scannedRegistrationFormLink || '').trim();
+      if (!/^https?:\/\//i.test(link)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['scannedRegistrationFormLink'],
+          message: 'Please provide a valid Google Drive link for the signed DRF.',
+        });
+      }
+    }
+    if (data.drfDetails.documentType === 'revision' && !data.drfDetails.revisionNo?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['drfDetails', 'revisionNo'],
+        message: 'Rev. No. is required for revisions.',
+      });
+    }
+  });
 
 export function FormRegistrationDialog({
   isOpen = false,
@@ -100,11 +137,30 @@ export function FormRegistrationDialog({
   const [lockedStep, setLockedStep] = useState(1);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
+  const defaultPreparedBy = useMemo(() => {
+    if (!userProfile) return '';
+    return `${userProfile.firstName || ''} ${userProfile.lastName || ''}`.trim() || userProfile.email || '';
+  }, [userProfile]);
+
+  const buildDefaultDrf = (overrides?: Partial<DrfDetails>): DrfDetails => ({
+    documentNo: overrides?.documentNo ?? '',
+    documentTitle: overrides?.documentTitle ?? '',
+    documentType: overrides?.documentType ?? 'new',
+    revisionNo: overrides?.revisionNo ?? '',
+    revisionScope: overrides?.revisionScope ?? 'partial',
+    numberOfPages: overrides?.numberOfPages ?? '',
+    unitOffice: overrides?.unitOffice ?? (unit?.name || ''),
+    preparedBy: overrides?.preparedBy ?? defaultPreparedBy,
+    approvedByUnitHead: overrides?.approvedByUnitHead ?? '',
+    purpose: overrides?.purpose ?? '',
+  });
+
   const form = useForm<z.infer<typeof formRequestSchema>>({
     resolver: zodResolver(formRequestSchema),
     defaultValues: {
       scannedRegistrationFormLink: '',
       isDraft: false,
+      drfDetails: buildDefaultDrf(),
       requestedForms: [{ name: '', code: '', link: '', revision: '00' }],
     },
   });
@@ -117,6 +173,7 @@ export function FormRegistrationDialog({
   // Reactive field watching for step-based validation
   const isDraftValue = useWatch({ control: form.control, name: 'isDraft' });
   const drfLink = useWatch({ control: form.control, name: 'scannedRegistrationFormLink' });
+  const drfDetailsValue = useWatch({ control: form.control, name: 'drfDetails' });
   const formsList = useWatch({ control: form.control, name: 'requestedForms' });
 
   // Helper for checking if link is valid Google Drive or Docs link
@@ -127,12 +184,27 @@ export function FormRegistrationDialog({
     return /^https?:\/\/(drive|docs)\.google\.com\//i.test(trimmed) || /^https?:\/\//i.test(trimmed);
   };
 
+  const isDrfFormComplete = useMemo(() => {
+    const d = drfDetailsValue;
+    if (!d) return false;
+    const hasCore =
+      Boolean(d.documentNo?.trim()) &&
+      Boolean(d.documentTitle?.trim()) &&
+      Boolean(d.numberOfPages?.trim()) &&
+      Boolean(d.unitOffice?.trim()) &&
+      Boolean(d.preparedBy?.trim()) &&
+      Boolean(d.purpose?.trim());
+    if (!hasCore) return false;
+    if (d.documentType === 'revision' && !d.revisionNo?.trim()) return false;
+    return true;
+  }, [drfDetailsValue]);
+
   // Step Validation Logic - Highly Reactive to change
   const canProceed = useMemo(() => {
-    if (step === 1) return true; // Step 1 is choice + instruction
+    if (step === 1) return isDrfFormComplete;
     if (step === 2) {
-      // Check DRF link
-      const isDrfValid = isValidGoogleUrl(drfLink);
+      // Scanned DRF link is optional for Drafts, required for Final signed submissions
+      const isDrfValid = isDraftValue ? !drfLink?.trim() || isValidGoogleUrl(drfLink) : isValidGoogleUrl(drfLink);
 
       // Check individual forms
       const isFormsComplete =
@@ -149,14 +221,23 @@ export function FormRegistrationDialog({
       return !!isDrfValid && !!isFormsComplete;
     }
     return true; // Step 3 is just review summary
-  }, [step, drfLink, formsList]);
+  }, [step, drfLink, formsList, isDraftValue, isDrfFormComplete]);
 
   useEffect(() => {
     const active = isInline || isOpen;
     if (active && request) {
+      const firstForm = request.requestedForms[0];
       form.reset({
-        scannedRegistrationFormLink: request.scannedRegistrationFormLink,
+        scannedRegistrationFormLink: request.scannedRegistrationFormLink || '',
         isDraft: request.isDraft ?? false,
+        drfDetails: buildDefaultDrf(
+          request.drfDetails || {
+            documentNo: firstForm?.code || '',
+            documentTitle: firstForm?.name || '',
+            unitOffice: request.unitName || unit?.name || '',
+            preparedBy: request.submitterName || defaultPreparedBy,
+          },
+        ),
         requestedForms: request.requestedForms.map((f) => ({
           name: f.name,
           code: f.code,
@@ -170,12 +251,14 @@ export function FormRegistrationDialog({
       form.reset({
         scannedRegistrationFormLink: '',
         isDraft: false,
+        drfDetails: buildDefaultDrf(),
         requestedForms: [{ name: '', code: '', link: '', revision: '00' }],
       });
       setStep(1);
       setLockedStep(1);
     }
-  }, [isOpen, request, form, isInline, unit?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, request, isInline, unit?.id, defaultPreparedBy]);
 
   const goToStep = (target: number) => {
     if (target <= lockedStep && target >= 1) {
@@ -222,11 +305,32 @@ export function FormRegistrationDialog({
         revision: f.revision.trim(),
       }));
 
+      const sanitizedDrfDetails: DrfDetails = {
+        documentNo: values.drfDetails.documentNo.trim(),
+        documentTitle: values.drfDetails.documentTitle.trim(),
+        documentType: values.drfDetails.documentType,
+        revisionNo: values.drfDetails.documentType === 'revision' ? (values.drfDetails.revisionNo || '').trim() : '',
+        revisionScope:
+          values.drfDetails.documentType === 'revision' ? values.drfDetails.revisionScope || 'partial' : undefined,
+        numberOfPages: values.drfDetails.numberOfPages.trim(),
+        unitOffice: values.drfDetails.unitOffice.trim(),
+        preparedBy: values.drfDetails.preparedBy.trim(),
+        approvedByUnitHead: (values.drfDetails.approvedByUnitHead || '').trim(),
+        purpose: values.drfDetails.purpose.trim(),
+      };
+      // Remove undefined keys so Firestore accepts the object cleanly
+      if (sanitizedDrfDetails.revisionScope === undefined) {
+        delete sanitizedDrfDetails.revisionScope;
+      }
+
+      const trimmedDrfLink = (values.scannedRegistrationFormLink || '').trim();
+
       if (request) {
         const requestRef = doc(firestore, 'unitFormRequests', request.id);
         await updateDoc(requestRef, {
-          scannedRegistrationFormLink: values.scannedRegistrationFormLink.trim(),
+          scannedRegistrationFormLink: trimmedDrfLink,
           isDraft: values.isDraft,
+          drfDetails: sanitizedDrfDetails,
           requestedForms: sanitizedForms,
           status: 'QA Review' as UnitFormRequestStatus,
           updatedAt: serverTimestamp(),
@@ -246,8 +350,9 @@ export function FormRegistrationDialog({
         toast({ title: 'Request Resubmitted', description: 'Your corrections have been logged.' });
       } else {
         const requestData = {
-          scannedRegistrationFormLink: values.scannedRegistrationFormLink.trim(),
+          scannedRegistrationFormLink: trimmedDrfLink,
           isDraft: values.isDraft,
+          drfDetails: sanitizedDrfDetails,
           requestedForms: sanitizedForms,
           unitId: unit.isShared ? 'academic-shared' : unit.id,
           unitName: unit.name,
@@ -300,6 +405,7 @@ export function FormRegistrationDialog({
     form.reset({
       scannedRegistrationFormLink: '',
       isDraft: false,
+      drfDetails: buildDefaultDrf(),
       requestedForms: [{ name: '', code: '', link: '', revision: '00' }],
     });
     setStep(1);
@@ -309,16 +415,70 @@ export function FormRegistrationDialog({
     }
   };
 
+  const handlePrintDrf = () => {
+    const currentDrf = form.getValues('drfDetails');
+    const opened = printDrfForm({
+      ...currentDrf,
+      unitOffice: currentDrf.unitOffice || unit?.name || '',
+      preparedBy: currentDrf.preparedBy || defaultPreparedBy,
+      approvedByUnitHead: currentDrf.approvedByUnitHead || '',
+    });
+    if (!opened) {
+      toast({
+        title: 'Popup Blocked',
+        description: 'Please allow popups for this site so the printable QAO-00-008 form can open.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   const nextStep = () => {
     if (canProceed) {
+      if (step === 1) {
+        const currentDrf = form.getValues('drfDetails');
+        const firstForm = form.getValues('requestedForms.0');
+        if (firstForm && !firstForm.code?.trim() && currentDrf.documentNo?.trim()) {
+          form.setValue('requestedForms.0.code', currentDrf.documentNo.trim());
+        }
+        if (firstForm && !firstForm.name?.trim() && currentDrf.documentTitle?.trim()) {
+          form.setValue('requestedForms.0.name', currentDrf.documentTitle.trim());
+        }
+        if (
+          firstForm &&
+          currentDrf.documentType === 'revision' &&
+          currentDrf.revisionNo?.trim() &&
+          (firstForm.revision === '00' || !firstForm.revision?.trim())
+        ) {
+          form.setValue('requestedForms.0.revision', currentDrf.revisionNo.trim());
+        }
+      }
       const next = Math.min(step + 1, 3);
       setLockedStep((prev) => Math.max(prev, next));
       setStep(next);
+    } else if (step === 1) {
+      const d = form.getValues('drfDetails');
+      const missing: string[] = [];
+      if (!d.documentNo?.trim()) missing.push('Document No.');
+      if (!d.documentTitle?.trim()) missing.push('Document Title');
+      if (d.documentType === 'revision' && !d.revisionNo?.trim()) missing.push('Rev. No.');
+      if (!d.numberOfPages?.trim()) missing.push('Number of Pages');
+      if (!d.unitOffice?.trim()) missing.push('Unit / Office');
+      if (!d.preparedBy?.trim()) missing.push('Prepared by');
+      if (!d.purpose?.trim()) missing.push('Purpose');
+      toast({
+        title: 'DRF Details Incomplete',
+        description: `Please complete: ${missing.join(', ')}.`,
+        variant: 'destructive',
+      });
     } else {
-      if (!drfLink || !isValidGoogleUrl(drfLink)) {
+      const requiresDrfLink = !isDraftValue;
+      const hasInvalidDrfLink = drfLink?.trim() && !isValidGoogleUrl(drfLink);
+      if ((requiresDrfLink && (!drfLink || !isValidGoogleUrl(drfLink))) || hasInvalidDrfLink) {
         toast({
           title: 'DRF Link Required',
-          description: 'Please provide a valid Google Drive or Docs link for the DRF document.',
+          description: requiresDrfLink
+            ? 'For Final registrations, please provide a valid Google Drive or Docs link for the signed DRF copy.'
+            : 'Please provide a valid Google Drive or Docs link, or leave the DRF link blank for a Draft.',
           variant: 'destructive',
         });
       } else if (!formsList || formsList.length === 0) {
@@ -384,8 +544,8 @@ export function FormRegistrationDialog({
         <div className="space-y-1">
           <p className="font-black text-blue-800 uppercase text-[10px] tracking-widest">Draft Protocol: Preparation</p>
           <p className="text-[11px] text-blue-700 leading-relaxed">
-            Download the template and define your intended form codes and titles.{' '}
-            <strong>Signatures are NOT required</strong> for preliminary content audits.
+            Fill out the digital <strong>QAO-00-008</strong> form above. You may print a copy anytime;{' '}
+            <strong>signatures and scanned PDF uploads are optional</strong> for preliminary drafts.
           </p>
         </div>
       ) : (
@@ -394,8 +554,9 @@ export function FormRegistrationDialog({
             Final Protocol: Preparation
           </p>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-            Secure official signatures from the Unit Head on the printed DRF.{' '}
-            <strong>All signatures must be visible</strong> on the scanned copy to qualify for registration.
+            Fill out the digital <strong>QAO-00-008</strong> form above, click <strong>Print QAO-00-008</strong>, and
+            secure official signatures from the Unit Head. <strong>All signatures must be visible</strong> on the
+            scanned copy uploaded in Step 2 for Final registration.
           </p>
         </div>
       );
@@ -404,8 +565,9 @@ export function FormRegistrationDialog({
         <div className="space-y-1">
           <p className="font-black text-blue-800 uppercase text-[10px] tracking-widest">Draft Protocol: Uploading</p>
           <p className="text-[11px] text-blue-700 leading-relaxed">
-            Paste the links to your working documents. Ensure the Quality Assurance Office has"Editor" or"Viewer" access
-            to suggest corrections directly.
+            The scanned DRF Google Drive link is <strong>optional for Preliminary Drafts</strong> because your digital
+            QAO-00-008 entries are already saved. Paste the links to your working form documents below with
+            &ldquo;Viewer&rdquo; or &ldquo;Editor&rdquo; access for the Quality Assurance Office.
           </p>
         </div>
       ) : (
@@ -414,8 +576,8 @@ export function FormRegistrationDialog({
             Final Protocol: Uploading
           </p>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-            Upload the signed DRF (PDF) and the final versions of your forms. Ensure links are set to{' '}
-            <strong>"Anyone with the link can view"</strong> for institutional verification.
+            Upload the signed printed QAO-00-008 (PDF) and the final versions of your forms. Ensure links are set to{' '}
+            <strong>&ldquo;Anyone with the link can view&rdquo;</strong> for institutional verification.
           </p>
         </div>
       );
@@ -461,31 +623,30 @@ export function FormRegistrationDialog({
   };
 
   const renderStep1 = () => (
-    <div className="space-y-8 animate-in slide-in-from-left-4 duration-500">
-      <div className="space-y-4">
-        <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 uppercase tracking-tight flex items-center gap-3">
-          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-            <Download className="h-4 w-4" />
-          </div>
-          1. Prepare Document Registration Form (DRF)
-        </h3>
-        <p className="text-sm text-muted-foreground leading-relaxed pl-11 font-medium">
-          Obtain the official DRF template. For **Final** submissions, ensure it is signed by the Unit Head. For
-          **Draft** submissions, signatures are not required.
-        </p>
-        <Card className="border-primary/20 bg-primary/5 shadow-none ml-11">
-          <CardContent className="pt-6 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-1">
-              <p className="text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-tight">
-                Official DRF Template
-              </p>
-              <p className="text-[10px] text-muted-foreground font-medium italic">Standardized Institutional Form</p>
+    <div className="space-y-6 animate-in slide-in-from-left-4 duration-500">
+      <div className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 uppercase tracking-tight flex items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+              <FileText className="h-4 w-4" />
             </div>
+            1. Prepare Document Registration Form (DRF)
+          </h3>
+          <div className="flex flex-wrap items-center gap-2 pl-11 sm:pl-0">
             <Button
               type="button"
-              variant="default"
+              variant="outline"
               size="sm"
               className="font-black uppercase text-[10px] tracking-widest h-9"
+              onClick={handlePrintDrf}
+            >
+              <Printer className="mr-2 h-4 w-4" /> Print QAO-00-008
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="font-bold uppercase text-[9px] tracking-wider h-9 text-muted-foreground"
               asChild
             >
               <a
@@ -493,9 +654,255 @@ export function FormRegistrationDialog({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Download className="mr-2 h-4 w-4" /> Download Template
+                <Download className="mr-1.5 h-3.5 w-3.5" /> Blank Template
               </a>
             </Button>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed pl-11 font-medium">
+          Fill out the official <strong>QAO-00-008</strong> details directly below. You can click{' '}
+          <strong>Print QAO-00-008</strong> to generate a ready-to-sign copy. For <strong>Final</strong> submissions,
+          secure the Unit Head signature on the printed copy; for <strong>Draft</strong> submissions, signatures and
+          scanned uploads are optional.
+        </p>
+
+        <Card className="border-primary/20 bg-card shadow-xs ml-0 sm:ml-11">
+          <CardContent className="p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b">
+              <div>
+                <p className="text-xs font-black uppercase tracking-tight text-slate-900 dark:text-slate-100">
+                  Document Review Request and Registration Form
+                </p>
+                <p className="text-[10px] text-muted-foreground font-medium">
+                  Romblon State University &bull; QAO-00-008 (Rev. 2022-06-15)
+                </p>
+              </div>
+              <Badge variant="outline" className="font-mono text-[10px] font-bold">
+                Digital DRF
+              </Badge>
+            </div>
+
+            {/* Row 1: Document No, Title, Pages */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div className="md:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="drfDetails.documentNo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                        Document No. *
+                      </FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. QAO-01-001" className="h-10 font-mono text-xs" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="md:col-span-6">
+                <FormField
+                  control={form.control}
+                  name="drfDetails.documentTitle"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                        Document Title *
+                      </FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. Client Satisfaction Survey Form" className="h-10 text-xs" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="md:col-span-2">
+                <FormField
+                  control={form.control}
+                  name="drfDetails.numberOfPages"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                        No. of Pages *
+                      </FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. 2" className="h-10 text-xs" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Row 2: Type of Document */}
+            <div className="rounded-lg border bg-muted/20 p-4 space-y-4">
+              <FormField
+                control={form.control}
+                name="drfDetails.documentType"
+                render={({ field }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                      Type of Document *
+                    </FormLabel>
+                    <FormControl>
+                      <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-wrap gap-6">
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="new" id="drf-type-new" />
+                          <Label htmlFor="drf-type-new" className="text-xs font-bold cursor-pointer">
+                            New
+                          </Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="revision" id="drf-type-revision" />
+                          <Label htmlFor="drf-type-revision" className="text-xs font-bold cursor-pointer">
+                            Revision
+                          </Label>
+                        </div>
+                      </RadioGroup>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              {drfDetailsValue?.documentType === 'revision' && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t">
+                  <div className="md:col-span-4">
+                    <FormField
+                      control={form.control}
+                      name="drfDetails.revisionNo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                            Revision No. *
+                          </FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g. 01" className="h-9 font-mono text-xs bg-white" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="md:col-span-8">
+                    <FormField
+                      control={form.control}
+                      name="drfDetails.revisionScope"
+                      render={({ field }) => (
+                        <FormItem className="space-y-2">
+                          <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                            Revision Scope
+                          </FormLabel>
+                          <FormControl>
+                            <RadioGroup
+                              onValueChange={field.onChange}
+                              value={field.value || 'partial'}
+                              className="flex flex-wrap gap-6 pt-1"
+                            >
+                              <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="complete" id="drf-rev-complete" />
+                                <Label htmlFor="drf-rev-complete" className="text-xs font-medium cursor-pointer">
+                                  Complete
+                                </Label>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="partial" id="drf-rev-partial" />
+                                <Label htmlFor="drf-rev-partial" className="text-xs font-medium cursor-pointer">
+                                  Partial
+                                </Label>
+                              </div>
+                            </RadioGroup>
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Row 3: Originating Department */}
+            <div className="space-y-3">
+              <p className="text-[10px] font-black uppercase tracking-wider text-primary">Originating Department</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="drfDetails.unitOffice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                        Unit / Office *
+                      </FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Originating unit" className="h-10 text-xs" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="drfDetails.preparedBy"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                        Prepared by *
+                      </FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Full name" className="h-10 text-xs" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="drfDetails.approvedByUnitHead"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                        Approved by (Unit Head)
+                      </FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Unit Head name (optional)" className="h-10 text-xs" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Row 4: Purpose */}
+            <FormField
+              control={form.control}
+              name="drfDetails.purpose"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
+                    Purpose *
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea
+                      {...field}
+                      rows={3}
+                      placeholder="State the purpose of this new form or revision request..."
+                      className="text-xs resize-y"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="rounded-lg border border-dashed bg-muted/15 px-3.5 py-2.5 text-[11px] text-muted-foreground leading-relaxed">
+              Routing sections (<strong>Date Received</strong>, <strong>Execution Date</strong>,{' '}
+              <strong>Initial Review</strong>, <strong>Reviewing Unit / Office</strong>,{' '}
+              <strong>UDIMO Checking Status</strong>, <strong>OTP Approval</strong>, and <strong>DRRR No.</strong>) are
+              left blank on the printed QAO-00-008 copy for physical review, signatures, and control numbering.
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -567,18 +974,30 @@ export function FormRegistrationDialog({
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-[10px] font-black uppercase text-slate-700 dark:text-slate-300">
-                  Google Drive Link: DRF Document
+                  Google Drive Link: Scanned DRF Document{' '}
+                  <span className={isDraftValue ? 'text-blue-600' : 'text-rose-600'}>
+                    {isDraftValue ? '(Optional for Drafts)' : '(Required for Final Signed Copy)'}
+                  </span>
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
                     <LinkIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground opacity-50" />
                     <Input
                       {...field}
-                      placeholder="https://drive.google.com/..."
+                      placeholder={
+                        isDraftValue
+                          ? 'Optional — digital QAO-00-008 is already attached'
+                          : 'https://drive.google.com/...'
+                      }
                       className="pl-9 h-11 border-primary/20 bg-slate-50 dark:bg-slate-800/50 shadow-inner"
                     />
                   </div>
                 </FormControl>
+                <FormDescription className="text-[11px]">
+                  {isDraftValue
+                    ? 'You may skip this for Preliminary Drafts and upload the signed QAO-00-008 PDF when submitting your Final Registration.'
+                    : 'Upload the scanned copy of your signed QAO-00-008 form to Google Drive and paste the viewable link here.'}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -723,7 +1142,7 @@ export function FormRegistrationDialog({
       </div>
 
       <div className="space-y-6">
-        <div className="p-5 rounded-2xl border bg-muted/20 flex items-center justify-between shadow-inner">
+        <div className="p-5 rounded-2xl border bg-muted/20 flex flex-wrap items-center justify-between gap-4 shadow-inner">
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-white border border-primary/10 flex items-center justify-center">
               {isDraftValue ? (
@@ -735,11 +1154,30 @@ export function FormRegistrationDialog({
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">DRF Evidence Status</p>
               <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {isDraftValue ? 'PRELIMINARY DRAFT' : 'FINAL SIGNED DOCUMENT'}
+                {isDraftValue ? 'PRELIMINARY DRAFT (DIGITAL QAO-00-008)' : 'FINAL SIGNED DOCUMENT'}
               </p>
+              {drfDetailsValue?.documentNo && (
+                <p className="text-xs text-muted-foreground">
+                  <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
+                    {drfDetailsValue.documentNo}
+                  </span>{' '}
+                  &bull; {drfDetailsValue.documentTitle || 'Untitled'} ({drfDetailsValue.numberOfPages || '—'} page(s))
+                </p>
+              )}
             </div>
           </div>
-          <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 font-black uppercase text-[9px] tracking-wider"
+              onClick={handlePrintDrf}
+            >
+              <Printer className="h-3.5 w-3.5 mr-1.5" /> Print QAO-00-008
+            </Button>
+            <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -977,8 +1415,14 @@ export function FormRegistrationDialog({
               By submitting this application, you certify that:
               <br />
               <br />
-              1. All Google Drive links are set to <strong>"Anyone with the link can view"</strong>.<br />
-              2. The DRF is {isDraftValue ? 'the latest working copy' : 'the signed and scanned official evidence'}.
+              1. All Google Drive links provided are set to <strong>&ldquo;Anyone with the link can view&rdquo;</strong>
+              .
+              <br />
+              2. The DRF (QAO-00-008) is{' '}
+              {isDraftValue
+                ? 'accurately filled out for preliminary draft review'
+                : 'accompanied by the signed and scanned official evidence'}
+              .
               <br />
               3. All form codes and titles are accurate as per the Procedure Manual.
             </AlertDialogDescription>

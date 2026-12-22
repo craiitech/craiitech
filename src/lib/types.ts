@@ -140,6 +140,9 @@ export type Submission = {
   dataEntryCompletedByName?: string;
   sourcePlanId?: string;
   source?: 'unit-eoms-digital-document' | string;
+  submitterChecklistCompleted?: boolean;
+  submitterChecklistCompletedAt?: any;
+  submitterChecklistCompletedByName?: string;
 };
 
 export type Risk = {
@@ -1121,6 +1124,25 @@ export type UnitFormRequestComment = {
   createdAt: any;
 };
 
+export type DrfDocumentType = 'new' | 'revision';
+export type DrfRevisionScope = 'complete' | 'partial';
+
+export type DrfDetails = {
+  documentNo: string;
+  documentTitle: string;
+  dateReceived?: string;
+  executionDate?: string;
+  documentType: DrfDocumentType;
+  revisionNo?: string;
+  revisionScope?: DrfRevisionScope;
+  numberOfPages: string;
+  unitOffice: string;
+  preparedBy: string;
+  approvedByUnitHead: string;
+  purpose: string;
+  drrrNo?: string;
+};
+
 export type UnitFormRequest = {
   id: string;
   unitId: string;
@@ -1132,6 +1154,7 @@ export type UnitFormRequest = {
   presidentialApprovalLink?: string; // Final evidence of authority
   isDraft?: boolean; // New: Draft flag for preliminary content check
   controlNumber?: string; // New: Standardized control number for the request
+  drfDetails?: DrfDetails; // Digitized QAO-00-008 form entries
   requestedForms: {
     name: string;
     code: string;
@@ -2438,6 +2461,9 @@ export type OperationalPlanDocument = {
   approvedByTitle?: string;
   analysisBelowTarget?: string;
   problemsEncountered?: string;
+  submitterChecklistCompleted?: boolean;
+  submitterChecklistCompletedAt?: any;
+  submitterChecklistCompletedByName?: string;
   createdAt: any;
   updatedAt: any;
 };

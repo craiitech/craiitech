@@ -45,6 +45,7 @@ import {
   syncDigitalPlanToSubmissions,
 } from '@/lib/digital-submission-sync';
 import { VpStrategicGoalsDialog } from './vp-strategic-goals-dialog';
+import { DigitalSubmitterChecklistDialog } from '@/components/submissions/digital-submitter-checklist-dialog';
 import type {
   OperationalPlanDocument,
   OperationalPlanItem,
@@ -179,6 +180,7 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
   const [selectedCycle, setSelectedCycle] = useState<'first' | 'final'>('first');
   const [selectedUnitId, setSelectedUnitId] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitChecklistOpen, setIsSubmitChecklistOpen] = useState(false);
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
   const [feedbackNote, setFeedbackNote] = useState('');
@@ -1349,9 +1351,13 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
     try {
       await ensureParentPlanDoc();
       const submittedAt = new Date();
+      const submitterName = `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim();
       await updateDoc(doc(firestore, 'operationalPlans', planDocId), {
         status: 'Submitted',
         submittedAt,
+        submitterChecklistCompleted: true,
+        submitterChecklistCompletedAt: submittedAt,
+        submitterChecklistCompletedByName: submitterName,
         updatedAt: serverTimestamp(),
       });
 
@@ -1367,19 +1373,23 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
           cycleId: selectedCycle,
           status: 'Submitted',
           preparedById: userProfile?.id || '',
-          preparedByName: `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim(),
+          preparedByName: submitterName,
           submittedAt,
+          submitterChecklistCompleted: true,
+          submitterChecklistCompletedAt: submittedAt,
+          submitterChecklistCompletedByName: submitterName,
         } as OperationalPlanDocument,
         reportTypes: DIGITAL_WORKSPACE_REPORT_TYPES,
         status: 'submitted',
         effectiveDate: submittedAt,
         actor: {
           id: userProfile?.id,
-          name: `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim(),
+          name: submitterName,
           role: userRole || 'User',
         },
       });
 
+      setIsSubmitChecklistOpen(false);
       toast({
         title: 'Submitted to VP',
         description: 'Your Quality Objectives Monitoring is now queued for supervisor review.',
@@ -1671,13 +1681,23 @@ export function OperationalPlanWorkspace({ onNavigateToWizard }: OperationalPlan
                   <Button
                     data-tour="op-submit"
                     size="sm"
-                    onClick={handleSubmitPlan}
+                    onClick={() => setIsSubmitChecklistOpen(true)}
                     disabled={isSubmitting || unifiedMonitoringItems.length === 0}
                     className="font-bold text-xs gap-1.5 shadow-sm bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     Submit to VP
                   </Button>
+                  <DigitalSubmitterChecklistDialog
+                    open={isSubmitChecklistOpen}
+                    onOpenChange={setIsSubmitChecklistOpen}
+                    unitName={currentUnit?.name || userProfile?.unitName || 'Unit'}
+                    year={selectedYear}
+                    cycleId={selectedCycle}
+                    scopeLabel="Operational Plan & Quality Objectives Monitoring"
+                    isSubmitting={isSubmitting}
+                    onConfirm={handleSubmitPlan}
+                  />
                   <CoachMark
                     id="op-submit"
                     title="Submit baseline to VP"
