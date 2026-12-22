@@ -119,6 +119,7 @@ interface UnitSubmissionsViewProps {
   isLoading: boolean;
   selectedYear: string;
   onNewSubmission?: () => void;
+  hideNewSubmissionButton?: boolean;
 }
 
 export function UnitSubmissionsView({
@@ -129,6 +130,7 @@ export function UnitSubmissionsView({
   isLoading,
   selectedYear,
   onNewSubmission,
+  hideNewSubmissionButton = false,
 }: UnitSubmissionsViewProps) {
   const router = useRouter();
   const firestore = useFirestore();
@@ -790,10 +792,19 @@ export function UnitSubmissionsView({
                     </ol>
                     <Button
                       size="sm"
-                      onClick={() => (onNewSubmission ? onNewSubmission() : router.push('/submissions/new'))}
-                      className="w-full h-8 text-[10px] font-black uppercase tracking-wider bg-rose-600 hover:bg-rose-700 text-white shadow-sm mt-2"
+                      onClick={() =>
+                        onNewSubmission
+                          ? onNewSubmission()
+                          : router.push(hideNewSubmissionButton ? '/operational-plan?tab=wizard' : '/submissions/new')
+                      }
+                      className={
+                        hideNewSubmissionButton
+                          ? 'w-full h-8 text-[10px] font-black uppercase tracking-wider bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm mt-2'
+                          : 'w-full h-8 text-[10px] font-black uppercase tracking-wider bg-rose-600 hover:bg-rose-700 text-white shadow-sm mt-2'
+                      }
                     >
-                      Submit New Document <ArrowRight className="ml-1.5 h-3 w-3" />
+                      {hideNewSubmissionButton ? 'Guided Compliance Wizard (All-in-One)' : 'Submit New Document'}{' '}
+                      <ArrowRight className="ml-1.5 h-3 w-3" />
                     </Button>
                   </div>
                 </div>

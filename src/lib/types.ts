@@ -382,6 +382,7 @@ export type SucInstitutionalProfile = {
 export type SystemSettings = {
   logoUrl?: string;
   operationalPlanMode?: OperationalPlanSubmissionMode;
+  hideNewSubmissionButton?: boolean;
   enableUnifiedHomeDashboard?: boolean;
   homeDashboardDefaultTab?: string;
   sucLevellingProfile?: SucInstitutionalProfile;

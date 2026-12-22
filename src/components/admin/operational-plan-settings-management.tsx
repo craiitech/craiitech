@@ -153,6 +153,8 @@ export function OperationalPlanSettingsManagement({
   const [filterCluster, setFilterCluster] = useState<string>('all');
 
   const currentMode: OperationalPlanSubmissionMode = systemSettings?.operationalPlanMode || 'structured_data';
+  const hideNewSubmissionButton = Boolean(systemSettings?.hideNewSubmissionButton);
+  const [isUpdatingNewSubBtn, setIsUpdatingNewSubBtn] = useState(false);
 
   // 1. Fetch Users to dynamically discover actual VP accounts and exact office titles
   const usersQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'users') : null), [firestore]);
@@ -370,6 +372,37 @@ export function OperationalPlanSettingsManagement({
       });
     } finally {
       setIsUpdatingMode(false);
+    }
+  };
+
+  const handleToggleNewSubmissionButton = async (checked: boolean) => {
+    if (!firestore || !userProfile || !isAdmin) return;
+    setIsUpdatingNewSubBtn(true);
+    try {
+      await setDoc(
+        doc(firestore, 'system', 'settings'),
+        {
+          hideNewSubmissionButton: checked,
+          updatedAt: serverTimestamp(),
+          updatedBy: userProfile.id,
+        },
+        { merge: true },
+      );
+      toast({
+        title: checked ? 'New Submission Button Hidden' : 'New Submission Button Shown',
+        description: checked
+          ? 'The EOMS Submission Hub button now directs users to the Guided Compliance Wizard (All-in-One).'
+          : 'The standard New Submission button is now visible in the EOMS Submission Hub.',
+      });
+    } catch (error: any) {
+      console.error('Failed to update New Submission button setting:', error);
+      toast({
+        title: 'Update Failed',
+        description: error.message || 'Could not update system settings.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsUpdatingNewSubBtn(false);
     }
   };
 
@@ -607,6 +640,70 @@ export function OperationalPlanSettingsManagement({
                 <p className="leading-relaxed">
                   Units upload an offline document (Word/Excel/PDF) to Google Drive and paste the shareable link in the
                   portal. Approvers review the document directly via the external link.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* 1b. EOMS Submission Hub "New Submission" Button Visibility (Admin Only) */}
+      {isAdmin && (
+        <Card className="border-primary/20 shadow-sm bg-gradient-to-br from-background to-muted/20">
+          <CardHeader className="pb-3 border-b">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-primary" />
+                  EOMS Submission Hub &mdash; New Submission Button
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Hide or show the <strong>New Submission</strong> button in the EOMS Submission Hub. When hidden, the
+                  button redirects directly to the <strong>Guided Compliance Wizard (All-in-One)</strong> tab.
+                </CardDescription>
+              </div>
+              <div className="flex items-center gap-3 bg-background border px-4 py-2 rounded-xl shadow-xs">
+                <Label
+                  htmlFor="hide-new-sub-toggle"
+                  className="text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  {hideNewSubmissionButton ? (
+                    <span className="text-emerald-600 flex items-center gap-1.5 font-black">
+                      <CheckCircle2 className="h-4 w-4" /> Wizard Redirect (Active)
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground flex items-center gap-1.5">
+                      <LinkIcon className="h-4 w-4" /> Show New Submission
+                    </span>
+                  )}
+                </Label>
+                <Switch
+                  id="hide-new-sub-toggle"
+                  checked={hideNewSubmissionButton}
+                  onCheckedChange={handleToggleNewSubmissionButton}
+                  disabled={isUpdatingNewSubBtn || !isAdmin}
+                />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div
+                className={`p-4 rounded-xl border transition-colors ${!hideNewSubmissionButton ? 'bg-primary/5 border-primary/20' : 'bg-muted/40 opacity-70'}`}
+              >
+                <p className="font-bold text-sm mb-1">OFF &mdash; Show &ldquo;New Submission&rdquo; Button</p>
+                <p className="leading-relaxed text-muted-foreground">
+                  Displays the standard <strong>New Submission</strong> button in the EOMS Submission Hub linking to the
+                  upload/submission wizard.
+                </p>
+              </div>
+              <div
+                className={`p-4 rounded-xl border transition-colors ${hideNewSubmissionButton ? 'bg-emerald-50/50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/20 dark:text-emerald-300' : 'bg-muted/40 opacity-70'}`}
+              >
+                <p className="font-bold text-sm mb-1">ON &mdash; Guided Compliance Wizard (All-in-One)</p>
+                <p className="leading-relaxed">
+                  Hides the <strong>New Submission</strong> button and replaces it with a direct button to{' '}
+                  <code>/operational-plan?tab=wizard</code>.
                 </p>
               </div>
             </div>

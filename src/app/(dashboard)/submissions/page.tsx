@@ -119,8 +119,10 @@ export default function SubmissionsPage() {
     isVpOffice: contextIsVpOffice,
     userRole,
     isUserLoading,
+    systemSettings,
     can,
   } = useUser();
+  const hideNewSubmissionButton = Boolean(systemSettings?.hideNewSubmissionButton);
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
@@ -643,14 +645,22 @@ export default function SubmissionsPage() {
                       <Download className="mr-2 h-4 w-4" /> Templates
                     </a>
                   </Button>
-                  {canSubmit && (
-                    <Button
-                      onClick={() => setShowNewSubmissionGuidance(true)}
-                      className="h-9 font-black uppercase text-[10px] tracking-widest"
-                    >
-                      <PlusCircle className="mr-2 h-4 w-4" /> New Submission
-                    </Button>
-                  )}
+                  {canSubmit &&
+                    (hideNewSubmissionButton ? (
+                      <Button
+                        onClick={() => router.push('/operational-plan?tab=wizard')}
+                        className="h-9 font-black uppercase text-[10px] tracking-widest bg-emerald-600 hover:bg-emerald-700 text-white"
+                      >
+                        <LayoutList className="mr-2 h-4 w-4" /> Guided Compliance Wizard (All-in-One)
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={() => setShowNewSubmissionGuidance(true)}
+                        className="h-9 font-black uppercase text-[10px] tracking-widest"
+                      >
+                        <PlusCircle className="mr-2 h-4 w-4" /> New Submission
+                      </Button>
+                    ))}
                 </div>
               </div>
             </div>
@@ -1109,7 +1119,12 @@ export default function SubmissionsPage() {
                 userProfile={userProfile}
                 isLoading={isLoadingSubmissions}
                 selectedYear={reportSelectedYear}
-                onNewSubmission={() => setShowNewSubmissionGuidance(true)}
+                hideNewSubmissionButton={hideNewSubmissionButton}
+                onNewSubmission={() =>
+                  hideNewSubmissionButton
+                    ? router.push('/operational-plan?tab=wizard')
+                    : setShowNewSubmissionGuidance(true)
+                }
               />
             </TabsContent>
           )}
