@@ -19,6 +19,7 @@ import { createTrackingHistoryEntry } from '@/lib/tracking-history';
 import { TrackingHistoryDialog } from '@/components/common/tracking-history-dialog';
 import { syncDigitalSubmissionStatusToPlan } from '@/lib/digital-submission-sync';
 import { DigitalEntryPreview } from '@/components/submissions/digital-entry-preview';
+import { printRiskActionPlanForm } from '@/components/wizard/print-roap-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -61,6 +62,7 @@ import {
   PanelRightOpen,
   Trash2,
   MessageSquare,
+  Printer,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -730,7 +732,16 @@ export default function SubmissionDetailPage() {
     );
   }
 
-  const isRiskRegistry = normalizeReportType(submission.reportType) === 'Risk and Opportunity Registry';
+  const normalizedSubmissionReportType = normalizeReportType(submission.reportType);
+  const isRiskRegistry = normalizedSubmissionReportType === 'Risk and Opportunity Registry';
+  const isRiskActionPlan = normalizedSubmissionReportType === 'Risk and Opportunity Action Plan';
+  const isRiskRelated = isRiskRegistry || isRiskActionPlan;
+  const roapRisks = (existingRisks || []).filter((r) => {
+    const rating = r.preTreatment?.rating?.toLowerCase() || '';
+    const magnitude = r.preTreatment?.magnitude || 0;
+    return rating.includes('medium') || rating.includes('high') || magnitude >= 5 || Boolean(r.treatmentAction);
+  });
+  const displayedRisks = isRiskActionPlan ? roapRisks : existingRisks || [];
   const hasDigitalRisks =
     existingRisks?.some((r) => r.type === 'Risk') && existingRisks?.some((r) => r.type === 'Opportunity');
 
@@ -1048,33 +1059,60 @@ export default function SubmissionDetailPage() {
             </CardContent>
           </Card>
 
-          {isRiskRegistry && (
+          {isRiskRelated && (
             <Card className="shadow-lg border-primary/20 overflow-hidden">
               <CardHeader className="bg-muted/10 border-b py-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="h-5 w-5 text-primary" />
                     <CardTitle className="text-sm font-black uppercase tracking-tight">
-                      Digital Register Synchronization Preview
+                      {isRiskActionPlan
+                        ? 'ROAP Action Plan Verification (QAO-00-027)'
+                        : 'Digital Register Synchronization Preview'}
                     </CardTitle>
                   </div>
-                  {isLoadingRisks ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-primary opacity-20" />
-                  ) : (
-                    <Badge variant="secondary" className="h-5 text-[9px] font-black bg-primary/5 text-primary">
-                      {existingRisks?.length || 0} ENTRIES LOGGED
-                    </Badge>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {roapRisks.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-3 text-[9px] font-black uppercase tracking-wider gap-1.5"
+                        onClick={() =>
+                          printRiskActionPlanForm(
+                            existingRisks || [],
+                            submission.unitName || 'Unit',
+                            campus?.name || 'Main Campus',
+                            submission.year,
+                            submission.cycleId === 'final' ? 'final' : 'first',
+                            submitter ? `${submitter.firstName} ${submitter.lastName}`.trim() : 'Unit Head',
+                          )
+                        }
+                      >
+                        <Printer className="h-3.5 w-3.5 text-rose-600" />
+                        Print QAO-00-027
+                      </Button>
+                    )}
+                    {isLoadingRisks ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-primary opacity-20" />
+                    ) : (
+                      <Badge variant="secondary" className="h-5 text-[9px] font-black bg-primary/5 text-primary">
+                        {displayedRisks.length} {isRiskActionPlan ? 'ROAP ENTRIES' : 'ENTRIES LOGGED'}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
                 <CardDescription className="text-[10px] font-bold uppercase tracking-widest">
-                  Cross-referencing digitally encoded entries for AY {submission.year}.
+                  {isRiskActionPlan
+                    ? `Showing Medium/High rated risks & opportunities requiring a Treatment Action Plan for AY ${submission.year}.`
+                    : `Cross-referencing digitally encoded entries for AY ${submission.year}.`}
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <ScrollArea className="h-[550px]">
-                  {existingRisks && existingRisks.length > 0 ? (
+                  {displayedRisks.length > 0 ? (
                     <div className="divide-y">
-                      {existingRisks.map((risk) => {
+                      {displayedRisks.map((risk) => {
                         const isPass =
                           risk.verification?.status.includes('Correct') ||
                           risk.verification?.status.includes('Updated');
@@ -1310,9 +1348,19 @@ export default function SubmissionDetailPage() {
                       })}
                     </div>
                   ) : (
-                    <div className="py-16 text-center opacity-20">
-                      <Activity className="h-10 w-10 mx-auto" />
-                      <p className="text-[10px] font-black uppercase">No digital entries found</p>
+                    <div className="py-16 px-6 text-center space-y-2">
+                      <Activity className="h-10 w-10 mx-auto text-muted-foreground opacity-40" />
+                      <p className="text-[11px] font-black uppercase text-muted-foreground">
+                        {isRiskActionPlan && (existingRisks?.length || 0) > 0
+                          ? 'No Medium/High Rated Risks Requiring ROAP'
+                          : 'No digital entries found'}
+                      </p>
+                      {isRiskActionPlan && (existingRisks?.length || 0) > 0 && (
+                        <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                          All {existingRisks?.length} logged risk/opportunity entries for this unit are within
+                          Low/Acceptable thresholds, so no Treatment Action Plan (QAO-00-027) is required.
+                        </p>
+                      )}
                     </div>
                   )}
                 </ScrollArea>

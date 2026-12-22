@@ -2917,8 +2917,16 @@ export function EomsComplianceWizard({
               </CardHeader>
               <CardFooter className="pt-2 border-t flex items-center justify-between">
                 <span className="text-[11px] text-muted-foreground">
-                  {allRisks?.filter((r) => (r.preTreatment?.magnitude || 0) >= 5 || Boolean(r.treatmentAction))
-                    .length || 0}{' '}
+                  {allRisks?.filter((r) => {
+                    const rating = r.preTreatment?.rating?.toLowerCase() || '';
+                    const magnitude = r.preTreatment?.magnitude || 0;
+                    return (
+                      rating.includes('medium') ||
+                      rating.includes('high') ||
+                      magnitude >= 5 ||
+                      Boolean(r.treatmentAction)
+                    );
+                  }).length || 0}{' '}
                   action plans
                 </span>
                 <Button

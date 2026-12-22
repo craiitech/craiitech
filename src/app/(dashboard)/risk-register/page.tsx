@@ -55,6 +55,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RORPrintTemplate } from '@/components/risk/ror-print-template';
+import { printRiskActionPlanForm } from '@/components/wizard/print-roap-form';
 import { RiskDecisionReportsDialog } from '@/components/risk/risk-decision-reports-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { StrategicSwotAnalysis } from '@/components/submissions/strategic-swot-analysis';
@@ -326,6 +327,23 @@ export default function RiskRegisterPage() {
   const signatoryRef = useMemoFirebase(() => (firestore ? doc(firestore, 'system', 'signatories') : null), [firestore]);
   const { data: signatories } = useDoc<Signatories>(signatoryRef);
 
+  const handlePrintROAP = () => {
+    if (!filteredRisks.length || !userProfile) return;
+    const firstRisk = filteredRisks[0];
+    const unitId = userProfile.unitId || firstRisk?.unitId;
+    const unitRisks = unitId ? filteredRisks.filter((r) => r.unitId === unitId) : filteredRisks;
+    const uName = unitMap.get(unitId) || userProfile.unitName || 'Unit';
+    const cName = campusMap.get(unitRisks[0]?.campusId || userProfile.campusId) || 'Main Campus';
+    printRiskActionPlanForm(
+      unitRisks.length > 0 ? unitRisks : filteredRisks,
+      uName,
+      cName,
+      selectedYear,
+      printCycle,
+      `${userProfile.firstName || ''} ${userProfile.lastName || ''}`.trim() || 'Unit Head',
+    );
+  };
+
   const handlePrintROR = () => {
     if (!filteredRisks.length || !userProfile) return;
     const risksByUnit: Record<string, Risk[]> = {};
@@ -469,6 +487,16 @@ export default function RiskRegisterPage() {
                       {duplicateGroups.length}
                     </Badge>
                   )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePrintROAP}
+                  disabled={isLoading || filteredRisks.length === 0}
+                  className="flex-1 sm:flex-none h-9 bg-white dark:bg-slate-900 border-rose-500/30 text-rose-700 dark:text-rose-300 shadow-sm font-bold uppercase text-[10px] tracking-widest gap-2 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                >
+                  <Printer className="h-4 w-4 text-rose-600" />
+                  Print ROAP (QAO-00-027)
                 </Button>
                 <Button
                   variant="outline"
