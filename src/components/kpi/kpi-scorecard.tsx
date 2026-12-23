@@ -65,23 +65,21 @@ export function KpiScorecard({
 
   return (
     <Card className="shadow-md border-primary/10 overflow-hidden group hover:shadow-lg transition-all duration-300">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between mb-3">
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground leading-tight max-w-[70%]">
-            {name}
-          </p>
+      <CardContent className="p-5 pt-5 sm:p-5 sm:pt-5">
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground leading-snug">{name}</p>
           {trend && (
-            <div className={cn('flex items-center gap-1 text-xs font-bold', trendColor)}>
+            <div className={cn('flex items-center gap-1 text-xs font-bold shrink-0', trendColor)}>
               <TrendIcon className="h-3.5 w-3.5" />
             </div>
           )}
         </div>
-        <div className="flex items-end justify-between">
+        <div className="flex items-end justify-between gap-2">
           <div>
-            <span className="text-3xl font-black tracking-tight">{value}</span>
+            <span className="text-3xl font-black tracking-tight tabular-nums">{value}</span>
             <span className="text-sm font-bold text-muted-foreground ml-1">{unit}</span>
           </div>
-          <div className={cn('text-[10px] font-black px-2 py-1 rounded-full border', bgColor)}>
+          <div className={cn('text-[10px] font-black px-2 py-1 rounded-full border whitespace-nowrap', bgColor)}>
             {status === 'good' ? 'On Track' : status === 'satisfactory' ? 'At Risk' : 'Critical'}
           </div>
         </div>
@@ -96,11 +94,11 @@ export function KpiScorecard({
             />
           </div>
           <div className="flex justify-between mt-1.5">
-            <span className="text-[9px] font-bold text-muted-foreground">
+            <span className="text-[10px] font-bold text-muted-foreground">
               Target: {target}
               {unit}
             </span>
-            <span className={cn('text-[9px] font-bold', value >= target ? 'text-emerald-600' : 'text-amber-600')}>
+            <span className={cn('text-[10px] font-bold', value >= target ? 'text-emerald-600' : 'text-amber-600')}>
               {value >= target ? 'Met' : `${Math.round(target - value)}${unit} to go`}
             </span>
           </div>
@@ -119,7 +117,7 @@ export function KpiScorecard({
           />
         </div>
 
-        {description && <p className="mt-2 text-[9px] text-muted-foreground leading-relaxed">{description}</p>}
+        {description && <p className="mt-2.5 text-[11px] text-muted-foreground leading-relaxed">{description}</p>}
       </CardContent>
     </Card>
   );

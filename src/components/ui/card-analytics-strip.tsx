@@ -72,23 +72,22 @@ export function CardAnalyticsStrip({
     return (
       <dl
         className={cn(
-          'grid grid-cols-3 sm:grid-cols-6 gap-x-3 gap-y-1.5 pt-2.5 border-t text-left',
+          'grid grid-cols-3 gap-x-3 gap-y-2 pt-2.5 border-t text-left',
           isDarkCard ? 'border-white/15' : 'border-border',
           className,
         )}
       >
         {items.map((item) => (
           <div key={item.key} className="min-w-0">
-            <dt
-              className={cn('text-[11px] font-medium truncate', isDarkCard ? 'text-white/65' : 'text-muted-foreground')}
-            >
+            <dt className={cn('text-[10px] font-medium', isDarkCard ? 'text-white/65' : 'text-muted-foreground')}>
               {item.label}
             </dt>
             <dd
               className={cn(
-                'font-data text-xs font-semibold tabular-nums truncate',
+                'font-data text-[11px] font-semibold tabular-nums leading-snug break-words',
                 isDarkCard ? 'text-white' : 'text-foreground',
               )}
+              title={String(item.value)}
             >
               {item.value}
             </dd>

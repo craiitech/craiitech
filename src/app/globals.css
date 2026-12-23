@@ -551,6 +551,12 @@
     box-shadow: none;
   }
 
+  /* Prevent CardContent's default sm:pt-0 from clipping text into the top prism bar
+     whenever a Card renders CardContent directly without a CardHeader. */
+  [data-card='true'] > [data-card-content='true']:first-child:not(.p-0):not(.pt-0) {
+    padding-top: 1.25rem;
+  }
+
   .accessibility-reduced-motion [data-card='true']:hover,
   .accessibility-reduced-motion .card-institutional-surface:hover {
     transform: none !important;
