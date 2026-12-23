@@ -26,6 +26,7 @@ import { OperationalPlanSettingsManagement } from '@/components/admin/operationa
 import { TenPointAgendaManagement } from '@/components/admin/ten-point-agenda-management';
 import { ArchipelagicStatementsManagement } from '@/components/admin/archipelagic-statements-management';
 import { HomeDashboardSettingsManagement } from '@/components/admin/home-dashboard-settings-management';
+import { SidebarMenuSettingsManagement } from '@/components/admin/sidebar-menu-settings-management';
 import { SucLevellingSettingsManagement } from '@/components/admin/suc-levelling-settings-management';
 
 import { SignatoryManagement } from '@/components/admin/signatory-management';
@@ -97,6 +98,12 @@ export default function SettingsPage() {
                   className="text-[10px] font-black uppercase tracking-widest px-6 h-8 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
                 >
                   🏛️ Home Dashboard
+                </TabsTrigger>
+                <TabsTrigger
+                  value="sidebar-menus"
+                  className="text-[10px] font-black uppercase tracking-widest px-6 h-8 bg-sky-500/10 text-sky-700 dark:text-sky-400 data-[state=active]:bg-sky-600 data-[state=active]:text-white"
+                >
+                  🧭 Sidebar &amp; Menus
                 </TabsTrigger>
                 <TabsTrigger
                   value="suc-levelling"
@@ -210,6 +217,9 @@ export default function SettingsPage() {
           </TabsContent>
           <TabsContent value="home-dashboard" className="space-y-4 animate-in fade-in duration-500">
             <HomeDashboardSettingsManagement />
+          </TabsContent>
+          <TabsContent value="sidebar-menus" className="space-y-4 animate-in fade-in duration-500">
+            <SidebarMenuSettingsManagement />
           </TabsContent>
           <TabsContent value="suc-levelling" className="space-y-4 animate-in fade-in duration-500">
             <SucLevellingSettingsManagement />

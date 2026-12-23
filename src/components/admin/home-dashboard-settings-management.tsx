@@ -38,10 +38,6 @@ export function HomeDashboardSettingsManagement() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isEnabled, setIsEnabled] = useState(false);
   const [allowWorkspaceSwitch, setAllowWorkspaceSwitch] = useState(true);
-  const [groupSidebarMenus, setGroupSidebarMenus] = useState(true);
-  const [showUnitActivityMenu, setShowUnitActivityMenu] = useState(true);
-  const [showVisitorLogbookMenu, setShowVisitorLogbookMenu] = useState(true);
-  const [showFiamoMonitoringMenu, setShowFiamoMonitoringMenu] = useState(true);
   const [defaultTab, setDefaultTab] = useState('overview');
   const [reviewers, setReviewers] = useState<Record<string, string>>({});
   const [verifiers, setVerifiers] = useState<Record<string, string>>({});
@@ -60,10 +56,6 @@ export function HomeDashboardSettingsManagement() {
     if (globalSetting) {
       setIsEnabled(!!globalSetting.enableUnifiedHomeDashboard);
       setAllowWorkspaceSwitch(globalSetting.allowUserWorkspaceSwitch !== false);
-      setGroupSidebarMenus(globalSetting.groupSidebarMenus !== false);
-      setShowUnitActivityMenu(globalSetting.showUnitActivityMenu !== false);
-      setShowVisitorLogbookMenu(globalSetting.showVisitorLogbookMenu !== false);
-      setShowFiamoMonitoringMenu(globalSetting.showFiamoMonitoringMenu !== false);
       setDefaultTab(globalSetting.homeDashboardDefaultTab || 'overview');
       setReviewers(globalSetting.homeDashboardReviewers || {});
       setVerifiers(globalSetting.homeDashboardVerifiers || {});
@@ -79,10 +71,6 @@ export function HomeDashboardSettingsManagement() {
         {
           enableUnifiedHomeDashboard: isEnabled,
           allowUserWorkspaceSwitch: allowWorkspaceSwitch,
-          groupSidebarMenus: groupSidebarMenus,
-          showUnitActivityMenu: showUnitActivityMenu,
-          showVisitorLogbookMenu: showVisitorLogbookMenu,
-          showFiamoMonitoringMenu: showFiamoMonitoringMenu,
           homeDashboardDefaultTab: defaultTab,
           homeDashboardReviewers: reviewers,
           homeDashboardVerifiers: verifiers,
@@ -97,7 +85,9 @@ export function HomeDashboardSettingsManagement() {
 
       toast({
         title: 'Home Dashboard Settings Saved',
-        description: `${isEnabled ? 'Unified Strategic Home Dashboard is now ACTIVE for all users.' : 'Unified Strategic Home Dashboard is now OFF. Standard role-based workspaces are restored.'} Sidebar menus are now ${groupSidebarMenus ? 'grouped' : 'flat'}.`,
+        description: isEnabled
+          ? 'Unified Strategic Home Dashboard is now ACTIVE for all users.'
+          : 'Unified Strategic Home Dashboard is now OFF. Standard role-based workspaces are restored.',
       });
     } catch (err: any) {
       console.error('Failed to update home dashboard settings:', err);
@@ -332,101 +322,20 @@ export function HomeDashboardSettingsManagement() {
               </p>
             </div>
 
-            {/* Sidebar Menu Grouping */}
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center justify-between">
-                <Label
-                  htmlFor="group-sidebar-toggle"
-                  className="text-xs font-black uppercase tracking-tight text-slate-800 dark:text-slate-200 cursor-pointer"
-                >
-                  Group Sidebar Menus
-                </Label>
-                <Switch id="group-sidebar-toggle" checked={groupSidebarMenus} onCheckedChange={setGroupSidebarMenus} />
+            {/* Centralized Sidebar & Menu Controls Link */}
+            <div className="p-4 rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/40 dark:bg-sky-950/20 flex flex-col justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-tight text-slate-800 dark:text-slate-200">
+                  Sidebar &amp; Menu Toggles Moved
+                </p>
+                <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                  All sidebar menu visibility, menu grouping, and navigation button toggles are now managed in one
+                  dedicated area.
+                </p>
               </div>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
-                When enabled, the sidebar is organized under purpose-based headings such as Overview, Daily Operations,
-                Quality &amp; Compliance, Monitoring, Institutional Programs, and Administration. Turn it off to restore
-                the flat menu list for all users.
-              </p>
-            </div>
-          </div>
-
-          {/* Optional Sidebar Menu Visibility Toggles */}
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
-            <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                Sidebar Menu Visibility
-              </h4>
-              <p className="mt-1 text-[11px] text-slate-500 leading-relaxed">
-                Turn optional sidebar menus on or off for all users. Changes take effect in real time after saving.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-background p-3">
-                <div className="min-w-0">
-                  <Label
-                    htmlFor="toggle-unit-activity-menu"
-                    className="text-xs font-bold text-foreground cursor-pointer block"
-                  >
-                    Unit Activity
-                  </Label>
-                  <span className="text-[10px] font-mono text-muted-foreground">/unit-activity</span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant={showUnitActivityMenu ? 'default' : 'outline'} className="text-[9px] uppercase">
-                    {showUnitActivityMenu ? 'On' : 'Off'}
-                  </Badge>
-                  <Switch
-                    id="toggle-unit-activity-menu"
-                    checked={showUnitActivityMenu}
-                    onCheckedChange={setShowUnitActivityMenu}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-background p-3">
-                <div className="min-w-0">
-                  <Label
-                    htmlFor="toggle-visitor-logbook-menu"
-                    className="text-xs font-bold text-foreground cursor-pointer block"
-                  >
-                    Visitor Logbook
-                  </Label>
-                  <span className="text-[10px] font-mono text-muted-foreground">/visitor-logbook</span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant={showVisitorLogbookMenu ? 'default' : 'outline'} className="text-[9px] uppercase">
-                    {showVisitorLogbookMenu ? 'On' : 'Off'}
-                  </Badge>
-                  <Switch
-                    id="toggle-visitor-logbook-menu"
-                    checked={showVisitorLogbookMenu}
-                    onCheckedChange={setShowVisitorLogbookMenu}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-background p-3">
-                <div className="min-w-0">
-                  <Label
-                    htmlFor="toggle-fiamo-monitoring-menu"
-                    className="text-xs font-bold text-foreground cursor-pointer block"
-                  >
-                    FIAMO Monitoring
-                  </Label>
-                  <span className="text-[10px] font-mono text-muted-foreground">/fiamo</span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant={showFiamoMonitoringMenu ? 'default' : 'outline'} className="text-[9px] uppercase">
-                    {showFiamoMonitoringMenu ? 'On' : 'Off'}
-                  </Badge>
-                  <Switch
-                    id="toggle-fiamo-monitoring-menu"
-                    checked={showFiamoMonitoringMenu}
-                    onCheckedChange={setShowFiamoMonitoringMenu}
-                  />
-                </div>
-              </div>
+              <Button asChild variant="outline" size="sm" className="w-fit text-xs font-bold">
+                <Link href="/settings?tab=sidebar-menus">Open Sidebar &amp; Menus Tab</Link>
+              </Button>
             </div>
           </div>
 

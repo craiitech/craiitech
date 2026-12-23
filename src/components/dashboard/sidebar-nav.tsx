@@ -53,6 +53,7 @@ import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { INDEX_DETENT } from '@/components/motion/motion-primitives';
 import type { CampusSetting } from '@/lib/types';
+import { SIDEBAR_MENU_GROUPS, isSidebarRouteVisible } from '@/lib/sidebar-menu-config';
 import { useNetworkStatus } from '@/hooks/use-network-status';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
@@ -70,49 +71,6 @@ import {
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/context/theme-provider';
-
-const SIDEBAR_NAV_GROUPS: { id: string; label: string; hrefs: string[] }[] = [
-  {
-    id: 'overview',
-    label: 'Overview',
-    hrefs: ['/dashboard?scope=university', '/dashboard?view=workspace', '/kpi-dashboard', '/reports'],
-  },
-  {
-    id: 'operations',
-    label: 'Daily Operations',
-    hrefs: ['/activity-log', '/unit-activity', '/visitor-logbook', '/unit-forms'],
-  },
-  {
-    id: 'quality',
-    label: 'Quality & Compliance',
-    hrefs: [
-      '/submissions',
-      '/approvals',
-      '/audit',
-      '/risk-register',
-      '/qa-reports',
-      '/operational-plan',
-      '/manuals',
-      '/eoms-policy-manual',
-      '/university-documents',
-    ],
-  },
-  {
-    id: 'monitoring',
-    label: 'Monitoring',
-    hrefs: ['/monitoring', '/fiamo', '/academic-programs'],
-  },
-  {
-    id: 'programs',
-    label: 'Institutional Programs',
-    hrefs: ['/gad-corner', '/pbb-submissions', '/gaa-bur'],
-  },
-  {
-    id: 'administration',
-    label: 'Administration',
-    hrefs: ['/settings', '/audit-log', '/software-quality'],
-  },
-];
 
 interface SidebarNavProps extends React.HTMLAttributes<HTMLElement> {
   notificationCount: number;
@@ -184,9 +142,6 @@ export function SidebarNav({
   );
   const { data: globalSettings } = useDoc<CampusSetting>(globalSettingsRef);
   const groupSidebarMenus = globalSettings?.groupSidebarMenus !== false;
-  const showUnitActivityMenu = globalSettings?.showUnitActivityMenu !== false;
-  const showVisitorLogbookMenu = globalSettings?.showVisitorLogbookMenu !== false;
-  const showFiamoMonitoringMenu = globalSettings?.showFiamoMonitoringMenu !== false;
 
   useEffect(() => {
     if (typeof window !== 'undefined' && userProfile) {
@@ -646,9 +601,7 @@ export function SidebarNav({
 
   const visibleRoutes = allRoutes.filter((route) => {
     if (route.href === '/operational-plan' && !canAccessOperationalPlan) return false;
-    if (route.href === '/unit-activity' && !showUnitActivityMenu) return false;
-    if (route.href === '/visitor-logbook' && !showVisitorLogbookMenu) return false;
-    if (route.href === '/fiamo' && !showFiamoMonitoringMenu) return false;
+    if (!isSidebarRouteVisible(route.href, globalSettings)) return false;
     if (!route.roles) return true;
     if (isAdmin && route.roles.includes('Admin')) return true;
     if (userRole) {
@@ -710,7 +663,7 @@ export function SidebarNav({
   });
 
   const navGroups = groupSidebarMenus
-    ? SIDEBAR_NAV_GROUPS.map((group) => ({
+    ? SIDEBAR_MENU_GROUPS.map((group) => ({
         key: group.id,
         label: group.label,
         routes: group.hrefs.flatMap((href) => {

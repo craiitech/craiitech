@@ -332,6 +332,7 @@ export type CampusSetting = {
   showUnitActivityMenu?: boolean;
   showVisitorLogbookMenu?: boolean;
   showFiamoMonitoringMenu?: boolean;
+  hiddenSidebarRoutes?: string[];
   homeDashboardReviewers?: Record<string, string>;
   homeDashboardVerifiers?: Record<string, string>;
 };
