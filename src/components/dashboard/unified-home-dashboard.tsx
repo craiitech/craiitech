@@ -1,8 +1,21 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LedgerNumber, LedgerRule } from '@/components/motion/motion-primitives';
+
+const Compliance4DSkyline = dynamic(
+  () => import('./strategic/compliance-4d-skyline').then((m) => m.Compliance4DSkyline),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[520px] w-full rounded-xl border border-border bg-card flex items-center justify-center text-xs text-muted-foreground">
+        Loading 4D WebGL Compliance Skyline...
+      </div>
+    ),
+  },
+);
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +38,7 @@ import {
   ArrowRight,
   Target,
   Landmark,
+  Box,
 } from 'lucide-react';
 import type {
   Submission,
@@ -604,6 +618,15 @@ export function UnifiedHomeDashboard({
               <Target className="h-3.5 w-3.5 text-indigo-600" />
               10. KPIs & Scorecards
             </TabsTrigger>
+
+            <TabsTrigger
+              value="4d-skyline"
+              onClick={() => setActiveTab('4d-skyline')}
+              className="text-[10px] font-black uppercase tracking-wider px-3.5 h-8 gap-1.5"
+            >
+              <Box className="h-3.5 w-3.5 text-emerald-700" />
+              11. 4D Skyline
+            </TabsTrigger>
           </TabsList>
         </ScrollArea>
       </div>
@@ -1120,6 +1143,11 @@ export function UnifiedHomeDashboard({
           initialScope={scope === 'unit' ? 'unit' : 'institution'}
           unitId={selectedUnitId}
         />
+      </TabsContent>
+
+      {/* TAB 11: 4D COMPLIANCE SKYLINE */}
+      <TabsContent value="4d-skyline" className="space-y-6 animate-in fade-in duration-300">
+        <Compliance4DSkyline campuses={campuses} units={units} submissions={submissions} selectedYear={selectedYear} />
       </TabsContent>
     </Tabs>
   );
