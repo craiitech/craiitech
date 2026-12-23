@@ -375,46 +375,170 @@
     }
   }
 
-  [data-card='true'],
-  .card-institutional-surface {
+  /* System-wide 4D Archipelagic Workspace Stage */
+  .dashboard-4d-stage {
+    position: relative;
+    perspective: 1600px;
+    background-color: hsl(158 32% 96%);
     background-image:
-      radial-gradient(85% 75% at 100% 0%, hsl(var(--primary) / 0.085) 0%, transparent 62%),
-      radial-gradient(75% 70% at 0% 100%, hsl(var(--accent) / 0.08) 0%, transparent 58%),
-      radial-gradient(hsl(222 47% 11% / 0.038) 1px, transparent 1px),
-      linear-gradient(180deg, hsl(0 0% 100% / 0.55) 0%, hsl(150 20% 95% / 0.45) 100%);
+      radial-gradient(65% 55% at 8% 6%, rgba(27, 101, 53, 0.16) 0%, transparent 60%),
+      radial-gradient(55% 50% at 94% 12%, rgba(29, 78, 216, 0.14) 0%, transparent 58%),
+      radial-gradient(60% 55% at 88% 92%, rgba(13, 148, 136, 0.15) 0%, transparent 60%),
+      radial-gradient(55% 50% at 14% 90%, rgba(212, 175, 55, 0.16) 0%, transparent 58%),
+      radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
     background-size:
       100% 100%,
       100% 100%,
-      18px 18px,
+      100% 100%,
+      100% 100%,
+      24px 24px;
+    background-attachment: local;
+  }
+
+  .dark .dashboard-4d-stage {
+    background-color: hsl(222 47% 7%);
+    background-image:
+      radial-gradient(65% 55% at 8% 6%, rgba(16, 185, 129, 0.2) 0%, transparent 60%),
+      radial-gradient(55% 50% at 94% 12%, rgba(59, 130, 246, 0.2) 0%, transparent 58%),
+      radial-gradient(60% 55% at 88% 92%, rgba(20, 184, 166, 0.18) 0%, transparent 60%),
+      radial-gradient(55% 50% at 14% 90%, rgba(212, 175, 55, 0.16) 0%, transparent 58%),
+      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  }
+
+  /* 4D Scroll-Driven Chromatic Depth Rail across top of every page */
+  @supports (animation-timeline: scroll()) {
+    .dashboard-scroll-progress {
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, #1b6535 0%, #0d9488 32%, #1d4ed8 66%, #d4af37 100%);
+      animation: page-scroll-depth linear both;
+      animation-timeline: scroll(nearest block);
+    }
+  }
+
+  @keyframes page-scroll-depth {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* System-wide Colorful 4D Card Surface (applied to all Cards & scorecard tiles) */
+  [data-card='true'],
+  .card-institutional-surface {
+    transform-style: preserve-3d;
+    background-image:
+      linear-gradient(90deg, #1b6535 0%, #0d9488 34%, #1d4ed8 68%, #d4af37 100%),
+      radial-gradient(90% 80% at 0% 0%, rgba(27, 101, 53, 0.13) 0%, transparent 58%),
+      radial-gradient(85% 75% at 100% 0%, rgba(29, 78, 216, 0.11) 0%, transparent 58%),
+      radial-gradient(80% 75% at 100% 100%, rgba(13, 148, 136, 0.11) 0%, transparent 56%),
+      radial-gradient(75% 70% at 0% 100%, rgba(212, 175, 55, 0.13) 0%, transparent 56%),
+      radial-gradient(hsl(222 47% 11% / 0.04) 1px, transparent 1px),
+      linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(244, 250, 248, 0.92) 52%,
+        rgba(250, 247, 238, 0.92) 100%
+      );
+    background-size:
+      100% 3px,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      20px 20px,
       100% 100%;
+    background-position:
+      top left,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
     box-shadow:
-      inset 0 2px 0 0 hsl(var(--primary) / 0.28),
-      0 2px 10px -3px rgba(15, 23, 42, 0.08),
-      0 1px 2px rgba(15, 23, 42, 0.04);
+      0 14px 30px -14px rgba(15, 23, 42, 0.18),
+      0 6px 14px -6px rgba(13, 148, 136, 0.12),
+      0 2px 4px -1px rgba(27, 101, 53, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 220ms ease;
+  }
+
+  [data-card='true']:hover,
+  .card-institutional-surface:hover {
+    transform: translate3d(0, -3px, 0) scale(1.003);
+    box-shadow:
+      0 22px 40px -16px rgba(15, 23, 42, 0.24),
+      0 10px 22px -8px rgba(29, 78, 216, 0.18),
+      0 4px 10px -2px rgba(212, 175, 55, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  /* Prevent hover lift jump on nested cards inside cards or dialogs/forms */
+  [data-card='true'] [data-card='true']:hover {
+    transform: translate3d(0, -1px, 0);
   }
 
   .dark [data-card='true'],
   .dark .card-institutional-surface {
     background-image:
-      radial-gradient(85% 75% at 100% 0%, hsl(var(--primary) / 0.14) 0%, transparent 62%),
-      radial-gradient(75% 70% at 0% 100%, hsl(var(--accent) / 0.08) 0%, transparent 58%),
-      radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-      linear-gradient(180deg, hsl(222 44% 16% / 0.4) 0%, hsl(222 47% 9% / 0.4) 100%);
+      linear-gradient(90deg, #10b981 0%, #14b8a6 34%, #3b82f6 68%, #f59e0b 100%),
+      radial-gradient(90% 80% at 0% 0%, rgba(16, 185, 129, 0.2) 0%, transparent 58%),
+      radial-gradient(85% 75% at 100% 0%, rgba(59, 130, 246, 0.18) 0%, transparent 58%),
+      radial-gradient(80% 75% at 100% 100%, rgba(20, 184, 166, 0.16) 0%, transparent 56%),
+      radial-gradient(75% 70% at 0% 100%, rgba(245, 158, 11, 0.16) 0%, transparent 56%),
+      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(160deg, rgba(15, 23, 42, 0.92) 0%, rgba(17, 30, 44, 0.92) 55%, rgba(20, 27, 42, 0.92) 100%);
     background-size:
+      100% 3px,
       100% 100%,
       100% 100%,
-      18px 18px,
+      100% 100%,
+      100% 100%,
+      20px 20px,
       100% 100%;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
     box-shadow:
-      inset 0 2px 0 0 hsl(var(--primary) / 0.45),
-      0 4px 14px -4px rgba(0, 0, 0, 0.35),
-      0 1px 2px rgba(0, 0, 0, 0.2);
+      0 18px 34px -14px rgba(0, 0, 0, 0.55),
+      0 8px 18px -6px rgba(20, 184, 166, 0.16),
+      0 0 0 1px rgba(148, 163, 184, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
+  .dark [data-card='true']:hover,
+  .dark .card-institutional-surface:hover {
+    transform: translate3d(0, -3px, 0) scale(1.003);
+    box-shadow:
+      0 26px 46px -16px rgba(0, 0, 0, 0.7),
+      0 12px 24px -8px rgba(59, 130, 246, 0.24),
+      0 0 0 1px rgba(20, 184, 166, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .accessibility-reduced-motion [data-card='true']:hover,
+  .accessibility-reduced-motion .card-institutional-surface:hover {
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-card='true']:hover,
+    .card-institutional-surface:hover {
+      transform: none !important;
+    }
+  }
+
+  .accessibility-high-contrast .dashboard-4d-stage,
   .accessibility-high-contrast [data-card='true'],
   .accessibility-high-contrast .card-institutional-surface {
     background-image: none !important;
     box-shadow: none !important;
+    transform: none !important;
   }
 }
 

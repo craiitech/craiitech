@@ -1224,13 +1224,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       onToggleGuidance={handleToggleGuidance}
                       availableYears={availableYears}
                     />
-                    <main className="flex-1 flex flex-col lg:flex-row bg-background/90 min-h-0 overflow-hidden">
+                    <main className="dashboard-4d-stage flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
                       <div className="relative flex-1 min-w-0 h-full">
                         <div
                           id="dashboard-main-scroll-region"
                           ref={mainScrollRef}
                           className="dashboard-scroll-pane h-full w-full overflow-y-auto overflow-x-auto"
                         >
+                          <div
+                            aria-hidden="true"
+                            className="dashboard-scroll-progress sticky top-0 z-30 h-[3px] w-full pointer-events-none no-print"
+                          />
                           <div ref={mainContentRef} className="p-4 lg:p-8 min-h-full">
                             {children}
                           </div>
