@@ -52,6 +52,162 @@ export function getSkylineStatusLabel(rate: number): string {
   return 'Needs Action';
 }
 
+export type BarTimelinePoint = {
+  key: string;
+  label: string;
+  rate: number;
+  completed: number;
+  expected: number;
+};
+
+export type CampusArcNode = {
+  campusIndex: number;
+  campusId: string;
+  label: string;
+  isHub: boolean;
+  x: number;
+  y: number;
+  rate: number;
+  completed: number;
+  expected: number;
+  color: string;
+  statusLabel: string;
+};
+
+export type CampusArcLink = {
+  fromIndex: number;
+  toIndex: number;
+  fromCoords: [number, number, number];
+  toCoords: [number, number, number];
+  rate: number;
+  color: string;
+  label: string;
+};
+
+export type CampusArcNetwork = {
+  hubIndex: number;
+  nodes: CampusArcNode[];
+  links: CampusArcLink[];
+};
+
+/**
+ * Extracts the cycle-over-cycle compliance timeline for a single (campus, report) slot
+ * so the click-to-inspect drawer can show real historical progression and deltas.
+ */
+export function getBarTimelineSeries(
+  dataset: SkylineDataset,
+  campusIndex: number,
+  reportIndex: number,
+): BarTimelinePoint[] {
+  return dataset.frames.map((frame) => {
+    const match = frame.bars.find(([c, r]) => c === campusIndex && r === reportIndex);
+    return {
+      key: frame.key,
+      label: frame.label,
+      rate: match ? match[2] : 0,
+      completed: match ? match[3] : 0,
+      expected: match ? match[4] : 0,
+    };
+  });
+}
+
+/**
+ * Generates SVG polyline and area paths for the timeline density sparkline.
+ */
+export function getSparklinePaths(
+  values: number[],
+  width = 320,
+  height = 38,
+): { linePath: string; areaPath: string; points: Array<{ x: number; y: number; value: number }> } {
+  if (values.length === 0) {
+    return { linePath: '', areaPath: '', points: [] };
+  }
+  const padX = 6;
+  const padY = 5;
+  const innerW = Math.max(1, width - padX * 2);
+  const innerH = Math.max(1, height - padY * 2);
+  const stepX = values.length > 1 ? innerW / (values.length - 1) : 0;
+
+  const points = values.map((raw, i) => {
+    const value = Math.max(0, Math.min(100, raw));
+    const x = values.length > 1 ? padX + i * stepX : width / 2;
+    const y = padY + innerH - (value / 100) * innerH;
+    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), value };
+  });
+
+  const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+  const first = points[0];
+  const last = points[points.length - 1];
+  const baseY = height - padY;
+  const areaPath = `${linePath} L${last.x},${baseY} L${first.x},${baseY} Z`;
+
+  return { linePath, areaPath, points };
+}
+
+/**
+ * Builds a Shopify-BFCM-style glowing archipelago hub-and-arc network for the active cycle.
+ * Positions the Main Campus at the hub (0, 0) and distributes satellite campuses in a
+ * clean radial ring so animated 3D light arcs never overlap unpredictably.
+ */
+export function buildCampusArcNetwork(dataset: SkylineDataset, frame: SkylineFrame | undefined): CampusArcNetwork {
+  const count = dataset.campusLabels.length;
+  if (count === 0) {
+    return { hubIndex: 0, nodes: [], links: [] };
+  }
+
+  const detectedHub = dataset.campusLabels.findIndex((lbl) => /main|odiongan/i.test(lbl));
+  const hubIndex = detectedHub >= 0 ? detectedHub : 0;
+
+  const satelliteIndices = dataset.campusLabels.map((_, i) => i).filter((i) => i !== hubIndex);
+  const radius = 58;
+
+  const nodes: CampusArcNode[] = dataset.campusLabels.map((label, cIdx) => {
+    const campusBars = frame ? frame.bars.filter(([c]) => c === cIdx) : [];
+    const completed = campusBars.reduce((acc, b) => acc + b[3], 0);
+    const expected = campusBars.reduce((acc, b) => acc + b[4], 0);
+    const rate = expected > 0 ? Math.round((completed / expected) * 100) : 0;
+
+    let x = 0;
+    let y = 0;
+    const isHub = cIdx === hubIndex;
+    if (!isHub) {
+      const satPos = satelliteIndices.indexOf(cIdx);
+      const angle = (satPos / Math.max(1, satelliteIndices.length)) * Math.PI * 2 - Math.PI / 2;
+      x = Number((Math.cos(angle) * radius).toFixed(1));
+      y = Number((Math.sin(angle) * radius).toFixed(1));
+    }
+
+    return {
+      campusIndex: cIdx,
+      campusId: dataset.campusIds[cIdx] || String(cIdx),
+      label,
+      isHub,
+      x,
+      y,
+      rate,
+      completed,
+      expected,
+      color: getSkylineBarColor(rate),
+      statusLabel: getSkylineStatusLabel(rate),
+    };
+  });
+
+  const hubNode = nodes[hubIndex];
+  const links: CampusArcLink[] = nodes
+    .filter((n) => !n.isHub)
+    .map((sat) => ({
+      fromIndex: hubIndex,
+      toIndex: sat.campusIndex,
+      fromCoords: [hubNode.x, hubNode.y, Math.max(8, hubNode.rate * 0.45)],
+      toCoords: [sat.x, sat.y, Math.max(6, sat.rate * 0.45)],
+      rate: sat.rate,
+      color: sat.color,
+      label: `${hubNode.label} ↔ ${sat.label}`,
+    }));
+
+  return { hubIndex, nodes, links };
+}
+
 /**
  * Builds a 4D dataset:
  *   X = Campus
