@@ -2,14 +2,25 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
-const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+export type CardVariant = 'default' | 'inverse' | 'plain';
+
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: CardVariant;
+}
+
+const cardVariantClasses: Record<CardVariant, string> = {
+  default:
+    'border-slate-200/80 dark:border-slate-700/80 bg-card text-card-foreground hover:border-teal-500/45 dark:hover:border-teal-400/50',
+  inverse: 'border-slate-700/80 bg-slate-900 text-slate-50 hover:border-teal-400/60',
+  plain: 'border-border bg-card text-card-foreground shadow-none',
+};
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(({ className, variant = 'default', ...props }, ref) => (
   <div
     ref={ref}
     data-card="true"
-    className={cn(
-      'relative overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-card text-card-foreground hover:border-teal-500/45 dark:hover:border-teal-400/50',
-      className,
-    )}
+    data-card-variant={variant}
+    className={cn('relative overflow-hidden rounded-xl border', cardVariantClasses[variant], className)}
     {...props}
   />
 ));

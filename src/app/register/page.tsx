@@ -31,7 +31,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4">
-              <Card className="bg-slate-900/90 border-white/10 shadow-sm">
+              <Card variant="inverse" className="bg-slate-900/90 border-white/10 shadow-sm">
                 <CardContent className="p-5 flex items-start gap-4">
                   <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
                     <UserPlus className="h-5 w-5 text-primary" />
@@ -46,7 +46,7 @@ export default function RegisterPage() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-slate-900/90 border-white/10 shadow-sm">
+              <Card variant="inverse" className="bg-slate-900/90 border-white/10 shadow-sm">
                 <CardContent className="p-5 flex items-start gap-4">
                   <div className="h-10 w-10 rounded-lg bg-amber-500/20 flex items-center justify-center shrink-0">
                     <ShieldCheck className="h-5 w-5 text-amber-500" />

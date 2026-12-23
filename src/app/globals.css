@@ -425,85 +425,109 @@
     }
   }
 
-  /* System-wide Colorful 4D Card Surface (applied to all Cards & scorecard tiles) */
-  [data-card='true'],
-  .card-institutional-surface {
+  /* System-wide Colorful 4D Card Surface (translucent washes so each card's own bg-* always shows through) */
+  [data-card='true']:not([data-card-variant='plain']):not([data-card-variant='inverse']):not([class*='bg-slate-9']):not(
+      [class*='bg-slate-8']
+    ):not([class*='bg-black']):not([class*='bg-zinc-9']):not([class*='bg-neutral-9']),
+  .card-institutional-surface:not([data-card-variant='plain']):not([data-card-variant='inverse']):not(
+      [class*='bg-slate-9']
+    ):not([class*='bg-slate-8']):not([class*='bg-black']):not([class*='bg-zinc-9']):not([class*='bg-neutral-9']) {
     transform-style: preserve-3d;
     background-image:
       linear-gradient(90deg, #1b6535 0%, #0d9488 34%, #1d4ed8 68%, #d4af37 100%),
-      radial-gradient(90% 80% at 0% 0%, rgba(27, 101, 53, 0.13) 0%, transparent 58%),
-      radial-gradient(85% 75% at 100% 0%, rgba(29, 78, 216, 0.11) 0%, transparent 58%),
-      radial-gradient(80% 75% at 100% 100%, rgba(13, 148, 136, 0.11) 0%, transparent 56%),
-      radial-gradient(75% 70% at 0% 100%, rgba(212, 175, 55, 0.13) 0%, transparent 56%),
-      radial-gradient(hsl(222 47% 11% / 0.04) 1px, transparent 1px),
-      linear-gradient(
-        160deg,
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(244, 250, 248, 0.92) 52%,
-        rgba(250, 247, 238, 0.92) 100%
-      );
+      radial-gradient(90% 80% at 0% 0%, rgba(27, 101, 53, 0.09) 0%, transparent 58%),
+      radial-gradient(85% 75% at 100% 0%, rgba(29, 78, 216, 0.08) 0%, transparent 58%),
+      radial-gradient(80% 75% at 100% 100%, rgba(13, 148, 136, 0.08) 0%, transparent 56%),
+      radial-gradient(75% 70% at 0% 100%, rgba(212, 175, 55, 0.1) 0%, transparent 56%),
+      radial-gradient(hsl(222 47% 11% / 0.032) 1px, transparent 1px);
     background-size:
       100% 3px,
       100% 100%,
       100% 100%,
       100% 100%,
       100% 100%,
-      20px 20px,
-      100% 100%;
+      20px 20px;
     background-position:
       top left,
       0 0,
       0 0,
       0 0,
       0 0,
-      0 0,
       0 0;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
     box-shadow:
-      0 14px 30px -14px rgba(15, 23, 42, 0.18),
-      0 6px 14px -6px rgba(13, 148, 136, 0.12),
-      0 2px 4px -1px rgba(27, 101, 53, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      0 14px 30px -14px rgba(15, 23, 42, 0.16),
+      0 6px 14px -6px rgba(13, 148, 136, 0.1),
+      0 2px 4px -1px rgba(27, 101, 53, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
     transition:
       transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
       border-color 220ms ease;
   }
 
-  [data-card='true']:hover,
-  .card-institutional-surface:hover {
+  /* Guaranteed dark/inverse card surface (never overpainted with light washes) */
+  [data-card-variant='inverse'],
+  [data-card='true'][class*='bg-slate-9'],
+  [data-card='true'][class*='bg-slate-8'],
+  [data-card='true'][class*='bg-black'],
+  [data-card='true'][class*='bg-zinc-9'],
+  [data-card='true'][class*='bg-neutral-9'] {
+    background-image:
+      linear-gradient(90deg, #10b981 0%, #14b8a6 34%, #3b82f6 68%, #f59e0b 100%),
+      radial-gradient(85% 75% at 100% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 58%),
+      radial-gradient(80% 75% at 0% 100%, rgba(16, 185, 129, 0.14) 0%, transparent 58%);
+    background-size:
+      100% 3px,
+      100% 100%,
+      100% 100%;
+    background-position:
+      top left,
+      0 0,
+      0 0;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    box-shadow:
+      0 18px 34px -14px rgba(0, 0, 0, 0.5),
+      0 8px 18px -6px rgba(20, 184, 166, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 220ms ease;
+  }
+
+  [data-card='true']:not([data-card-variant='plain']):hover,
+  .card-institutional-surface:not([data-card-variant='plain']):hover {
     transform: translate3d(0, -3px, 0) scale(1.003);
     box-shadow:
-      0 22px 40px -16px rgba(15, 23, 42, 0.24),
-      0 10px 22px -8px rgba(29, 78, 216, 0.18),
-      0 4px 10px -2px rgba(212, 175, 55, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 1);
+      0 22px 40px -16px rgba(15, 23, 42, 0.22),
+      0 10px 22px -8px rgba(29, 78, 216, 0.16),
+      0 4px 10px -2px rgba(212, 175, 55, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   /* Prevent hover lift jump on nested cards inside cards or dialogs/forms */
-  [data-card='true'] [data-card='true']:hover {
+  [data-card='true'] [data-card='true']:not([data-card-variant='plain']):hover {
     transform: translate3d(0, -1px, 0);
   }
 
-  .dark [data-card='true'],
-  .dark .card-institutional-surface {
+  .dark [data-card='true']:not([data-card-variant='plain']),
+  .dark .card-institutional-surface:not([data-card-variant='plain']) {
     background-image:
       linear-gradient(90deg, #10b981 0%, #14b8a6 34%, #3b82f6 68%, #f59e0b 100%),
-      radial-gradient(90% 80% at 0% 0%, rgba(16, 185, 129, 0.2) 0%, transparent 58%),
-      radial-gradient(85% 75% at 100% 0%, rgba(59, 130, 246, 0.18) 0%, transparent 58%),
-      radial-gradient(80% 75% at 100% 100%, rgba(20, 184, 166, 0.16) 0%, transparent 56%),
-      radial-gradient(75% 70% at 0% 100%, rgba(245, 158, 11, 0.16) 0%, transparent 56%),
-      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(160deg, rgba(15, 23, 42, 0.92) 0%, rgba(17, 30, 44, 0.92) 55%, rgba(20, 27, 42, 0.92) 100%);
+      radial-gradient(90% 80% at 0% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 58%),
+      radial-gradient(85% 75% at 100% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 58%),
+      radial-gradient(80% 75% at 100% 100%, rgba(20, 184, 166, 0.12) 0%, transparent 56%),
+      radial-gradient(75% 70% at 0% 100%, rgba(245, 158, 11, 0.12) 0%, transparent 56%),
+      radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
     background-size:
       100% 3px,
       100% 100%,
       100% 100%,
       100% 100%,
       100% 100%,
-      20px 20px,
-      100% 100%;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+      20px 20px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
     box-shadow:
       0 18px 34px -14px rgba(0, 0, 0, 0.55),
       0 8px 18px -6px rgba(20, 184, 166, 0.16),
@@ -511,14 +535,20 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
-  .dark [data-card='true']:hover,
-  .dark .card-institutional-surface:hover {
+  .dark [data-card='true']:not([data-card-variant='plain']):hover,
+  .dark .card-institutional-surface:not([data-card-variant='plain']):hover {
     transform: translate3d(0, -3px, 0) scale(1.003);
     box-shadow:
       0 26px 46px -16px rgba(0, 0, 0, 0.7),
       0 12px 24px -8px rgba(59, 130, 246, 0.24),
       0 0 0 1px rgba(20, 184, 166, 0.35),
       inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* Explicit flat card variant */
+  [data-card-variant='plain'] {
+    background-image: none;
+    box-shadow: none;
   }
 
   .accessibility-reduced-motion [data-card='true']:hover,

@@ -1230,7 +1230,10 @@ export default function RsuAttendanceApp() {
       <main className="my-auto py-6">
         {isLocked && binding ? (
           /* LOCKED ACTIVE ATTENDANCE CARD */
-          <Card className="bg-slate-900/85 border-emerald-500/20 shadow-lg rounded-xl overflow-hidden relative">
+          <Card
+            variant="inverse"
+            className="bg-slate-900/85 border-emerald-500/20 shadow-lg rounded-xl overflow-hidden relative"
+          >
             <CardHeader className="text-center pb-2 pt-6">
               <div className="flex justify-center mb-2">
                 <Badge className="bg-emerald-500/10 hover:bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[9px] font-black tracking-widest uppercase px-3 py-1 flex items-center gap-1.5 rounded-full">
@@ -1602,7 +1605,10 @@ export default function RsuAttendanceApp() {
           </Card>
         ) : showManualForm ? (
           /* DIRECT UNREGISTERED / WALK-IN CHECK-IN SCREEN (TYPING NAME, MOBILE & SEX) */
-          <Card className="bg-slate-900/85 border-emerald-500/20 shadow-lg rounded-xl overflow-hidden relative">
+          <Card
+            variant="inverse"
+            className="bg-slate-900/85 border-emerald-500/20 shadow-lg rounded-xl overflow-hidden relative"
+          >
             <CardHeader className="pb-2 pt-6">
               <div className="flex items-center justify-between mb-1">
                 <CardTitle className="text-sm font-black uppercase text-slate-100 tracking-tight flex items-center gap-2">
@@ -1916,7 +1922,10 @@ export default function RsuAttendanceApp() {
           </Card>
         ) : !role ? (
           /* ROLE SELECTION SCREEN */
-          <Card className="bg-slate-900/85 border-slate-800 shadow-lg rounded-xl overflow-hidden relative">
+          <Card
+            variant="inverse"
+            className="bg-slate-900/85 border-slate-800 shadow-lg rounded-xl overflow-hidden relative"
+          >
             <CardHeader className="pb-3 pt-6">
               <CardTitle className="text-sm font-black uppercase text-slate-200 tracking-tight flex items-center gap-2">
                 <Users className="h-5 w-5 text-[#D4AF37]" /> Attendance Check-In
@@ -2010,7 +2019,10 @@ export default function RsuAttendanceApp() {
           </Card>
         ) : role === 'employee' && !firebaseUser ? (
           /* EMPLOYEE LOGIN / ACCOUNT CREATION */
-          <Card className="bg-slate-900/85 border-slate-800 shadow-lg rounded-xl overflow-hidden relative">
+          <Card
+            variant="inverse"
+            className="bg-slate-900/85 border-slate-800 shadow-lg rounded-xl overflow-hidden relative"
+          >
             <CardHeader className="pb-3 pt-6">
               <div className="flex items-center justify-between mb-1">
                 <CardTitle className="text-sm font-black uppercase text-slate-200 tracking-tight flex items-center gap-2">
@@ -2154,7 +2166,10 @@ export default function RsuAttendanceApp() {
           </Card>
         ) : (
           /* REGISTRATION / DEVICE BINDING FORM (for student, stakeholder, or logged-in employee) */
-          <Card className="bg-slate-900/85 border-slate-800 shadow-lg rounded-xl overflow-hidden relative">
+          <Card
+            variant="inverse"
+            className="bg-slate-900/85 border-slate-800 shadow-lg rounded-xl overflow-hidden relative"
+          >
             <CardHeader className="pb-3 pt-6">
               <div className="flex items-center justify-between mb-1">
                 <CardTitle className="text-sm font-black uppercase text-slate-200 tracking-tight flex items-center gap-2">
