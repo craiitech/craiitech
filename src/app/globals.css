@@ -611,6 +611,61 @@
     border-width: 2px;
   }
 
+  /* Vibrant KPI card animated wave ribbon & floating backdrop art */
+  @keyframes kpi-wave-drift {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes kpi-backdrop-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+      transform: translate3d(-4px, -7px, 0) rotate(-3deg) scale(1.05);
+    }
+  }
+
+  @keyframes hero-orbit-slow {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .kpi-wave-flow {
+    animation: kpi-wave-drift 9s linear infinite;
+  }
+
+  .kpi-backdrop-float {
+    animation: kpi-backdrop-float 7s ease-in-out infinite;
+  }
+
+  .hero-orbit-slow {
+    animation: hero-orbit-slow 48s linear infinite;
+  }
+
+  .accessibility-reduced-motion .kpi-wave-flow,
+  .accessibility-reduced-motion .kpi-backdrop-float,
+  .accessibility-reduced-motion .hero-orbit-slow {
+    animation: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kpi-wave-flow,
+    .kpi-backdrop-float,
+    .hero-orbit-slow {
+      animation: none !important;
+    }
+  }
+
   @keyframes tab-highlight {
     0%,
     100% {

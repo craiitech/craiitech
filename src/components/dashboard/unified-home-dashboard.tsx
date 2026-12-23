@@ -3,7 +3,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { LedgerNumber, LedgerRule } from '@/components/motion/motion-primitives';
+import { LedgerRule } from '@/components/motion/motion-primitives';
+import { PulseKpiCard } from '@/components/dashboard/pulse-kpi-card';
 
 const Compliance4DSkyline = dynamic(
   () => import('./strategic/compliance-4d-skyline').then((m) => m.Compliance4DSkyline),
@@ -24,6 +25,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   LayoutDashboard,
+  CheckCircle2,
   Compass,
   Award,
   GraduationCap,
@@ -634,22 +636,61 @@ export function UnifiedHomeDashboard({
       {/* TAB 1: OVERVIEW */}
       <TabsContent value="overview" className="space-y-6 animate-in fade-in duration-300">
         {/* Archipelagic University Institutional Charter */}
-        <Card className="overflow-hidden border border-border bg-card shadow-sm">
-          <div className="bg-primary/[0.04] border-b border-border px-6 py-4 text-center flex flex-col items-center justify-center gap-1">
-            <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground">
+        <Card className="overflow-hidden border border-border bg-card shadow-md">
+          <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-emerald-950 to-sky-950 border-b border-white/10 px-6 py-7 text-center flex flex-col items-center justify-center gap-1.5 text-white">
+            {/* Animated translucent compass rose & archipelago rings */}
+            <svg
+              viewBox="0 0 200 200"
+              className="pointer-events-none absolute -right-10 -top-12 h-56 w-56 text-white/[0.08] hero-orbit-slow"
+              aria-hidden="true"
+            >
+              <circle
+                cx="100"
+                cy="100"
+                r="88"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeDasharray="6 6"
+              />
+              <circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" strokeWidth="1" />
+              <polygon points="100,12 110,90 100,100 90,90" fill="currentColor" />
+              <polygon points="100,188 110,110 100,100 90,110" fill="currentColor" />
+              <polygon points="12,100 90,90 100,100 90,110" fill="currentColor" />
+              <polygon points="188,100 110,90 100,100 110,110" fill="currentColor" />
+            </svg>
+            <svg
+              viewBox="0 0 480 48"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-[200%] opacity-25 kpi-wave-flow"
+              aria-hidden="true"
+            >
+              <path
+                d="M0,28 C60,6 120,46 180,24 C240,4 300,44 360,22 C420,4 460,36 480,28 L480,48 L0,48 Z"
+                fill="#38bdf8"
+              />
+            </svg>
+            <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-300">
+              <Compass className="h-3 w-3" /> Institutional Charter
+            </span>
+            <h2 className="relative z-10 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
               Bridging Islands, Building Futures.
             </h2>
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="relative z-10 font-mono text-xs text-slate-200/90">
               Romblon State University · AY {selectedYear}
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
-            <div className="p-6 space-y-2.5 text-center flex flex-col items-center">
-              <div className="flex flex-col items-center gap-2">
-                <span className="h-8 w-8 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <Target className="h-4 w-4" />
+            <div className="relative overflow-hidden p-6 space-y-2.5 text-center flex flex-col items-center">
+              <Target
+                className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-28 text-indigo-500/[0.06] kpi-backdrop-float"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex flex-col items-center gap-2">
+                <span className="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/20 flex items-center justify-center shrink-0">
+                  <Target className="h-5 w-5" />
                 </span>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-indigo-700 dark:text-indigo-400">
                   Archipelagic University Vision
                 </h3>
               </div>
@@ -660,18 +701,23 @@ export function UnifiedHomeDashboard({
                   <div className="h-4 w-2/3 mx-auto animate-pulse rounded bg-muted" />
                 </div>
               ) : (
-                <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
+                <p className="relative z-10 text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
                   {archipelagicStatements?.vision?.trim() || 'No vision statement has been set yet.'}
                 </p>
               )}
             </div>
 
-            <div className="p-6 space-y-2.5 text-center flex flex-col items-center">
-              <div className="flex flex-col items-center gap-2">
-                <span className="h-8 w-8 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <Compass className="h-4 w-4" />
+            <div className="relative overflow-hidden p-6 space-y-2.5 text-center flex flex-col items-center">
+              <Compass
+                className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-28 text-emerald-500/[0.07] kpi-backdrop-float"
+                style={{ animationDelay: '1.5s' }}
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex flex-col items-center gap-2">
+                <span className="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20 flex items-center justify-center shrink-0">
+                  <Compass className="h-5 w-5" />
                 </span>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                   Archipelagic University Mission
                 </h3>
               </div>
@@ -682,18 +728,23 @@ export function UnifiedHomeDashboard({
                   <div className="h-4 w-2/3 mx-auto animate-pulse rounded bg-muted" />
                 </div>
               ) : (
-                <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
+                <p className="relative z-10 text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
                   {archipelagicStatements?.mission?.trim() || 'No mission statement has been set yet.'}
                 </p>
               )}
             </div>
 
-            <div className="p-6 space-y-2.5 text-center flex flex-col items-center">
-              <div className="flex flex-col items-center gap-2">
-                <span className="h-8 w-8 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <ShieldCheck className="h-4 w-4" />
+            <div className="relative overflow-hidden p-6 space-y-2.5 text-center flex flex-col items-center">
+              <ShieldCheck
+                className="pointer-events-none absolute -right-4 -bottom-4 h-28 w-28 text-amber-500/[0.08] kpi-backdrop-float"
+                style={{ animationDelay: '3s' }}
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex flex-col items-center gap-2">
+                <span className="h-10 w-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="h-5 w-5" />
                 </span>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">
                   Archipelagic University Quality Policy
                 </h3>
               </div>
@@ -704,7 +755,7 @@ export function UnifiedHomeDashboard({
                   <div className="h-4 w-2/3 mx-auto animate-pulse rounded bg-muted" />
                 </div>
               ) : (
-                <p className="text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
+                <p className="relative z-10 text-sm sm:text-[15px] font-medium leading-relaxed text-foreground/90">
                   {archipelagicStatements?.qualityPolicy?.trim() || 'No quality policy statement has been set yet.'}
                 </p>
               )}
@@ -712,226 +763,98 @@ export function UnifiedHomeDashboard({
           </div>
         </Card>
 
-        {/* Interactive Executive Pulse Scorecards */}
+        {/* Interactive Executive Pulse Scorecards (Vibrant Animated Cards) */}
         <LedgerRule className="mb-1" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-          <button
-            type="button"
+          <PulseKpiCard
+            label="Active Programs"
+            value={executivePulse.totalPrograms}
+            scopeKey={selectedYear}
+            badgeText="Catalog"
+            subtitle={`Across ${campuses.length || 8} Campuses`}
+            theme="violet"
+            icon={GraduationCap}
             onClick={() => setActiveTab('ched-monitoring')}
-            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="text-xs font-medium text-muted-foreground">Active Programs</span>
-            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              <LedgerNumber value={executivePulse.totalPrograms} scopeKey={selectedYear} />
-            </span>
-            <Badge variant="outline" className="text-[11px] font-medium px-2.5 py-0 bg-background/80">
-              Catalog
-            </Badge>
-            <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground">
-              Across {campuses.length || 8} Campuses
-              <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </span>
-          </button>
-
-          <button
-            type="button"
+            waveDelaySec={0}
+          />
+          <PulseKpiCard
+            label="COPC Compliance"
+            value={executivePulse.copcRate}
+            suffix="%"
+            scopeKey={selectedYear}
+            badgeText={
+              executivePulse.copcRate >= 80 ? 'On Track' : executivePulse.copcRate >= 50 ? 'Monitor' : 'Action'
+            }
+            subtitle={`${executivePulse.copcCount} of ${executivePulse.totalPrograms} certified`}
+            theme="azure"
+            icon={ShieldCheck}
+            progress={executivePulse.copcRate}
+            showTargetTick
             onClick={() => setActiveTab('ched-monitoring')}
-            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="text-xs font-medium text-muted-foreground">COPC Compliance</span>
-            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              <LedgerNumber value={executivePulse.copcRate} suffix="%" scopeKey={selectedYear} />
-            </span>
-            <Badge
-              variant="outline"
-              className={cn(
-                'text-[11px] font-medium px-2.5 py-0',
-                executivePulse.copcRate >= 80
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                  : executivePulse.copcRate >= 50
-                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-              )}
-            >
-              {executivePulse.copcRate >= 80 ? 'On Track' : executivePulse.copcRate >= 50 ? 'Monitor' : 'Action'}
-            </Badge>
-            <div className="space-y-1.5 w-full">
-              <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                <div
-                  className={cn(
-                    'h-full rounded-full transition-all',
-                    executivePulse.copcRate >= 80
-                      ? 'bg-primary'
-                      : executivePulse.copcRate >= 50
-                        ? 'bg-amber-600'
-                        : 'bg-destructive',
-                  )}
-                  style={{ width: `${Math.min(100, executivePulse.copcRate)}%` }}
-                />
-                <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
-              </div>
-              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground font-data tabular-nums">
-                {executivePulse.copcCount} of {executivePulse.totalPrograms} certified
-                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('aaccup')}
-            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="text-xs font-medium text-muted-foreground">AACCUP Accredited</span>
-            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              <LedgerNumber value={executivePulse.accreditedRate} suffix="%" scopeKey={selectedYear} />
-            </span>
-            <Badge
-              variant="outline"
-              className={cn(
-                'text-[11px] font-medium px-2.5 py-0',
-                executivePulse.accreditedRate >= 80
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                  : executivePulse.accreditedRate >= 50
-                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-              )}
-            >
-              {executivePulse.accreditedRate >= 80
+            waveDelaySec={0.8}
+          />
+          <PulseKpiCard
+            label="AACCUP Accredited"
+            value={executivePulse.accreditedRate}
+            suffix="%"
+            scopeKey={selectedYear}
+            badgeText={
+              executivePulse.accreditedRate >= 80
                 ? 'On Track'
                 : executivePulse.accreditedRate >= 50
                   ? 'Monitor'
-                  : 'Action'}
-            </Badge>
-            <div className="space-y-1.5 w-full">
-              <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                <div
-                  className={cn(
-                    'h-full rounded-full transition-all',
-                    executivePulse.accreditedRate >= 80
-                      ? 'bg-primary'
-                      : executivePulse.accreditedRate >= 50
-                        ? 'bg-amber-600'
-                        : 'bg-destructive',
-                  )}
-                  style={{ width: `${Math.min(100, executivePulse.accreditedRate)}%` }}
-                />
-                <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
-              </div>
-              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground font-data tabular-nums">
-                {executivePulse.accreditedCount} of {executivePulse.accreditableProgramCount} eligible
-                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
+                  : 'Action'
+            }
+            subtitle={`${executivePulse.accreditedCount} of ${executivePulse.accreditableProgramCount} eligible`}
+            theme="emerald"
+            icon={Award}
+            progress={executivePulse.accreditedRate}
+            showTargetTick
+            onClick={() => setActiveTab('aaccup')}
+            waveDelaySec={1.6}
+          />
+          <PulseKpiCard
+            label="SUC Levelling"
+            value={executivePulse.sucLevel}
+            badgeText={`${executivePulse.sucScore.toFixed(1)} pts`}
+            subtitle="DBM-CHED classification"
+            theme="amber"
+            icon={Building2}
+            progress={executivePulse.sucScore}
             onClick={() => setActiveTab('suc-levelling')}
-            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="text-xs font-medium text-muted-foreground">SUC Levelling</span>
-            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              {executivePulse.sucLevel}
-            </span>
-            <Badge
-              variant="outline"
-              className="text-[11px] font-data font-medium px-2.5 py-0 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
-            >
-              {executivePulse.sucScore.toFixed(1)} pts
-            </Badge>
-            <div className="space-y-1.5 w-full">
-              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-amber-600 dark:bg-amber-500 transition-all"
-                  style={{ width: `${Math.min(100, Math.max(0, executivePulse.sucScore))}%` }}
-                />
-              </div>
-              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground">
-                DBM-CHED classification
-                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('eoms')}
-            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="text-xs font-medium text-muted-foreground">CAR Resolution</span>
-            <span className="font-display text-3xl font-bold tabular-nums text-foreground">
-              <LedgerNumber value={executivePulse.carResolutionRate} suffix="%" scopeKey={selectedYear} />
-            </span>
-            <Badge
-              variant="outline"
-              className={cn(
-                'text-[11px] font-medium px-2.5 py-0',
-                executivePulse.carResolutionRate >= 80
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                  : executivePulse.carResolutionRate >= 50
-                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-              )}
-            >
-              {executivePulse.carResolutionRate >= 80
+            waveDelaySec={2.4}
+          />
+          <PulseKpiCard
+            label="CAR Resolution"
+            value={executivePulse.carResolutionRate}
+            suffix="%"
+            scopeKey={selectedYear}
+            badgeText={
+              executivePulse.carResolutionRate >= 80
                 ? 'On Track'
                 : executivePulse.carResolutionRate >= 50
                   ? 'Monitor'
-                  : 'Action'}
-            </Badge>
-            <div className="space-y-1.5 w-full">
-              <div className="relative h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                <div
-                  className={cn(
-                    'h-full rounded-full transition-all',
-                    executivePulse.carResolutionRate >= 80
-                      ? 'bg-primary'
-                      : executivePulse.carResolutionRate >= 50
-                        ? 'bg-amber-600'
-                        : 'bg-destructive',
-                  )}
-                  style={{ width: `${Math.min(100, executivePulse.carResolutionRate)}%` }}
-                />
-                <span className="absolute top-0 bottom-0 left-[80%] w-px bg-foreground/30" aria-hidden="true" />
-              </div>
-              <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground font-data tabular-nums">
-                {executivePulse.closedCars} of {executivePulse.totalCars} closed
-                <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
+                  : 'Action'
+            }
+            subtitle={`${executivePulse.closedCars} of ${executivePulse.totalCars} closed`}
+            theme="teal"
+            icon={CheckCircle2}
+            progress={executivePulse.carResolutionRate}
+            showTargetTick
+            onClick={() => setActiveTab('eoms')}
+            waveDelaySec={3.2}
+          />
+          <PulseKpiCard
+            label="CHED Warnings"
+            value={executivePulse.warningCount}
+            scopeKey={selectedYear}
+            badgeText={executivePulse.warningCount === 0 ? 'Clear' : 'Needs Review'}
+            subtitle={executivePulse.warningCount === 0 ? 'All enrollment logs clear' : 'Programs flagged for review'}
+            theme={executivePulse.warningCount === 0 ? 'emerald' : 'crimson'}
+            icon={AlertTriangle}
             onClick={() => setActiveTab('ched-monitoring')}
-            className="group text-center items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-card card-institutional-surface p-4 hover:border-primary/45 transition-all flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="text-xs font-medium text-muted-foreground">CHED Warnings</span>
-            <span
-              className={cn(
-                'font-display text-3xl font-bold tabular-nums',
-                executivePulse.warningCount === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive',
-              )}
-            >
-              <LedgerNumber value={executivePulse.warningCount} scopeKey={selectedYear} />
-            </span>
-            <Badge
-              variant="outline"
-              className={cn(
-                'text-[11px] font-medium px-2.5 py-0',
-                executivePulse.warningCount === 0
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                  : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400',
-              )}
-            >
-              {executivePulse.warningCount === 0 ? 'Clear' : 'Needs Review'}
-            </Badge>
-            <span className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground">
-              {executivePulse.warningCount === 0 ? 'All enrollment logs clear' : 'Programs flagged for review'}
-              <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
-            </span>
-          </button>
+            waveDelaySec={4.0}
+          />
         </div>
 
         {/* Institutional Crosswalk Banner */}
