@@ -184,6 +184,9 @@ export function SidebarNav({
   );
   const { data: globalSettings } = useDoc<CampusSetting>(globalSettingsRef);
   const groupSidebarMenus = globalSettings?.groupSidebarMenus !== false;
+  const showUnitActivityMenu = globalSettings?.showUnitActivityMenu !== false;
+  const showVisitorLogbookMenu = globalSettings?.showVisitorLogbookMenu !== false;
+  const showFiamoMonitoringMenu = globalSettings?.showFiamoMonitoringMenu !== false;
 
   useEffect(() => {
     if (typeof window !== 'undefined' && userProfile) {
@@ -643,6 +646,9 @@ export function SidebarNav({
 
   const visibleRoutes = allRoutes.filter((route) => {
     if (route.href === '/operational-plan' && !canAccessOperationalPlan) return false;
+    if (route.href === '/unit-activity' && !showUnitActivityMenu) return false;
+    if (route.href === '/visitor-logbook' && !showVisitorLogbookMenu) return false;
+    if (route.href === '/fiamo' && !showFiamoMonitoringMenu) return false;
     if (!route.roles) return true;
     if (isAdmin && route.roles.includes('Admin')) return true;
     if (userRole) {

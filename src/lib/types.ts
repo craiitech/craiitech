@@ -329,6 +329,9 @@ export type CampusSetting = {
   homeDashboardDefaultTab?: string;
   allowUserWorkspaceSwitch?: boolean;
   groupSidebarMenus?: boolean;
+  showUnitActivityMenu?: boolean;
+  showVisitorLogbookMenu?: boolean;
+  showFiamoMonitoringMenu?: boolean;
   homeDashboardReviewers?: Record<string, string>;
   homeDashboardVerifiers?: Record<string, string>;
 };
